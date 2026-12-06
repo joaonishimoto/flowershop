@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, CreditCard, Store } from "lucide-react";
+import { ArrowLeft, CreditCard, Palette, Store } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { Avatar } from "@/design-system/components/avatar";
@@ -10,6 +10,7 @@ import { routes } from "@/lib/routes";
 const items: NavItem[] = [
   { href: routes.admin, label: "Lojas", icon: Store, exact: true },
   { href: routes.adminPlans, label: "Planos", icon: CreditCard },
+  { href: routes.designSystem, label: "Design system", icon: Palette },
 ];
 
 /** Frame of the platform team's area. */

@@ -25,7 +25,7 @@ const eslintConfig = defineConfig([
   },
   {
     // The documentation page displays primitives, so it may reference them.
-    files: ["src/design-system/docs/**/*.{ts,tsx}", "src/app/design-system/**/*.{ts,tsx}"],
+    files: ["src/design-system/docs/**/*.{ts,tsx}", "src/app/admin/design-system/**/*.{ts,tsx}"],
     plugins: { "design-system": designSystem },
     rules: {
       "design-system/no-hardcoded-design-values": ["error", { allowPrimitives: true }],

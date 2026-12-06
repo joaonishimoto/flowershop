@@ -109,12 +109,13 @@ export default async function DesignSystemPage() {
     <>
       <div className="flex flex-col gap-4">
         <PageHeader
+          hideBackLink
           title="Design system"
           description="Todos os tokens da plataforma, ao vivo. Troque a marca e o modo na barra acima: a página inteira muda sem que nenhum componente seja reescrito."
         />
         <SectionNav sections={sections} />
       </div>
-      <main className="flex flex-col gap-16">
+      <div className="flex flex-col gap-16">
         <Section
           id="previa"
           title="Prévia"
@@ -149,6 +150,8 @@ export default async function DesignSystemPage() {
                 ...color("on-brand"),
                 ...color("accent"),
                 ...color("on-accent"),
+                ...color("accent-solid"),
+                ...color("on-accent-solid"),
               ]}
             />
           </Group>
@@ -278,7 +281,7 @@ export default async function DesignSystemPage() {
         >
           <TokenTable tokens={components} />
         </Section>
-      </main>
+      </div>
     </>
   );
 }

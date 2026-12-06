@@ -14,7 +14,7 @@ npm run dev
 | Endereço                                 | O que é                                      |
 | ---------------------------------------- | -------------------------------------------- |
 | `/`                                      | Mapa das áreas                               |
-| `/design-system`                         | Tokens ao vivo, com troca de marca e de modo |
+| `/admin/design-system`                   | Tokens ao vivo, com troca de marca e de modo |
 | `/loja/amaryllis`, `/loja/jardim-aurora` | Vitrines de exemplo, do início ao pedido     |
 | `/painel`                                | Painel da floricultura                       |
 | `/entrar`                                | Tela de entrada (visual, sem conta real)     |

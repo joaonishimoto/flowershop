@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 
 import { Alert } from "@/design-system/components/alert";
 import { Avatar } from "@/design-system/components/avatar";
-import { Badge } from "@/design-system/components/badge";
+import { Badge, CountBadge } from "@/design-system/components/badge";
 import { Button } from "@/design-system/components/button";
 import { Card } from "@/design-system/components/card";
 import { EmptyState } from "@/design-system/components/empty-state";
@@ -57,13 +57,14 @@ export default function ComponentsPage() {
     <>
       <div className="flex flex-col gap-4">
         <PageHeader
+          hideBackLink
           title="Componentes"
           description="As peças base e as do ramo de floricultura. Todas usam só tokens, então mudam junto com a marca e o modo escolhidos na barra acima."
         />
         <SectionNav sections={sections} />
       </div>
 
-      <main className="flex flex-col gap-16">
+      <div className="flex flex-col gap-16">
         <Section
           id="acoes"
           title="Ações e estados"
@@ -85,6 +86,7 @@ export default function ComponentsPage() {
               <Badge tone="brand">Marca</Badge>
               <Badge tone="accent">Destaque</Badge>
               <Badge tone="info">Novo</Badge>
+              <CountBadge value={7} label="novos" />
               <Badge tone="warning">Em produção</Badge>
               <Badge tone="success">Entregue</Badge>
               <Badge tone="danger">Cancelado</Badge>
@@ -271,7 +273,7 @@ export default function ComponentsPage() {
             </Demo>
           </div>
         </Section>
-      </main>
+      </div>
     </>
   );
 }
