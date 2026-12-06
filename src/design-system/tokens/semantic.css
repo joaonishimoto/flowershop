@@ -44,6 +44,7 @@
   /* Accent: second colour of the store theme */
   --s-color-accent: light-dark(var(--theme-accent), var(--theme-accent-dark));
   --s-color-on-accent: light-dark(var(--theme-on-accent), var(--theme-on-accent-dark));
+  --s-color-accent-text: light-dark(var(--theme-accent-text), var(--theme-accent-dark));
   --s-color-accent-solid: var(--theme-accent-solid);
   --s-color-on-accent-solid: var(--p-neutral-0);
   --s-color-accent-subtle: color-mix(in oklab, var(--s-color-accent) 12%, var(--s-color-surface));
@@ -73,6 +74,8 @@
   --s-color-rating: light-dark(var(--p-gold-500), var(--p-gold-300));
 
   --s-color-focus-ring: var(--s-color-brand-text);
+  /* Shop open right now */
+  --s-color-live: var(--p-whatsapp-400);
   --s-color-overlay: light-dark(rgb(17 17 16 / 0.45), rgb(0 0 0 / 0.65));
   --s-color-shadow: light-dark(rgb(17 17 16 / 0.1), rgb(0 0 0 / 0.55));
 
@@ -86,6 +89,8 @@
   /* Storefront headlines: the banner and the title of each section */
   --s-text-hero: clamp(var(--p-font-size-3xl), 4.4vw, var(--p-font-size-5xl));
   --s-text-section: clamp(var(--p-font-size-3xl), 4vw, var(--p-font-size-5xl));
+  /* Title of a callout band, between a heading and a section title */
+  --s-text-callout: var(--p-font-size-2xl);
   --s-text-heading: var(--p-font-size-xl);
   --s-text-subheading: var(--p-font-size-lg);
   --s-text-body: var(--p-font-size-md);

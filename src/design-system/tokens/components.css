@@ -31,4 +31,36 @@
   --c-chart-height: calc(var(--p-space-unit) * 40);
 
   --c-swatch-height: calc(var(--p-space-unit) * 14);
+
+  /* Storefront */
+  --c-header-height: calc(var(--p-space-unit) * 19);
+  --c-header-height-compact: calc(var(--p-space-unit) * 16);
+  --c-search-width: calc(var(--p-space-unit) * 68);
+  --c-hero-min-height: clamp(
+    calc(var(--p-space-unit) * 108),
+    34vw,
+    calc(var(--p-space-unit) * 125)
+  );
+  --c-hero-interval: var(--p-duration-6000);
+  --c-hero-copy-width: 56%;
+  --c-hero-lead-width: 42ch;
+  --c-category-row-width: calc(var(--p-space-unit) * 230);
+  --c-category-width: calc(var(--p-space-unit) * 21);
+  --c-quiz-width: calc(var(--p-space-unit) * 170);
+  --c-pulse-duration: var(--p-duration-2000);
+  --c-pulse-spread: calc(var(--p-space-unit) * 2);
+  --c-rise-distance: calc(var(--p-space-unit) * 3);
+  --c-intro-text-delay: var(--p-duration-700);
+  --c-intro-bar-duration: var(--p-duration-2000);
+  --c-curtain-duration: var(--p-duration-700);
+  --c-intro-leave-delay: calc(var(--c-intro-text-delay) + var(--c-intro-bar-duration));
+  --c-intro-letter-step: calc(var(--p-duration-100) / 4);
+  /* Position of an element in a staggered sequence, set by the element itself. */
+  --c-stagger-index: 0;
+  --c-petal-size: calc(var(--p-space-unit) * 3);
+  --c-curtain-curve: calc(var(--p-space-unit) * 30);
+  --c-petal-duration: var(--p-duration-4000);
+  /* Each petal sets its own drift and spin; these are the resting values. */
+  --c-petal-drift: calc(var(--p-space-unit) * 10);
+  --c-petal-spin: 240deg;
 }

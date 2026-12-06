@@ -36,6 +36,7 @@
   --color-brand-subtle: var(--s-color-brand-subtle);
   --color-accent: var(--s-color-accent);
   --color-on-accent: var(--s-color-on-accent);
+  --color-accent-text: var(--s-color-accent-text);
   --color-accent-solid: var(--s-color-accent-solid);
   --color-on-accent-solid: var(--s-color-on-accent-solid);
   --color-accent-subtle: var(--s-color-accent-subtle);
@@ -53,6 +54,7 @@
   --color-whatsapp-text: var(--s-color-whatsapp-text);
   --color-whatsapp-subtle: var(--s-color-whatsapp-subtle);
   --color-rating: var(--s-color-rating);
+  --color-live: var(--s-color-live);
   --color-focus-ring: var(--s-color-focus-ring);
   --color-overlay: var(--s-color-overlay);
 
@@ -72,6 +74,8 @@
   --text-title: var(--s-text-title);
   --text-title--line-height: var(--s-leading-display);
   --text-title--letter-spacing: var(--s-tracking-heading);
+  --text-callout: var(--s-text-callout);
+  --text-callout--line-height: var(--s-leading-display);
   --text-heading: var(--s-text-heading);
   --text-heading--line-height: var(--s-leading-heading);
   --text-subheading: var(--s-text-subheading);
@@ -100,6 +104,17 @@
   --animate-fade-in: fade-in var(--s-duration-base) var(--s-ease-enter);
   --animate-pop-in: pop-in var(--s-duration-base) var(--s-ease-enter);
   --animate-slide-in-right: slide-in-right var(--s-duration-slow) var(--s-ease-enter);
+  --animate-slide-in-up: slide-in-up var(--s-duration-slow) var(--s-ease-soft);
+  --animate-rise-in: rise-in var(--s-duration-slower) var(--s-ease-soft) both;
+  --animate-live: live var(--c-pulse-duration) infinite;
+  --animate-ring: ring var(--c-pulse-duration) var(--s-ease-soft) infinite;
+  --animate-progress: progress var(--c-hero-interval) linear forwards;
+  --animate-intro-fill: progress var(--c-intro-bar-duration) var(--s-ease-standard)
+    var(--c-intro-text-delay) both;
+  --animate-intro-bloom: bloom var(--s-duration-slower) var(--s-ease-soft) both;
+  --animate-intro-letter: rise-in var(--s-duration-slow) var(--s-ease-soft)
+    calc(var(--c-intro-text-delay) + var(--c-intro-letter-step) * var(--c-stagger-index)) both;
+  --animate-pop: pop var(--s-duration-slow) var(--s-ease-soft);
 
   @keyframes fade-in {
     from {
@@ -115,6 +130,57 @@
   @keyframes slide-in-right {
     from {
       translate: 100% 0;
+    }
+  }
+  @keyframes slide-in-up {
+    from {
+      translate: 0 100%;
+    }
+  }
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      translate: 0 var(--c-rise-distance);
+    }
+  }
+  /* A soft ring leaving a dot: the shop is open, delivery still leaves today. */
+  @keyframes live {
+    from {
+      box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 60%, transparent);
+    }
+    70%,
+    to {
+      box-shadow: 0 0 0 var(--c-pulse-spread) transparent;
+    }
+  }
+  @keyframes ring {
+    from {
+      opacity: 0.9;
+      scale: 1;
+    }
+    70%,
+    to {
+      opacity: 0;
+      scale: 1.12;
+    }
+  }
+  @keyframes progress {
+    from {
+      scale: 0 1;
+    }
+    to {
+      scale: 1 1;
+    }
+  }
+  @keyframes bloom {
+    from {
+      scale: 0;
+      rotate: -70deg;
+    }
+  }
+  @keyframes pop {
+    40% {
+      scale: 1.45;
     }
   }
 
@@ -146,6 +212,80 @@
 }
 @utility z-popover {
   z-index: var(--s-z-popover);
+}
+/* Stagger of entrance animations, in steps of the fast duration. */
+@utility stagger-* {
+  animation-delay: calc(var(--s-duration-fast) * --value(integer));
+}
+/*
+ * The opening curtain. It plays once per visit: the page marks <html> when
+ * the visitor has already seen it, and a tap or Esc sends it away early.
+ */
+/* curtain-skip repeats curtain-out under another name, so skipping restarts the movement. */
+@keyframes curtain-out {
+  to {
+    translate: 0 -104%;
+    border-end-start-radius: 50% var(--c-curtain-curve);
+    border-end-end-radius: 50% var(--c-curtain-curve);
+    visibility: hidden;
+  }
+}
+@keyframes curtain-skip {
+  to {
+    translate: 0 -104%;
+    border-end-start-radius: 50% var(--c-curtain-curve);
+    border-end-end-radius: 50% var(--c-curtain-curve);
+    visibility: hidden;
+  }
+}
+@keyframes petal-fall {
+  from {
+    opacity: 0;
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  10% {
+    opacity: 0.9;
+  }
+  to {
+    opacity: 0;
+    translate: var(--c-petal-drift) 110vh;
+    rotate: var(--c-petal-spin);
+  }
+}
+@utility curtain {
+  animation: curtain-out var(--c-curtain-duration) var(--s-ease-standard) var(--c-intro-leave-delay)
+    forwards;
+  &[data-leaving] {
+    animation: curtain-skip var(--c-curtain-duration) var(--s-ease-standard) forwards;
+  }
+  :root[data-intro-seen] & {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    display: none;
+  }
+}
+/* A petal drifting down the curtain. Each one falls a little differently. */
+@utility petal {
+  position: absolute;
+  top: calc(var(--c-petal-size) * -2);
+  width: var(--c-petal-size);
+  height: calc(var(--c-petal-size) * 1.3);
+  border-radius: 70% 0 70% 0;
+  animation: petal-fall var(--c-petal-duration) linear both;
+  animation-delay: calc(var(--s-duration-slow) * var(--c-stagger-index));
+  &:nth-child(even) {
+    --c-petal-drift: calc(var(--p-space-unit) * -12);
+    --c-petal-spin: -220deg;
+  }
+}
+/* Horizontal lists that scroll without showing a bar. */
+@utility scrollbar-none {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
 }
 @utility z-toast {
   z-index: var(--s-z-toast);

@@ -5,6 +5,11 @@ export function formatPrice(cents: number): string {
   return currency.format(cents / 100);
 }
 
+/** Price without the cents when they are zero, as shop windows write it: "R$ 149". */
+export function formatPriceShort(cents: number): string {
+  return formatPrice(cents).replace(/,00$/, "");
+}
+
 /*
  * Delivery dates are plain calendar days ("2027-05-09"), with no time or
  * time zone. Formatting them in UTC keeps the day from shifting.
