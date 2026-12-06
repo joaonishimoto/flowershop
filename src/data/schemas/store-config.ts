@@ -1,0 +1,43 @@
+import { z } from "zod";
+
+import { deliverySlotSchema } from "./order";
+
+/** An extra the customer can add to any product, such as chocolates. */
+export const addOnSchema = z.object({
+  id: z.string().min(1),
+  storeId: z.string().min(1),
+  name: z.string().min(1),
+  /** Price in cents. */
+  price: z.number().int().nonnegative(),
+});
+export type AddOn = z.infer<typeof addOnSchema>;
+
+export const neighborhoodSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().min(1),
+  /** Delivery fee in cents. */
+  fee: z.number().int().nonnegative(),
+});
+export type Neighborhood = z.infer<typeof neighborhoodSchema>;
+
+export const couponSchema = z.object({
+  code: z.string().min(1),
+  /** Discount over the products subtotal, from 1 to 100. */
+  percent: z.number().int().min(1).max(100),
+});
+export type Coupon = z.infer<typeof couponSchema>;
+
+/** How a store delivers. Mirrors the future store settings. */
+export const deliveryConfigSchema = z.object({
+  storeId: z.string().min(1),
+  /** Orders placed from this hour on (0 to 23) can no longer be delivered today. */
+  sameDayCutoffHour: z.number().int().min(0).max(23),
+  /** Days the store does not deliver: 0 is Sunday, 6 is Saturday. */
+  closedWeekdays: z.array(z.number().int().min(0).max(6)),
+  /** How many days ahead an order can be scheduled. */
+  daysAhead: z.number().int().positive(),
+  slots: z.array(deliverySlotSchema).min(1),
+  neighborhoods: z.array(neighborhoodSchema).min(1),
+  coupons: z.array(couponSchema),
+});
+export type DeliveryConfig = z.infer<typeof deliveryConfigSchema>;

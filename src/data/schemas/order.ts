@@ -18,6 +18,9 @@ export const orderStatusLabel: Record<OrderStatus, string> = {
   delivered: "Entregue",
 };
 
+export const paymentMethods = ["pix", "card"] as const;
+export type PaymentMethod = (typeof paymentMethods)[number];
+
 export const deliverySlotSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
@@ -37,7 +40,7 @@ export type DeliveryDay = z.infer<typeof deliveryDaySchema>;
 export const orderItemSchema = z.object({
   productId: z.string().min(1),
   name: z.string().min(1),
-  /** Size or variation, such as "Grande". */
+  /** Size and extras in words, such as "Grande · Caixa de bombons". */
   variant: z.string().optional(),
   quantity: z.number().int().positive(),
   /** Unit price in cents. */
@@ -62,5 +65,14 @@ export const orderSchema = z.object({
   total: z.number().int().nonnegative(),
   cardMessage: z.string().optional(),
   anonymous: z.boolean(),
+  /* Filled in by the checkout. Optional so short summaries can omit them. */
+  createdAt: z.iso.datetime().optional(),
+  buyerPhone: z.string().optional(),
+  recipientPhone: z.string().optional(),
+  address: z.string().optional(),
+  deliveryFee: z.number().int().nonnegative().optional(),
+  discount: z.number().int().nonnegative().optional(),
+  paymentMethod: z.enum(paymentMethods).optional(),
+  paid: z.boolean().optional(),
 });
 export type Order = z.infer<typeof orderSchema>;
