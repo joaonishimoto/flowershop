@@ -5,9 +5,10 @@ import {
   ClipboardList,
   ExternalLink,
   Flower2,
-  LayoutDashboard,
+  House,
   Scissors,
   Settings,
+  Truck,
   Users,
   Wallet,
 } from "lucide-react";
@@ -27,11 +28,21 @@ import { routes } from "@/lib/routes";
 
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
+import { useNewOrderAlert } from "./new-order-alert";
+
+/** The screens used all day, which stay on the phone's bottom bar. */
+const mobileBar = [
+  routes.dashboard,
+  routes.dashboardOrders,
+  routes.dashboardProduction,
+  routes.dashboardDeliveries,
+];
 
 const navItems: NavItem[] = [
-  { href: routes.dashboard, label: "Visão geral", icon: LayoutDashboard, exact: true },
+  { href: routes.dashboard, label: "Início", icon: House, exact: true },
   { href: routes.dashboardOrders, label: "Pedidos", icon: ClipboardList },
   { href: routes.dashboardProduction, label: "Produção", icon: Scissors },
+  { href: routes.dashboardDeliveries, label: "Entregas", icon: Truck },
   { href: routes.dashboardProducts, label: "Produtos", icon: Flower2 },
   { href: routes.dashboardCustomers, label: "Clientes", icon: Users },
   { href: routes.dashboardCash, label: "Caixa", icon: Wallet },
@@ -73,22 +84,40 @@ function StoreSwitcher() {
 
 /** Frame of the dashboard, with the store switcher and the store's navigation. */
 export function DashboardShell({ children }: { children: ReactNode }) {
-  const { orders, store } = useDashboard();
-  const newOrders = orders.filter((order) => order.status === "new").length;
+  const { orders, store, today, loading } = useDashboard();
+  const markFirstStep = useDashboardStore((state) => state.markFirstStep);
+  useNewOrderAlert(store.id, orders, loading);
+
+  // Each count is work waiting on that screen.
+  const counts: Record<string, { value: number; label: string }> = {
+    [routes.dashboardOrders]: {
+      value: orders.filter((order) => order.status === "new").length,
+      label: "novos",
+    },
+    [routes.dashboardProduction]: {
+      value: orders.filter(
+        (order) => order.status === "in_production" && order.deliveryDate <= today,
+      ).length,
+      label: "em produção",
+    },
+    [routes.dashboardDeliveries]: {
+      value: orders.filter((order) => order.status === "ready").length,
+      label: "prontos para sair",
+    },
+  };
 
   return (
     <AppShell
       navLabel="Painel"
       identity={<StoreSwitcher />}
-      items={navItems.map((item) =>
-        item.href === routes.dashboardOrders
-          ? { ...item, count: { value: newOrders, label: "novos" } }
-          : item,
-      )}
+      items={navItems.map((item) => ({ ...item, count: counts[item.href] }))}
+      mobileBar={mobileBar}
       navFooter={
-        <NavFooterLink href={routes.storefront(store.slug)} icon={ExternalLink} external>
-          Ver a vitrine
-        </NavFooterLink>
+        <span onClick={() => markFirstStep(store.id, "storefrontOpened")}>
+          <NavFooterLink href={routes.storefront(store.slug)} icon={ExternalLink} external>
+            Ver a vitrine
+          </NavFooterLink>
+        </span>
       }
     >
       {children}

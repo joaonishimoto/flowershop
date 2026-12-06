@@ -18,6 +18,7 @@ export type DeliveryEdit = {
   /** Delivery fee in cents, by neighbourhood id. */
   fees: Record<string, number>;
 };
+export type FirstSteps = { storefrontOpened?: boolean; linkShared?: boolean };
 type Register = { openedAt: string; openingAmount: number } | null;
 
 type DashboardState = {
@@ -31,6 +32,12 @@ type DashboardState = {
   registers: Record<string, Register>;
   themeDrafts: Record<string, ThemeDraft>;
   deliveryEdits: Record<string, DeliveryEdit>;
+  /** Plays a short sound when an order comes in. */
+  newOrderSound: boolean;
+  /** First steps a new store has taken that leave no other trace, by store id. */
+  firstSteps: Record<string, FirstSteps>;
+  setNewOrderSound: (on: boolean) => void;
+  markFirstStep: (storeId: string, step: keyof FirstSteps) => void;
   setStoreId: (storeId: string) => void;
   setOrderStatus: (orderId: string, status: OrderStatus) => void;
   saveProduct: (product: Product) => void;
@@ -56,6 +63,16 @@ export const useDashboardStore = create<DashboardState>()(
       registers: {},
       themeDrafts: {},
       deliveryEdits: {},
+      newOrderSound: false,
+      firstSteps: {},
+      setNewOrderSound: (newOrderSound) => set({ newOrderSound }),
+      markFirstStep: (storeId, step) =>
+        set((state) => ({
+          firstSteps: {
+            ...state.firstSteps,
+            [storeId]: { ...state.firstSteps[storeId], [step]: true },
+          },
+        })),
       setStoreId: (storeId) => set({ storeId }),
       setOrderStatus: (orderId, status) =>
         set((state) => ({ statusOverrides: { ...state.statusOverrides, [orderId]: status } })),

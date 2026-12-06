@@ -21,6 +21,10 @@ export const orderStatusLabel: Record<OrderStatus, string> = {
 export const paymentMethods = ["pix", "card"] as const;
 export type PaymentMethod = (typeof paymentMethods)[number];
 
+/** How the order reaches the customer. */
+export const fulfillments = ["delivery", "pickup"] as const;
+export type Fulfillment = (typeof fulfillments)[number];
+
 export const deliverySlotSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
@@ -74,5 +78,7 @@ export const orderSchema = z.object({
   discount: z.number().int().nonnegative().optional(),
   paymentMethod: z.enum(paymentMethods).optional(),
   paid: z.boolean().optional(),
+  /** Missing on older orders, which were all delivered. */
+  fulfillment: z.enum(fulfillments).optional(),
 });
 export type Order = z.infer<typeof orderSchema>;

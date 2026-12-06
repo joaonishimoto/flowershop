@@ -1,9 +1,11 @@
 "use client";
 
 import { Inbox, Search } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
 import type { Order } from "@/data/schemas/order";
+import { Chip } from "@/design-system/components/chip";
 import { EmptyState } from "@/design-system/components/empty-state";
 import { Input } from "@/design-system/components/input";
 import {
@@ -16,9 +18,11 @@ import {
 } from "@/design-system/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system/components/tabs";
 import { formatDayMonth, formatPrice } from "@/lib/format";
+import { useNow } from "@/lib/use-now";
 
 import { useDashboard } from "./dashboard-provider";
 import { OrderDetail } from "./order-detail";
+import { inQueue, isQueue, queueLabel, queues } from "./order-queue";
 import { OrdersBoard } from "./orders-board";
 import { Screen } from "./screen";
 import { StatusBadge } from "./status-badge";
@@ -31,10 +35,28 @@ const matches = (order: Order, query: string) =>
 
 export function OrdersScreen() {
   const { orders, today } = useDashboard();
+  const now = useNow();
+  const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
+  // The home screen links here with a pile already chosen, or an order to open.
+  const fila = params.get("fila");
+  const queue = isQueue(fila) ? fila : null;
+  const openId = params.get("pedido");
 
-  const found = orders.filter((order) => matches(order, query));
+  const setParam = (name: string, value: string | null) => {
+    const next = new URLSearchParams(params);
+    if (value === null) next.delete(name);
+    else next.set(name, value);
+    const search = next.toString();
+    router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
+  };
+  const setOpenId = (id: string | null) => setParam("pedido", id);
+
+  const found = orders
+    .filter((order) => matches(order, query))
+    .filter((order) => !queue || !now || inQueue(order, queue, now, today));
   // The board is about the work at hand, so past deliveries stay in the list only.
   const onBoard = found.filter(
     (order) => order.status !== "delivered" || order.deliveryDate >= today,
@@ -45,11 +67,13 @@ export function OrdersScreen() {
   const nothingFound = (
     <EmptyState
       icon={Inbox}
-      title={query ? "Nenhum pedido encontrado" : "Nenhum pedido ainda"}
+      title={query ? "Nenhum pedido encontrado" : queue ? "Nada nesta fila" : "Nenhum pedido ainda"}
       description={
         query
           ? "Confira o número ou o nome e tente de novo."
-          : "Os pedidos feitos na vitrine aparecem aqui na hora."
+          : queue
+            ? "Nenhum pedido pede essa ação agora."
+            : "Os pedidos feitos na vitrine aparecem aqui na hora."
       }
     />
   );
@@ -75,6 +99,21 @@ export function OrdersScreen() {
         </div>
       }
     >
+      <div
+        role="group"
+        aria-label="O que pede ação"
+        className="-mx-4 scrollbar-none flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
+      >
+        {queues.map((item) => (
+          <Chip
+            key={item}
+            pressed={queue === item}
+            onClick={() => setParam("fila", queue === item ? null : item)}
+          >
+            {queueLabel[item]}
+          </Chip>
+        ))}
+      </div>
       <Tabs defaultValue="board">
         <TabsList>
           <TabsTrigger value="board">Quadro</TabsTrigger>
