@@ -71,4 +71,9 @@
   /* Each petal sets its own drift and spin; these are the resting values. */
   --c-petal-drift: calc(var(--p-space-unit) * 10);
   --c-petal-spin: 240deg;
+  --c-marquee-duration: var(--p-duration-60000);
+  --c-review-width: calc(var(--p-space-unit) * 88);
+  --c-step-photo-height: calc(var(--p-space-unit) * 86);
+  --c-nudge-width: calc(var(--p-space-unit) * 64);
+  --c-mobile-bar-height: calc(var(--p-space-unit) * 18);
 }

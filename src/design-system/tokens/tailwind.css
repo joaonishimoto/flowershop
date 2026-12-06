@@ -55,6 +55,11 @@
   --color-whatsapp-subtle: var(--s-color-whatsapp-subtle);
   --color-rating: var(--s-color-rating);
   --color-live: var(--s-color-live);
+  --color-review-blue: var(--s-color-review-blue);
+  --color-review-red: var(--s-color-review-red);
+  --color-review-yellow: var(--s-color-review-yellow);
+  --color-review-green: var(--s-color-review-green);
+  --color-review-link: var(--s-color-review-link);
   --color-focus-ring: var(--s-color-focus-ring);
   --color-overlay: var(--s-color-overlay);
 
@@ -115,6 +120,7 @@
   --animate-intro-letter: rise-in var(--s-duration-slow) var(--s-ease-soft)
     calc(var(--c-intro-text-delay) + var(--c-intro-letter-step) * var(--c-stagger-index)) both;
   --animate-pop: pop var(--s-duration-slow) var(--s-ease-soft);
+  --animate-marquee: marquee var(--c-marquee-duration) linear infinite;
 
   @keyframes fade-in {
     from {
@@ -176,6 +182,11 @@
     from {
       scale: 0;
       rotate: -70deg;
+    }
+  }
+  @keyframes marquee {
+    to {
+      translate: -50% 0;
     }
   }
   @keyframes pop {

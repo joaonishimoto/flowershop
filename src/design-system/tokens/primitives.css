@@ -47,6 +47,7 @@
 
   /* Colours of the review source's wordmark and its score bars */
   --p-review-blue: #4285f4;
+  --p-review-blue-700: #1b5fd0;
   --p-review-red: #ea4335;
   --p-review-yellow: #fbbc05;
   --p-review-green: #34a853;

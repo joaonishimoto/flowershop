@@ -2,14 +2,15 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
 import { listStores } from "@/data/stores";
-import { ModeToggle } from "@/design-system/components/mode-toggle";
 import { Toaster } from "@/design-system/components/toast";
 import { ThemeScope } from "@/design-system/themes/theme-scope";
 import { BrowserStores } from "@/features/shell/browser-stores";
 import { CartDrawer } from "@/features/storefront/cart-drawer";
+import { FloatingContact, MobileBar } from "@/features/storefront/floating-contact";
 import { Intro, introInitScript } from "@/features/storefront/intro";
 import { ProductDialog } from "@/features/storefront/product-dialog";
 import { QuizDialog } from "@/features/storefront/quiz-dialog";
+import { SiteFooter } from "@/features/storefront/site-footer";
 import { SiteHeader } from "@/features/storefront/site-header";
 import { loadStorefrontData } from "@/features/storefront/storefront-data";
 import { StorefrontProvider } from "@/features/storefront/storefront-provider";
@@ -55,16 +56,9 @@ export default async function StorefrontLayout({ children, params }: LayoutProps
         <main id="conteudo" className="flex-1">
           {children}
         </main>
-        <footer className="border-t border-border bg-surface-sunken">
-          <div className="mx-auto flex w-full max-w-content flex-wrap items-end justify-between gap-4 px-4 py-8 text-body-sm text-text-muted sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-1">
-              <p className="font-heading text-subheading text-text">{store.name}</p>
-              <p>{store.city}</p>
-              <p>Loja de exemplo. Produtos, preços e pedidos são ilustrativos.</p>
-            </div>
-            <ModeToggle />
-          </div>
-        </footer>
+        <SiteFooter slug={slug} storeName={store.name} content={data.content} />
+        <FloatingContact />
+        <MobileBar />
         <QuizDialog />
         <ProductDialog />
         <CartDrawer />
