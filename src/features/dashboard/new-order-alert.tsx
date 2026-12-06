@@ -59,7 +59,13 @@ export function useNewOrderAlert(storeId: string, orders: readonly Order[], load
     // The first list of a store is what was already there, not news.
     if (!before || before.storeId !== storeId) return;
 
-    const fresh = orders.filter((order) => order.status === "new" && !before.ids.has(order.id));
+    // An order the shop wrote down itself is not news to the shop.
+    const fresh = orders.filter(
+      (order) =>
+        order.status === "new" &&
+        !before.ids.has(order.id) &&
+        (order.source ?? "storefront") === "storefront",
+    );
     if (fresh.length === 0) return;
     toast(
       fresh.length === 1

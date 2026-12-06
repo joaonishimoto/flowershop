@@ -55,15 +55,13 @@ function StoreSwitcher() {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger
-        className="flex w-full items-center gap-2 rounded-md p-2 text-left focus-ring transition-colors duration-fast hover:bg-surface-sunken"
-        aria-label={`Loja atual: ${store.name}. Trocar de loja`}
-      >
+      <DropdownMenuTrigger className="flex w-full items-center gap-2 rounded-md p-2 text-left focus-ring transition-colors duration-fast hover:bg-surface-sunken">
         <Avatar name={store.name} size="sm" />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-body-sm font-semibold">{store.name}</span>
           <span className="truncate text-caption text-text-muted">{store.city}</span>
         </span>
+        <span className="sr-only">Trocar de loja</span>
         <ChevronsUpDown className="size-4 shrink-0 text-text-muted" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="start">

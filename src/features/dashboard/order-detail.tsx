@@ -1,18 +1,39 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Copy, MapPin, Printer, Store, Truck } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { orderStatuses, orderStatusLabel, type Order } from "@/data/schemas/order";
-import { Button } from "@/design-system/components/button";
+import {
+  orderSourceLabel,
+  orderStatuses,
+  orderStatusLabel,
+  paymentMethodLabel,
+  type Order,
+  type OrderStatus,
+} from "@/data/schemas/order";
+import { Badge } from "@/design-system/components/badge";
+import { Button, buttonVariants } from "@/design-system/components/button";
 import { Dialog, SheetContent } from "@/design-system/components/dialog";
 import { Field } from "@/design-system/components/field";
+import { WhatsAppIcon } from "@/design-system/components/icons";
 import { Select } from "@/design-system/components/select";
+import { toast } from "@/design-system/components/toast";
 import { OrderTimeline } from "@/features/orders/order-timeline";
+import { printSheet } from "@/features/print/print-host";
+import { cn } from "@/lib/cn";
 import { formatLongDate, formatPrice, formatTime } from "@/lib/format";
+import { useNow } from "@/lib/use-now";
+import { whatsappLink, whatsappNumber } from "@/lib/whatsapp";
 
 import { useDashboard } from "./dashboard-provider";
-import { advanceLabel, nextStatus } from "./metrics";
+import { useDashboardStore } from "./dashboard-store";
+import { Deadline } from "./deadline";
+import { messageLabel, momentFor, orderMessage, orderMoments } from "./messages";
+import { advanceLabel } from "./metrics";
+import { useAdvanceOrder } from "./order-actions";
+import { CardSheet } from "./print-sheets";
+import { StatusBadge } from "./status-badge";
+import { useMessageTemplates } from "./use-messages";
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -23,128 +44,246 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const paymentLabel = { pix: "Pix", card: "Cartão" } as const;
+/** Opens the address in the phone's map app, or in the browser. */
+export function mapLink(order: Pick<Order, "address" | "neighborhood">, city: string): string {
+  const place = [order.address, order.neighborhood, city].filter(Boolean).join(", ");
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+}
+
+async function copy(text: string, done: string) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(done);
+  } catch {
+    toast("Não foi possível copiar. Selecione o texto e copie.");
+  }
+}
+
+function Body({ order }: { order: Order }) {
+  const { store, setOrderStatus, markOrderPaid } = useDashboard();
+  const now = useNow();
+  const templates = useMessageTemplates();
+  const times = useDashboardStore((state) => state.stepTimes[order.id]);
+  const pickup = order.fulfillment === "pickup";
+  const Way = pickup ? Store : Truck;
+  const moment = momentFor(order.status);
+
+  const reached: Partial<Record<OrderStatus, string>> = Object.fromEntries(
+    Object.entries(times ?? {}).map(([status, time]) => [status, formatTime(time)]),
+  );
+  if (order.createdAt) reached.new = formatTime(order.createdAt);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 text-body-sm">
+        <p className="flex flex-wrap items-center gap-2">
+          {now ? <Deadline order={order} now={now} /> : null}
+          <StatusBadge status={order.status} />
+          {order.paid === false ? <Badge tone="warning">A pagar</Badge> : null}
+        </p>
+        <p className="font-semibold">
+          {formatLongDate(order.deliveryDate)} · {order.deliveryWindow}
+        </p>
+        <p className="flex gap-2">
+          <Way className="mt-0.5 size-4 shrink-0 text-text-muted" aria-hidden />
+          <span className="flex min-w-0 flex-col">
+            <span>
+              {pickup ? "Retira na loja: " : ""}
+              {order.recipientName}
+              {order.recipientPhone ? ` · ${order.recipientPhone}` : ""}
+            </span>
+            {pickup ? null : (
+              <span className="text-text-muted">
+                {[order.address, order.neighborhood].filter(Boolean).join(" · ")}
+              </span>
+            )}
+          </span>
+        </p>
+        {pickup ? null : (
+          <a
+            href={mapLink(order, store.city)}
+            target="_blank"
+            rel="noreferrer"
+            className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "self-start")}
+          >
+            <MapPin aria-hidden />
+            Abrir no mapa
+          </a>
+        )}
+      </section>
+
+      <Block title="Itens">
+        {order.items.map((item) => (
+          <div key={`${item.productId}-${item.variant}`} className="flex gap-3">
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="font-semibold">
+                {item.quantity}× {item.name}
+              </span>
+              {item.variant ? <span className="text-text-muted">{item.variant}</span> : null}
+            </span>
+            <span className="tabular-nums">{formatPrice(item.unitPrice * item.quantity)}</span>
+          </div>
+        ))}
+        {order.deliveryFee ? (
+          <div className="flex gap-3 text-text-muted">
+            <span className="flex-1">Entrega</span>
+            <span className="tabular-nums">{formatPrice(order.deliveryFee)}</span>
+          </div>
+        ) : null}
+        {order.discount ? (
+          <div className="flex gap-3 text-text-muted">
+            <span className="flex-1">Desconto</span>
+            <span className="tabular-nums">- {formatPrice(order.discount)}</span>
+          </div>
+        ) : null}
+        <div className="flex gap-3 border-t border-border pt-1.5 font-semibold">
+          <span className="flex-1">Total</span>
+          <span className="tabular-nums">{formatPrice(order.total)}</span>
+        </div>
+      </Block>
+
+      {order.cardMessage ? (
+        <Block title="Cartão">
+          <p className="rounded-md bg-surface-sunken p-3 whitespace-pre-line">
+            {order.cardMessage}
+          </p>
+          <p className="text-text-muted">
+            {order.anonymous ? "Sem assinatura (anônimo)" : `Assinado por ${order.buyerName}`}
+          </p>
+          <div className="flex gap-2 pt-1">
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => void copy(order.cardMessage ?? "", "Mensagem do cartão copiada")}
+            >
+              <Copy aria-hidden />
+              Copiar
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => printSheet(<CardSheet order={order} />)}
+            >
+              <Printer aria-hidden />
+              Imprimir
+            </Button>
+          </div>
+        </Block>
+      ) : null}
+
+      <Block title="Pagamento">
+        <p>
+          {order.paymentMethod ? paymentMethodLabel[order.paymentMethod] : "Forma não informada"} ·{" "}
+          {order.paid === false ? (
+            <strong className="text-warning">aguardando pagamento</strong>
+          ) : (
+            "pago"
+          )}
+        </p>
+        {order.paid === false ? (
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-1 self-start"
+            onClick={() => {
+              markOrderPaid(order.id);
+              toast(`Pedido Nº ${order.number} marcado como pago`);
+            }}
+          >
+            Marcar como pago
+          </Button>
+        ) : null}
+      </Block>
+
+      <Block title="Avisar o cliente">
+        <p>
+          {order.buyerName}
+          {order.buyerPhone ? ` · ${order.buyerPhone}` : ""}
+          <span className="text-text-muted">
+            {" "}
+            · pediu por {orderSourceLabel[order.source ?? "storefront"].toLowerCase()}
+          </span>
+        </p>
+        {order.buyerPhone ? (
+          <div className="flex flex-wrap gap-2 pt-1">
+            {orderMoments.map((item) => (
+              <a
+                key={item}
+                href={whatsappLink(
+                  whatsappNumber(order.buyerPhone ?? ""),
+                  orderMessage(item, order, store.name, templates),
+                )}
+                target="_blank"
+                rel="noreferrer"
+                className={buttonVariants({
+                  variant: item === moment ? "whatsapp" : "secondary",
+                  size: "sm",
+                })}
+              >
+                <WhatsAppIcon aria-hidden />
+                {item === "out" && pickup ? "Pronto para retirada" : messageLabel[item]}
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p className="text-text-muted">Sem telefone para avisar.</p>
+        )}
+      </Block>
+
+      <Block title="Andamento">
+        <div className="pt-1">
+          <OrderTimeline status={order.status} times={reached} />
+        </div>
+        <Field label="Corrigir a etapa">
+          {(control) => (
+            <Select
+              {...control}
+              value={order.status}
+              onChange={(event) => {
+                const status = orderStatuses.find((item) => item === event.target.value);
+                if (status) setOrderStatus(order.id, status);
+              }}
+            >
+              {orderStatuses.map((status) => (
+                <option key={status} value={status}>
+                  {orderStatusLabel[status]}
+                </option>
+              ))}
+            </Select>
+          )}
+        </Field>
+      </Block>
+    </div>
+  );
+}
 
 type OrderDetailProps = { order: Order | null; onClose: () => void };
 
 /** Everything about one order, in a side panel so the list stays in view. */
 export function OrderDetail({ order, onClose }: OrderDetailProps) {
-  const { setOrderStatus } = useDashboard();
-  const next = order ? nextStatus(order.status) : null;
+  const advance = useAdvanceOrder();
+  const label = order ? advanceLabel[order.status] : null;
 
   return (
     <Dialog open={order !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
       {order ? (
         <SheetContent
-          title={`Pedido nº ${order.number}`}
+          title={`Pedido Nº ${order.number}`}
           description={
             order.createdAt
               ? `Feito às ${formatTime(order.createdAt)} por ${order.buyerName}`
               : `Feito por ${order.buyerName}`
           }
           footer={
-            next ? (
-              <Button onClick={() => setOrderStatus(order.id, next)}>
-                {advanceLabel[order.status]}
+            label ? (
+              <Button className="w-full sm:w-auto" onClick={() => advance(order)}>
+                {label}
                 <ArrowRight aria-hidden />
               </Button>
             ) : undefined
           }
         >
-          <div className="flex flex-col gap-6">
-            <Field label="Etapa">
-              {(control) => (
-                <Select
-                  {...control}
-                  value={order.status}
-                  onChange={(event) => {
-                    const status = orderStatuses.find((item) => item === event.target.value);
-                    if (status) setOrderStatus(order.id, status);
-                  }}
-                >
-                  {orderStatuses.map((status) => (
-                    <option key={status} value={status}>
-                      {orderStatusLabel[status]}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-
-            <Block title="Itens">
-              {order.items.map((item) => (
-                <div key={`${item.productId}-${item.variant}`} className="flex gap-3">
-                  <span className="min-w-0 flex-1">
-                    {item.quantity}× {item.name}
-                    {item.variant ? (
-                      <span className="text-text-muted"> · {item.variant}</span>
-                    ) : null}
-                  </span>
-                  <span className="tabular-nums">
-                    {formatPrice(item.unitPrice * item.quantity)}
-                  </span>
-                </div>
-              ))}
-              {order.deliveryFee ? (
-                <div className="flex gap-3 text-text-muted">
-                  <span className="flex-1">Entrega</span>
-                  <span className="tabular-nums">{formatPrice(order.deliveryFee)}</span>
-                </div>
-              ) : null}
-              {order.discount ? (
-                <div className="flex gap-3 text-text-muted">
-                  <span className="flex-1">Desconto</span>
-                  <span className="tabular-nums">- {formatPrice(order.discount)}</span>
-                </div>
-              ) : null}
-              <div className="flex gap-3 border-t border-border pt-1.5 font-semibold">
-                <span className="flex-1">Total</span>
-                <span className="tabular-nums">{formatPrice(order.total)}</span>
-              </div>
-              <p className="text-text-muted">
-                {order.paymentMethod ? paymentLabel[order.paymentMethod] : "Pagamento"} ·{" "}
-                {order.paid ? "pago" : "aguardando pagamento"}
-              </p>
-            </Block>
-
-            <Block title="Entrega">
-              <p className="font-semibold">
-                {formatLongDate(order.deliveryDate)} · {order.deliveryWindow}
-              </p>
-              <p>
-                {order.recipientName}
-                {order.recipientPhone ? ` · ${order.recipientPhone}` : ""}
-              </p>
-              <p className="text-text-muted">
-                {order.address ? `${order.address} · ` : ""}
-                {order.neighborhood}
-              </p>
-            </Block>
-
-            {order.cardMessage ? (
-              <Block title="Cartão">
-                <p className="rounded-md bg-surface-sunken p-3 whitespace-pre-line">
-                  {order.cardMessage}
-                </p>
-                <p className="text-text-muted">
-                  {order.anonymous ? "Sem assinatura (anônimo)" : `Assinado por ${order.buyerName}`}
-                </p>
-              </Block>
-            ) : null}
-
-            <Block title="Quem comprou">
-              <p>
-                {order.buyerName}
-                {order.buyerPhone ? ` · ${order.buyerPhone}` : ""}
-              </p>
-            </Block>
-
-            <Block title="Andamento">
-              <div className="pt-1">
-                <OrderTimeline status={order.status} />
-              </div>
-            </Block>
-          </div>
+          <Body order={order} />
         </SheetContent>
       ) : null}
     </Dialog>

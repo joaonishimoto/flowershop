@@ -30,3 +30,23 @@
     }
   }
 }
+
+/*
+ * Printing a sheet (a production ticket, a card): only the sheet goes on
+ * paper, in the printer's own black on white, whatever the theme on screen.
+ */
+[data-print-sheet] {
+  display: none;
+}
+@media print {
+  html[data-printing] body > :not([data-print-sheet]) {
+    display: none !important;
+  }
+  html[data-printing] [data-print-sheet] {
+    display: block;
+    color-scheme: light;
+    background: Canvas;
+    color: CanvasText;
+    font-family: var(--s-font-body);
+  }
+}

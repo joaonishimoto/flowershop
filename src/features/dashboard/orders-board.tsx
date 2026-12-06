@@ -13,7 +13,7 @@ import {
   type DragEndEvent,
   type KeyboardCoordinateGetter,
 } from "@dnd-kit/core";
-import { ArrowRight, GripVertical, MessageSquareText } from "lucide-react";
+import { GripVertical } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -23,10 +23,10 @@ import {
   type OrderStatus,
 } from "@/data/schemas/order";
 import { cn } from "@/lib/cn";
-import { formatCount, formatDayMonth, formatPrice } from "@/lib/format";
+import { formatCount } from "@/lib/format";
 
 import { useDashboard } from "./dashboard-provider";
-import { advanceLabel, nextStatus } from "./metrics";
+import { OrderCardBody, orderCardClassName } from "./order-card";
 
 const isStatus = (value: unknown): value is OrderStatus =>
   orderStatuses.some((status) => status === value);
@@ -50,55 +50,7 @@ const jumpColumn: KeyboardCoordinateGetter = (event, { currentCoordinates, conte
   return { x: currentCoordinates.x + to.left - columns[from].left, y: currentCoordinates.y };
 };
 
-type CardProps = { order: Order; today: string; onOpen: (order: Order) => void };
-
-function CardBody({ order, today, onOpen }: CardProps) {
-  const { setOrderStatus } = useDashboard();
-  const next = nextStatus(order.status);
-  const late = order.deliveryDate < today && order.status !== "delivered";
-  const extra = order.items.length - 1;
-
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => onOpen(order)}
-        className="flex flex-col gap-0.5 rounded-sm text-left focus-ring"
-      >
-        <span className="font-semibold">
-          {order.items[0].name}
-          {extra > 0 ? <span className="font-normal text-text-muted"> +{extra}</span> : null}
-        </span>
-        <span className="text-text-muted">
-          {order.recipientName} · {order.neighborhood}
-        </span>
-      </button>
-      <div className="flex items-center gap-2 text-caption text-text-muted">
-        <span className={cn("tabular-nums", late && "font-semibold text-danger")}>
-          {order.deliveryDate === today ? "Hoje" : formatDayMonth(order.deliveryDate)} ·{" "}
-          {order.deliveryWindow}
-        </span>
-        {order.cardMessage ? (
-          <MessageSquareText className="size-3.5" aria-label="Com cartão" />
-        ) : null}
-        <span className="ml-auto text-text tabular-nums">{formatPrice(order.total)}</span>
-      </div>
-      {next ? (
-        <button
-          type="button"
-          onClick={() => setOrderStatus(order.id, next)}
-          className="flex items-center justify-center gap-1 rounded-sm border border-border py-1 text-caption font-semibold text-text-muted focus-ring transition-colors duration-fast hover:border-border-strong hover:text-text"
-        >
-          {advanceLabel[order.status]}
-          <ArrowRight className="size-3" aria-hidden />
-        </button>
-      ) : null}
-    </>
-  );
-}
-
-const cardClassName =
-  "flex flex-col gap-2 rounded-md border border-border bg-surface p-3 text-body-sm shadow-sm";
+type CardProps = { order: Order; now: Date; onOpen: (order: Order) => void };
 
 function DraggableCard(props: CardProps) {
   const { order } = props;
@@ -115,22 +67,23 @@ function DraggableCard(props: CardProps) {
     <li
       ref={setNodeRef}
       {...pointerListeners}
-      className={cn(cardClassName, "relative cursor-grab", isDragging && "opacity-40")}
+      className={cn(orderCardClassName, "relative cursor-grab", isDragging && "opacity-40")}
     >
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-caption text-text-muted">Nº {order.number}</span>
-        <button
-          ref={setActivatorNodeRef}
-          {...attributes}
-          {...listeners}
-          type="button"
-          aria-label={`Mover o pedido ${order.number}`}
-          className="-m-1 rounded-sm p-1 text-text-muted focus-ring hover:text-text"
-        >
-          <GripVertical className="size-3.5" aria-hidden />
-        </button>
-      </div>
-      <CardBody {...props} />
+      <OrderCardBody
+        {...props}
+        handle={
+          <button
+            ref={setActivatorNodeRef}
+            {...attributes}
+            {...listeners}
+            type="button"
+            aria-label={`Mover o pedido ${order.number}`}
+            className="flex size-8 items-center justify-center rounded-md text-text-muted focus-ring hover:text-text"
+          >
+            <GripVertical className="size-3.5" aria-hidden />
+          </button>
+        }
+      />
     </li>
   );
 }
@@ -138,11 +91,11 @@ function DraggableCard(props: CardProps) {
 type ColumnProps = {
   status: OrderStatus;
   orders: Order[];
-  today: string;
+  now: Date;
   onOpen: CardProps["onOpen"];
 };
 
-function Column({ status, orders, today, onOpen }: ColumnProps) {
+function Column({ status, orders, now, onOpen }: ColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
   return (
@@ -162,7 +115,7 @@ function Column({ status, orders, today, onOpen }: ColumnProps) {
         )}
       >
         {orders.map((order) => (
-          <DraggableCard key={order.id} order={order} today={today} onOpen={onOpen} />
+          <DraggableCard key={order.id} order={order} now={now} onOpen={onOpen} />
         ))}
         {orders.length === 0 ? (
           <li className="px-2 py-4 text-center text-caption text-text-muted">Nenhum pedido</li>
@@ -172,13 +125,14 @@ function Column({ status, orders, today, onOpen }: ColumnProps) {
   );
 }
 
-type BoardProps = { orders: Order[]; today: string; onOpen: CardProps["onOpen"] };
+type BoardProps = { orders: Order[]; now: Date; onOpen: CardProps["onOpen"] };
 
 /**
- * Orders as columns, one per step. Cards move by dragging (mouse, touch or
- * keyboard on the handle) or with the button that sends them to the next step.
+ * Orders as columns, one per step, the most urgent at the top. Cards move by
+ * dragging (mouse, touch or keyboard on the handle) or with the button that
+ * sends them to the next step.
  */
-export function OrdersBoard({ orders, today, onOpen }: BoardProps) {
+export function OrdersBoard({ orders, now, onOpen }: BoardProps) {
   const { setOrderStatus } = useDashboard();
   const [draggingId, setDraggingId] = useState<string | null>(null);
   const sensors = useSensors(
@@ -232,16 +186,15 @@ export function OrdersBoard({ orders, today, onOpen }: BoardProps) {
             key={status}
             status={status}
             orders={orders.filter((order) => order.status === status)}
-            today={today}
+            now={now}
             onOpen={onOpen}
           />
         ))}
       </div>
       <DragOverlay>
         {dragging ? (
-          <div className={cn(cardClassName, "cursor-grabbing shadow-lg")}>
-            <span className="font-mono text-caption text-text-muted">Nº {dragging.number}</span>
-            <CardBody order={dragging} today={today} onOpen={onOpen} />
+          <div className={cn(orderCardClassName, "cursor-grabbing shadow-lg")}>
+            <OrderCardBody order={dragging} now={now} onOpen={onOpen} />
           </div>
         ) : null}
       </DragOverlay>

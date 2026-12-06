@@ -51,6 +51,7 @@ type DashboardData = {
   addOns: AddOn[];
   delivery: DeliveryConfig | null;
   setOrderStatus: (orderId: string, status: OrderStatus) => void;
+  markOrderPaid: (orderId: string) => void;
 };
 
 const DashboardContext = createContext<DashboardData | null>(null);
@@ -67,6 +68,8 @@ type ProviderProps = { stores: readonly Store[]; children: ReactNode };
 export function DashboardProvider({ stores, children }: ProviderProps) {
   const storeId = useDashboardStore((state) => state.storeId);
   const statusOverrides = useDashboardStore((state) => state.statusOverrides);
+  const paidOverrides = useDashboardStore((state) => state.paidOverrides);
+  const addedCustomers = useDashboardStore((state) => state.addedCustomers);
   const productEdits = useDashboardStore((state) => state.productEdits);
   const deliveryEdits = useDashboardStore((state) => state.deliveryEdits);
   const placedOrders = useOrdersStore((state) => state.orders);
@@ -127,11 +130,18 @@ export function DashboardProvider({ stores, children }: ProviderProps) {
     const placed = useOrdersStore.getState().orders.some((order) => order.id === orderId);
     if (placed) useOrdersStore.getState().setStatus(orderId, status);
     else useDashboardStore.getState().setOrderStatus(orderId, status);
+    useDashboardStore.getState().recordStep(orderId, status);
+  }, []);
+
+  const markOrderPaid = useCallback((orderId: string) => {
+    const placed = useOrdersStore.getState().orders.some((order) => order.id === orderId);
+    if (placed) useOrdersStore.getState().markPaid(orderId);
+    else useDashboardStore.getState().markOrderPaid(orderId);
   }, []);
 
   const value = useMemo<DashboardData>(() => {
     const store = stores.find((item) => item.id === storeId) ?? stores[0];
-    const base = { stores, store, retry, setOrderStatus };
+    const base = { stores, store, retry, setOrderStatus, markOrderPaid };
     if (loaded === null || loaded.storeId !== store.id) {
       return {
         ...base,
@@ -147,7 +157,11 @@ export function DashboardProvider({ stores, children }: ProviderProps) {
     }
 
     const orders = [...placedOrders.filter((order) => order.storeId === store.id), ...loaded.orders]
-      .map((order) => ({ ...order, status: statusOverrides[order.id] ?? order.status }))
+      .map((order) => ({
+        ...order,
+        status: statusOverrides[order.id] ?? order.status,
+        paid: paidOverrides[order.id] ?? order.paid,
+      }))
       .sort((a, b) => b.number - a.number);
 
     const edited = Object.values(productEdits).filter((product) => product.storeId === store.id);
@@ -176,7 +190,10 @@ export function DashboardProvider({ stores, children }: ProviderProps) {
       today: loaded.today,
       orders,
       products,
-      customers: loaded.customers,
+      customers: [
+        ...addedCustomers.filter((customer) => customer.storeId === store.id),
+        ...loaded.customers,
+      ],
       addOns: loaded.addOns,
       delivery,
     };
@@ -187,7 +204,10 @@ export function DashboardProvider({ stores, children }: ProviderProps) {
     failed,
     retry,
     setOrderStatus,
+    markOrderPaid,
     placedOrders,
+    paidOverrides,
+    addedCustomers,
     statusOverrides,
     productEdits,
     deliveryEdits,

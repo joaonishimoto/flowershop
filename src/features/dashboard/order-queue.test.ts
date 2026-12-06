@@ -3,7 +3,17 @@ import { describe, expect, it } from "vitest";
 import type { Order } from "@/data/schemas/order";
 
 import { changePercent, compareSales } from "./metrics";
-import { countQueues, loadByWindow, mostUrgent } from "./order-queue";
+import { defaultMessages, fillMessage, momentFor, orderMessage } from "./messages";
+import {
+  byWorkOrder,
+  countQueues,
+  loadByWindow,
+  matchesFilter,
+  mostUrgent,
+  parseFilters,
+  toggleFilter,
+} from "./order-queue";
+import { choiceFor, saleChoices } from "./sale-choices";
 
 const order = (over: Partial<Order>): Order => ({
   id: `o${over.number ?? 1}`,
@@ -72,5 +82,92 @@ describe("sales comparison", () => {
     expect(sales.averageTicket).toBe(25000);
     expect(changePercent(sales.today.total, sales.yesterday.total)).toBe(50);
     expect(changePercent(100, 0)).toBeNull();
+  });
+});
+
+describe("order filters", () => {
+  it("reads and combines quick filters", () => {
+    expect(parseFilters("hoje,entrega,nada")).toEqual(["hoje", "entrega"]);
+    expect(toggleFilter(["hoje", "entrega"], "amanha")).toEqual(["entrega", "amanha"]);
+    expect(toggleFilter(["hoje"], "hoje")).toEqual([]);
+    expect(toggleFilter(["retirada"], "a-pagar")).toEqual(["retirada", "a-pagar"]);
+  });
+
+  it("narrows the list", () => {
+    const names = (filter: Parameters<typeof matchesFilter>[1]) =>
+      orders.filter((item) => matchesFilter(item, filter, now)).map((item) => item.number);
+    expect(names("hoje")).toEqual([3, 5]);
+    expect(names("amanha")).toEqual([4]);
+    expect(names("atrasados")).toEqual([1]);
+    expect(names("retirada")).toEqual([3]);
+    expect(names("a-pagar")).toEqual([4]);
+  });
+
+  it("lists open orders by deadline and delivered ones last", () => {
+    expect([...orders].sort(byWorkOrder).map((item) => item.number)).toEqual([1, 3, 5, 4, 2]);
+  });
+});
+
+describe("ready-made messages", () => {
+  it("fills in the customer, the order and the shop", () => {
+    const sample = order({ number: 1042, buyerName: "Ana Martins", recipientName: "Bia" });
+    expect(orderMessage("confirmed", sample, "Flor")).toBe(
+      "Oi, Ana! Aqui é da Flor. Recebemos o seu pedido Nº 1042 e já vamos preparar. Entrega dia 9 de mai, 8h às 12h.",
+    );
+    expect(orderMessage("out", { ...sample, fulfillment: "pickup" }, "Flor")).toBe(
+      "Oi, Ana! O seu pedido Nº 1042 está pronto para retirada na loja.",
+    );
+    expect(orderMessage("delivered", sample, "Flor", { delivered: "Chegou, {nome}!" })).toBe(
+      "Chegou, Ana!",
+    );
+    expect(fillMessage(defaultMessages.out, {})).toContain("{nome}");
+    expect(momentFor("new")).toBe("confirmed");
+    expect(momentFor("ready")).toBe("out");
+    expect(momentFor("delivered")).toBe("delivered");
+  });
+});
+
+describe("sale choices", () => {
+  const base = {
+    storeId: "s1",
+    description: "",
+    type: "bouquet" as const,
+    occasions: [],
+    bestSeller: false,
+    sameDayDelivery: true,
+  };
+  const products = [
+    {
+      ...base,
+      id: "b",
+      name: "Buquê",
+      price: 10000,
+      available: true,
+      sizes: [
+        { id: "p", label: "P", priceDelta: 0 },
+        { id: "g", label: "G", priceDelta: 5000 },
+      ],
+    },
+    { ...base, id: "x", name: "Esgotado", price: 100, available: false, sizes: [] },
+  ];
+  const addOns = [{ id: "w", storeId: "s1", name: "Vinho", price: 6900 }];
+
+  it("offers each size on sale and the add-ons", () => {
+    const choices = saleChoices(products, addOns);
+    expect(choices.map((choice) => choice.label)).toEqual([
+      "Buquê · P",
+      "Buquê · G",
+      "Adicional · Vinho",
+    ]);
+    expect(choices[1].item).toEqual({
+      productId: "b",
+      name: "Buquê",
+      variant: "G",
+      unitPrice: 15000,
+    });
+    expect(
+      choiceFor(choices, { productId: "b", name: "Buquê", variant: "G", quantity: 2, unitPrice: 1 })
+        ?.value,
+    ).toBe("b|g");
   });
 });

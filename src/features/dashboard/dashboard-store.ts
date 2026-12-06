@@ -4,6 +4,7 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import type { CashEntry } from "@/data/schemas/cash";
+import type { Customer } from "@/data/schemas/customer";
 import type { OrderStatus } from "@/data/schemas/order";
 import type { Product } from "@/data/schemas/product";
 import type { StoreTheme } from "@/design-system/themes";
@@ -26,6 +27,12 @@ type DashboardState = {
   storeId: string;
   /** Status changes made here, on top of the sample orders. */
   statusOverrides: Record<string, OrderStatus>;
+  /** Sample orders marked as paid here. */
+  paidOverrides: Record<string, boolean>;
+  /** When each order reached each step here, as ISO date-times, by order id. */
+  stepTimes: Record<string, Partial<Record<OrderStatus, string>>>;
+  /** Customers written down while taking an order by hand. */
+  addedCustomers: Customer[];
   /** Products edited or created here, keyed by product id. */
   productEdits: Record<string, Product>;
   cashEntries: CashEntry[];
@@ -36,10 +43,16 @@ type DashboardState = {
   newOrderSound: boolean;
   /** First steps a new store has taken that leave no other trace, by store id. */
   firstSteps: Record<string, FirstSteps>;
+  /** The store's own wording of the ready-made WhatsApp messages, by store id. */
+  messageTemplates: Record<string, Partial<Record<string, string>>>;
+  saveMessageTemplate: (storeId: string, key: string, text: string | null) => void;
   setNewOrderSound: (on: boolean) => void;
   markFirstStep: (storeId: string, step: keyof FirstSteps) => void;
   setStoreId: (storeId: string) => void;
   setOrderStatus: (orderId: string, status: OrderStatus) => void;
+  markOrderPaid: (orderId: string) => void;
+  recordStep: (orderId: string, status: OrderStatus) => void;
+  addCustomer: (customer: Customer) => void;
   saveProduct: (product: Product) => void;
   addCashEntry: (entry: Omit<CashEntry, "id" | "createdAt">) => void;
   openRegister: (storeId: string, openingAmount: number) => void;
@@ -58,6 +71,9 @@ export const useDashboardStore = create<DashboardState>()(
     (set) => ({
       storeId: "store_amaryllis",
       statusOverrides: {},
+      paidOverrides: {},
+      stepTimes: {},
+      addedCustomers: [],
       productEdits: {},
       cashEntries: [],
       registers: {},
@@ -65,6 +81,14 @@ export const useDashboardStore = create<DashboardState>()(
       deliveryEdits: {},
       newOrderSound: false,
       firstSteps: {},
+      messageTemplates: {},
+      saveMessageTemplate: (storeId, key, text) =>
+        set((state) => {
+          const own = { ...state.messageTemplates[storeId] };
+          if (text === null) delete own[key];
+          else own[key] = text;
+          return { messageTemplates: { ...state.messageTemplates, [storeId]: own } };
+        }),
       setNewOrderSound: (newOrderSound) => set({ newOrderSound }),
       markFirstStep: (storeId, step) =>
         set((state) => ({
@@ -76,6 +100,17 @@ export const useDashboardStore = create<DashboardState>()(
       setStoreId: (storeId) => set({ storeId }),
       setOrderStatus: (orderId, status) =>
         set((state) => ({ statusOverrides: { ...state.statusOverrides, [orderId]: status } })),
+      markOrderPaid: (orderId) =>
+        set((state) => ({ paidOverrides: { ...state.paidOverrides, [orderId]: true } })),
+      recordStep: (orderId, status) =>
+        set((state) => ({
+          stepTimes: {
+            ...state.stepTimes,
+            [orderId]: { ...state.stepTimes[orderId], [status]: new Date().toISOString() },
+          },
+        })),
+      addCustomer: (customer) =>
+        set((state) => ({ addedCustomers: [customer, ...state.addedCustomers] })),
       saveProduct: (product) =>
         set((state) => ({ productEdits: { ...state.productEdits, [product.id]: product } })),
       addCashEntry: (entry) =>
