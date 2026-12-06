@@ -1,0 +1,116 @@
+/*
+ * Tailwind mapping.
+ * Tailwind's default palette, radii, shadows, type scale and easings are
+ * removed, so the only utilities that exist are the semantic tokens below.
+ * `bg-red-500` or `rounded-xl` simply do not compile.
+ */
+@theme inline {
+  --color-*: initial;
+  --radius-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-*: initial;
+  --ease-*: initial;
+  --tracking-*: initial;
+  --leading-*: initial;
+  --container-*: initial;
+
+  --spacing: var(--p-space-unit);
+
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-bg: var(--s-color-bg);
+  --color-surface: var(--s-color-surface);
+  --color-surface-raised: var(--s-color-surface-raised);
+  --color-surface-sunken: var(--s-color-surface-sunken);
+  --color-border: var(--s-color-border);
+  --color-border-strong: var(--s-color-border-strong);
+  --color-text: var(--s-color-text);
+  --color-text-muted: var(--s-color-text-muted);
+  --color-text-inverse: var(--s-color-text-inverse);
+  --color-brand: var(--s-color-brand);
+  --color-on-brand: var(--s-color-on-brand);
+  --color-brand-text: var(--s-color-brand-text);
+  --color-brand-hover: var(--s-color-brand-hover);
+  --color-brand-subtle: var(--s-color-brand-subtle);
+  --color-accent: var(--s-color-accent);
+  --color-on-accent: var(--s-color-on-accent);
+  --color-accent-subtle: var(--s-color-accent-subtle);
+  --color-success: var(--s-color-success);
+  --color-success-subtle: var(--s-color-success-subtle);
+  --color-warning: var(--s-color-warning);
+  --color-warning-subtle: var(--s-color-warning-subtle);
+  --color-danger: var(--s-color-danger);
+  --color-danger-subtle: var(--s-color-danger-subtle);
+  --color-info: var(--s-color-info);
+  --color-info-subtle: var(--s-color-info-subtle);
+  --color-focus-ring: var(--s-color-focus-ring);
+  --color-overlay: var(--s-color-overlay);
+
+  --font-sans: var(--s-font-body);
+  --font-heading: var(--s-font-heading);
+  --font-mono: var(--s-font-mono);
+
+  --text-display: var(--s-text-display);
+  --text-display--line-height: var(--s-leading-display);
+  --text-display--letter-spacing: var(--s-tracking-heading);
+  --text-title: var(--s-text-title);
+  --text-title--line-height: var(--s-leading-display);
+  --text-title--letter-spacing: var(--s-tracking-heading);
+  --text-heading: var(--s-text-heading);
+  --text-heading--line-height: var(--s-leading-heading);
+  --text-subheading: var(--s-text-subheading);
+  --text-subheading--line-height: var(--s-leading-heading);
+  --text-body: var(--s-text-body);
+  --text-body--line-height: var(--s-leading-body);
+  --text-body-sm: var(--s-text-body-sm);
+  --text-body-sm--line-height: var(--s-leading-body);
+  --text-caption: var(--s-text-caption);
+  --text-caption--line-height: var(--s-leading-body);
+
+  --radius-sm: var(--s-radius-sm);
+  --radius-md: var(--s-radius-md);
+  --radius-lg: var(--s-radius-lg);
+  --radius-full: var(--s-radius-full);
+
+  --shadow-sm: var(--s-shadow-sm);
+  --shadow-md: var(--s-shadow-md);
+  --shadow-lg: var(--s-shadow-lg);
+
+  --ease-standard: var(--s-ease-standard);
+  --ease-enter: var(--s-ease-enter);
+
+  --container-prose: var(--s-width-prose);
+  --container-content: var(--s-width-content);
+}
+
+/* Named motion and layer utilities replace Tailwind's numeric ones. */
+@utility duration-fast {
+  transition-duration: var(--s-duration-fast);
+}
+@utility duration-base {
+  transition-duration: var(--s-duration-base);
+}
+@utility duration-slow {
+  transition-duration: var(--s-duration-slow);
+}
+@utility z-sticky {
+  z-index: var(--s-z-sticky);
+}
+@utility z-overlay {
+  z-index: var(--s-z-overlay);
+}
+@utility z-modal {
+  z-index: var(--s-z-modal);
+}
+@utility z-toast {
+  z-index: var(--s-z-toast);
+}
+@utility focus-ring {
+  outline: var(--c-focus-ring-width) solid transparent;
+  outline-offset: var(--c-focus-ring-offset);
+  &:focus-visible {
+    outline-color: var(--s-color-focus-ring);
+  }
+}
