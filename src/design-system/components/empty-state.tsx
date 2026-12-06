@@ -1,15 +1,15 @@
 import type { LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
-type StateMessageProps = {
+type EmptyStateProps = {
   icon: LucideIcon;
   title: string;
   description: string;
   action?: ReactNode;
 };
 
-/** Shared layout for empty, error, not-found and "coming soon" states. */
-export function StateMessage({ icon: Icon, title, description, action }: StateMessageProps) {
+/** Shown when there is nothing to list, or when a page fails or is not found. */
+export function EmptyState({ icon: Icon, title, description, action }: EmptyStateProps) {
   return (
     <div className="flex flex-col items-center gap-4 rounded-lg border border-dashed border-border-strong px-6 py-16 text-center">
       <span className="flex size-12 items-center justify-center rounded-full bg-brand-subtle text-brand-text">

@@ -1,0 +1,66 @@
+import { z } from "zod";
+
+/** Steps an order goes through, in order. */
+export const orderStatuses = [
+  "new",
+  "in_production",
+  "ready",
+  "out_for_delivery",
+  "delivered",
+] as const;
+export type OrderStatus = (typeof orderStatuses)[number];
+
+export const orderStatusLabel: Record<OrderStatus, string> = {
+  new: "Novo",
+  in_production: "Em produção",
+  ready: "Pronto",
+  out_for_delivery: "Em rota",
+  delivered: "Entregue",
+};
+
+export const deliverySlotSchema = z.object({
+  id: z.string().min(1),
+  label: z.string().min(1),
+  /** Human-readable window, such as "8h às 12h". */
+  window: z.string().min(1),
+  available: z.boolean(),
+});
+export type DeliverySlot = z.infer<typeof deliverySlotSchema>;
+
+export const deliveryDaySchema = z.object({
+  /** Calendar day, as YYYY-MM-DD. */
+  date: z.iso.date(),
+  available: z.boolean(),
+});
+export type DeliveryDay = z.infer<typeof deliveryDaySchema>;
+
+export const orderItemSchema = z.object({
+  productId: z.string().min(1),
+  name: z.string().min(1),
+  /** Size or variation, such as "Grande". */
+  variant: z.string().optional(),
+  quantity: z.number().int().positive(),
+  /** Unit price in cents. */
+  unitPrice: z.number().int().nonnegative(),
+});
+export type OrderItem = z.infer<typeof orderItemSchema>;
+
+/** An order as shown on the dashboard. Mirrors the future `orders` table. */
+export const orderSchema = z.object({
+  id: z.string().min(1),
+  storeId: z.string().min(1),
+  /** Sequential number shown to people. */
+  number: z.number().int().positive(),
+  status: z.enum(orderStatuses),
+  buyerName: z.string().min(1),
+  recipientName: z.string().min(1),
+  neighborhood: z.string().min(1),
+  deliveryDate: z.iso.date(),
+  deliveryWindow: z.string().min(1),
+  items: z.array(orderItemSchema).min(1),
+  /** Total in cents. */
+  total: z.number().int().nonnegative(),
+  cardMessage: z.string().optional(),
+  anonymous: z.boolean(),
+});
+export type Order = z.infer<typeof orderSchema>;

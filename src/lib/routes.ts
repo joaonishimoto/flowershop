@@ -2,6 +2,7 @@
 export const routes = {
   home: "/",
   designSystem: "/design-system",
+  designSystemComponents: "/design-system/componentes",
   dashboard: "/painel",
   admin: "/admin",
   storefront: (slug: string) => `/loja/${slug}`,

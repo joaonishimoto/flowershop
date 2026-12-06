@@ -19,5 +19,12 @@
   --c-focus-ring-width: var(--p-border-2);
   --c-focus-ring-offset: var(--p-border-2);
 
+  --c-dialog-width: calc(var(--p-space-unit) * 120);
+  --c-sheet-width: calc(var(--p-space-unit) * 105);
+  --c-menu-min-width: calc(var(--p-space-unit) * 44);
+  --c-textarea-min-height: calc(var(--p-space-unit) * 24);
+  --c-day-chip-width: calc(var(--p-space-unit) * 16);
+  --c-order-card-width: calc(var(--p-space-unit) * 76);
+
   --c-swatch-height: calc(var(--p-space-unit) * 14);
 }

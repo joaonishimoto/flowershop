@@ -110,3 +110,43 @@ export function TokenTable({ tokens }: { tokens: Token[] }) {
     </div>
   );
 }
+
+/** Row of links to the sections of a documentation page. */
+export function SectionNav({ sections }: { sections: readonly { id: string; label: string }[] }) {
+  return (
+    <nav aria-label="Seções" className="-mx-1 flex gap-1 overflow-x-auto px-1 py-1">
+      {sections.map((section) => (
+        <a
+          key={section.id}
+          href={`#${section.id}`}
+          className="rounded-full border border-border px-3 py-1 text-body-sm whitespace-nowrap text-text-muted focus-ring transition-colors duration-fast hover:bg-surface-sunken hover:text-text"
+        >
+          {section.label}
+        </a>
+      ))}
+    </nav>
+  );
+}
+
+/** Frame around a live component example. */
+export function Demo({
+  title,
+  note,
+  children,
+}: {
+  title: string;
+  note?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex min-w-0 flex-col gap-3">
+      <div className="flex flex-col">
+        <h3 className="text-subheading font-semibold">{title}</h3>
+        {note ? <p className="text-body-sm text-text-muted">{note}</p> : null}
+      </div>
+      <div className="min-w-0 rounded-lg border border-border bg-surface p-4 sm:p-6">
+        {children}
+      </div>
+    </div>
+  );
+}

@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 
-import { Button } from "@/design-system/components/button";
-import { Group, Ramp, Section, SwatchGrid, TokenTable } from "@/design-system/docs/parts";
-import { PreviewShell } from "@/design-system/docs/preview-shell";
+import {
+  Group,
+  Ramp,
+  Section,
+  SectionNav,
+  SwatchGrid,
+  TokenTable,
+} from "@/design-system/docs/parts";
 import { byPrefix, readTokens } from "@/design-system/docs/read-tokens";
 import { Sample } from "@/design-system/docs/sample";
 import { ThemeInputs } from "@/design-system/docs/theme-inputs";
@@ -18,7 +23,7 @@ const sections = [
   { id: "espacamento", label: "Espaçamento" },
   { id: "forma", label: "Forma" },
   { id: "movimento", label: "Movimento" },
-  { id: "componentes", label: "Componentes" },
+  { id: "componentes", label: "Tokens de componente" },
 ] as const;
 
 const typeRoles = [
@@ -101,27 +106,14 @@ export default async function DesignSystemPage() {
   const color = (prefix: string) => byPrefix(semantic, `--s-color-${prefix}`);
 
   return (
-    <PreviewShell
-      header={
+    <>
+      <div className="flex flex-col gap-4">
         <PageHeader
           title="Design system"
           description="Todos os tokens da plataforma, ao vivo. Troque a marca e o modo na barra acima: a página inteira muda sem que nenhum componente seja reescrito."
         />
-      }
-      nav={
-        <nav aria-label="Seções" className="flex gap-1 md:justify-end">
-          {sections.map((section) => (
-            <a
-              key={section.id}
-              href={`#${section.id}`}
-              className="rounded-md px-2.5 py-1.5 text-body-sm whitespace-nowrap text-text-muted focus-ring hover:bg-surface-sunken hover:text-text"
-            >
-              {section.label}
-            </a>
-          ))}
-        </nav>
-      }
-    >
+        <SectionNav sections={sections} />
+      </div>
       <main className="flex flex-col gap-16">
         <Section
           id="previa"
@@ -281,20 +273,12 @@ export default async function DesignSystemPage() {
 
         <Section
           id="componentes"
-          title="Componentes"
-          lead="Os tokens de componente e as três peças base desta fase. A biblioteca completa chega na fase 2."
+          title="Tokens de componente"
+          lead="Ajustes finos de cada componente. Os componentes em si estão na página Componentes."
         >
-          <div className="flex flex-wrap items-center gap-3">
-            <Button>Primário</Button>
-            <Button variant="secondary">Secundário</Button>
-            <Button variant="ghost">Discreto</Button>
-            <Button disabled>Desativado</Button>
-            <Button size="sm">Pequeno</Button>
-            <Button size="lg">Grande</Button>
-          </div>
           <TokenTable tokens={components} />
         </Section>
       </main>
-    </PreviewShell>
+    </>
   );
 }

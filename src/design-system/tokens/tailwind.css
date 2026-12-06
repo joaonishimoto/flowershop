@@ -81,6 +81,27 @@
   --ease-standard: var(--s-ease-standard);
   --ease-enter: var(--s-ease-enter);
 
+  --animate-fade-in: fade-in var(--s-duration-base) var(--s-ease-enter);
+  --animate-pop-in: pop-in var(--s-duration-base) var(--s-ease-enter);
+  --animate-slide-in-right: slide-in-right var(--s-duration-slow) var(--s-ease-enter);
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      scale: 0.97;
+    }
+  }
+  @keyframes slide-in-right {
+    from {
+      translate: 100% 0;
+    }
+  }
+
   --container-prose: var(--s-width-prose);
   --container-content: var(--s-width-content);
 }

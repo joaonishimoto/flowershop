@@ -4,8 +4,8 @@ import type { StoreTheme } from "./types";
 export const platformTheme: StoreTheme = {
   id: "platform",
   name: "Plataforma",
-  brand: "#1f5a44",
-  accent: "#c2410c",
+  brand: "#0fc65b",
+  accent: "#fe0578",
   headingFont: "var(--font-inter), ui-sans-serif, system-ui, sans-serif",
   headingFontName: "Inter",
   radius: "soft",
