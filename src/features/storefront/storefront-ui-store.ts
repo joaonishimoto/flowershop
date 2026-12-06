@@ -90,6 +90,7 @@ export const useStorefrontUi = create<StorefrontUi>()((set) => ({
 
 export const CATALOG_ID = "catalogo";
 export const VISIT_ID = "loja";
+export const FAQ_ID = "duvidas";
 
 /** Brings the catalogue into view, respecting the visitor's motion preference. */
 export function scrollToCatalog() {

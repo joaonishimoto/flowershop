@@ -73,6 +73,13 @@
   /* Review stars */
   --s-color-rating: light-dark(var(--p-gold-500), var(--p-gold-300));
 
+  /* Wordmark, bars and links of the review source */
+  --s-color-review-blue: var(--p-review-blue);
+  --s-color-review-red: var(--p-review-red);
+  --s-color-review-yellow: var(--p-review-yellow);
+  --s-color-review-green: var(--p-review-green);
+  --s-color-review-link: light-dark(var(--p-review-blue-700), var(--p-review-blue));
+
   --s-color-focus-ring: var(--s-color-brand-text);
   /* Shop open right now */
   --s-color-live: var(--p-whatsapp-400);
