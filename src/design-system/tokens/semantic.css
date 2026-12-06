@@ -35,9 +35,9 @@
   --s-color-text-inverse: light-dark(var(--p-neutral-0), var(--p-neutral-950));
 
   /* Brand: fed by the store theme */
-  --s-color-brand: light-dark(var(--theme-brand), var(--theme-brand-dark));
-  --s-color-on-brand: light-dark(var(--theme-on-brand), var(--theme-on-brand-dark));
-  --s-color-brand-text: light-dark(var(--theme-brand-text), var(--theme-brand-dark));
+  --s-color-brand: var(--theme-brand);
+  --s-color-on-brand: var(--theme-on-brand);
+  --s-color-brand-text: light-dark(var(--theme-brand-text), var(--theme-brand-text-dark));
   --s-color-brand-hover: color-mix(in oklab, var(--s-color-brand) 86%, var(--s-color-text));
   --s-color-brand-subtle: color-mix(in oklab, var(--s-color-brand) 10%, var(--s-color-surface));
 

@@ -38,3 +38,12 @@ describe("theme validation", () => {
     expect(result.success).toBe(false);
   });
 });
+
+describe("button text", () => {
+  it("is white on mid-tone brands and dark on very light ones", () => {
+    const [platform, , aurora] = themes;
+    expect(deriveThemeVariables(platform)["--theme-on-brand"]).toBe("#ffffff");
+    expect(deriveThemeVariables(aurora)["--theme-on-brand"]).not.toBe("#ffffff");
+    expect(deriveThemeVariables(aurora)["--theme-brand"]).toBe(aurora.brand);
+  });
+});

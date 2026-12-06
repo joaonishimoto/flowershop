@@ -29,40 +29,53 @@ const RADIUS_TOKEN: Record<RadiusOption, string> = {
 
 export type ThemeVariables = Record<`--theme-${string}`, string>;
 
-function deriveColor(name: "brand" | "accent", color: string): ThemeVariables {
-  const { lightSurface, darkSurface, lightInk, darkInk } = REFERENCE;
+/** Below this contrast with white, a colour is too light to carry white text without losing its hue. */
+const WHITE_TEXT_FLOOR = 2;
 
-  // Dark mode: lighten until the colour reads as text on a dark surface.
+function deriveAccent(color: string): ThemeVariables {
+  const { darkSurface, lightInk, darkInk } = REFERENCE;
   const darkTint = mix(darkSurface, color, SUBTLE_TINT * 2);
   const onDarkSurface = ensureContrast(color, darkTint, AA_ON_TINT, lightInk);
 
-  const variables: ThemeVariables = {
-    [`--theme-${name}`]: color,
-    [`--theme-on-${name}`]: readableInk(color, lightInk, darkInk),
-    [`--theme-${name}-dark`]: onDarkSurface,
-    [`--theme-on-${name}-dark`]: readableInk(onDarkSurface, lightInk, darkInk),
-  };
-
-  if (name === "accent") {
+  return {
+    "--theme-accent": color,
+    "--theme-on-accent": readableInk(color, lightInk, darkInk),
+    "--theme-accent-dark": onDarkSurface,
+    "--theme-on-accent-dark": readableInk(onDarkSurface, lightInk, darkInk),
     // Solid highlights (counters, seasonal badges) always carry light text,
     // so the fill is darkened until that text reads on it.
-    variables["--theme-accent-solid"] = ensureContrast(color, lightInk, AA_TEXT, darkInk);
-  }
+    "--theme-accent-solid": ensureContrast(color, lightInk, AA_TEXT, darkInk),
+  };
+}
 
-  if (name === "brand") {
-    // Light mode: darken until the colour reads as text on a light surface
-    // and on its own tint, which is the darker of the two backgrounds.
-    const tint = mix(lightSurface, color, SUBTLE_TINT);
-    variables["--theme-brand-text"] = ensureContrast(color, tint, AA_ON_TINT, darkInk);
-  }
-  return variables;
+function deriveBrand(color: string): ThemeVariables {
+  const { lightSurface, darkSurface, lightInk, darkInk } = REFERENCE;
+
+  // Buttons carry white text. The fill is darkened just enough for that text
+  // to read. Very light brands (a yellow, say) keep their colour and take
+  // dark text instead, because darkening them that far would turn them brown.
+  const takesWhiteText = contrastRatio(lightInk, color) >= WHITE_TEXT_FLOOR;
+  const fill = takesWhiteText ? ensureContrast(color, lightInk, AA_TEXT, darkInk) : color;
+  const onFill = takesWhiteText ? lightInk : readableInk(color, lightInk, darkInk);
+
+  // Brand as text: darkened for light surfaces (and for its own light tint,
+  // the darker of the two), lightened for dark ones.
+  const tint = mix(lightSurface, fill, SUBTLE_TINT);
+  const darkTint = mix(darkSurface, color, SUBTLE_TINT * 2);
+
+  return {
+    "--theme-brand": fill,
+    "--theme-on-brand": onFill,
+    "--theme-brand-text": ensureContrast(color, tint, AA_ON_TINT, darkInk),
+    "--theme-brand-text-dark": ensureContrast(color, darkTint, AA_ON_TINT, lightInk),
+  };
 }
 
 /** Turns a store theme into the --theme-* inputs read by the semantic layer. */
 export function deriveThemeVariables(theme: StoreTheme): ThemeVariables {
   return {
-    ...deriveColor("brand", theme.brand),
-    ...deriveColor("accent", theme.accent),
+    ...deriveBrand(theme.brand),
+    ...deriveAccent(theme.accent),
     "--theme-font-heading": theme.headingFont,
     "--theme-radius": RADIUS_TOKEN[theme.radius],
   };
@@ -77,17 +90,16 @@ export function worstTextContrast(theme: StoreTheme): number {
   const v = deriveThemeVariables(theme);
   return Math.min(
     contrastRatio(v["--theme-on-brand"], v["--theme-brand"]),
-    contrastRatio(v["--theme-on-brand-dark"], v["--theme-brand-dark"]),
     contrastRatio(v["--theme-brand-text"], REFERENCE.lightSurface),
     contrastRatio(
       v["--theme-brand-text"],
       mix(REFERENCE.lightSurface, v["--theme-brand"], SUBTLE_TINT),
     ),
     contrastRatio(
-      v["--theme-brand-dark"],
-      mix(REFERENCE.darkSurface, v["--theme-brand-dark"], SUBTLE_TINT),
+      v["--theme-brand-text-dark"],
+      mix(REFERENCE.darkSurface, v["--theme-brand"], SUBTLE_TINT),
     ),
-    contrastRatio(v["--theme-brand-dark"], REFERENCE.darkSurface),
+    contrastRatio(v["--theme-brand-text-dark"], REFERENCE.darkSurface),
     contrastRatio(v["--theme-on-accent"], v["--theme-accent"]),
     contrastRatio(REFERENCE.lightInk, v["--theme-accent-solid"]),
     contrastRatio(v["--theme-on-accent-dark"], v["--theme-accent-dark"]),
