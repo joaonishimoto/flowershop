@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ShoppingBag, Truck } from "lucide-react";
+import { Check, Package, ShoppingBag, Truck } from "lucide-react";
 import Image from "next/image";
 import { Checkbox, RadioGroup } from "radix-ui";
 import { useState } from "react";
@@ -12,6 +12,7 @@ import { WhatsAppIcon } from "@/design-system/components/icons";
 import { QuantityStepper } from "@/design-system/components/quantity-stepper";
 import { formatScore, Stars } from "@/design-system/components/rating";
 import { toast } from "@/design-system/components/toast";
+import { bundleContents, type BundleContents } from "@/lib/bundles";
 import { cn } from "@/lib/cn";
 import { formatCount, formatPriceShort } from "@/lib/format";
 import { unitPrice } from "@/lib/pricing";
@@ -72,6 +73,47 @@ function AddOnOption({
   );
 }
 
+/** What comes in a package, item by item, and how much cheaper it is than buying each one. */
+function BundleContentsList({ bundle, price }: { bundle: BundleContents; price: number }) {
+  return (
+    <section aria-labelledby="pacote" className="mt-6">
+      <p id="pacote" className="mb-2.5 flex items-center gap-2 text-body-sm font-semibold">
+        <Package className="size-4 text-accent-text" aria-hidden />O que vem neste pacote
+      </p>
+      <ul className="divide-y divide-border rounded-md border border-border bg-surface">
+        {bundle.lines.map((line) => (
+          <li key={line.key} className="flex items-center gap-3 p-2.5 text-body-sm">
+            <span className="relative size-12 shrink-0 overflow-hidden rounded-sm bg-surface-sunken">
+              {line.image ? (
+                <Image src={line.image.src} alt="" fill sizes="48px" className="object-cover" />
+              ) : null}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="font-semibold">
+                {line.quantity > 1 ? `${line.quantity}× ` : null}
+                {line.name}
+              </span>
+              {line.detail ? <span className="text-text-muted">{line.detail}</span> : null}
+            </span>
+            <span className="text-text-muted tabular-nums">{formatPriceShort(line.total)}</span>
+          </li>
+        ))}
+      </ul>
+      {bundle.saving > 0 ? (
+        <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-body-sm">
+          <span className="text-text-muted">
+            Separados sairiam por <s className="tabular-nums">{formatPriceShort(bundle.sum)}</s>
+          </span>
+          <strong className="rounded-full bg-accent-subtle px-2.5 py-0.5 font-semibold text-accent-text">
+            No pacote sai por {formatPriceShort(price)}: você economiza{" "}
+            {formatPriceShort(bundle.saving)}
+          </strong>
+        </p>
+      ) : null}
+    </section>
+  );
+}
+
 type ProductDetailProps = {
   product: Product;
   /** The page shows the name as its main heading; the panel already has a title. */
@@ -92,7 +134,7 @@ export function ProductDetail({
   onAdded,
   className,
 }: ProductDetailProps) {
-  const { storeId, addOns, delivery, content } = useStorefront();
+  const { storeId, products, addOns, delivery, content } = useStorefront();
   const add = useCartStore((state) => state.add);
   const setCartOpen = useStorefrontUi((state) => state.setCartOpen);
   const now = useNow();
@@ -100,6 +142,7 @@ export function ProductDetail({
   const [addOnIds, setAddOnIds] = useState<string[]>([]);
   const [quantity, setQuantity] = useState(1);
 
+  const bundle = bundleContents(product, products, addOns);
   const offered = product.takesAddOns === false ? [] : addOns;
   const size = product.sizes.find((item) => item.id === sizeId);
   const chosen = offered.filter((addOn) => addOnIds.includes(addOn.id));
@@ -178,6 +221,8 @@ export function ProductDetail({
           </p>
         ) : null}
         <p className="mt-4 text-text-muted">{product.description}</p>
+
+        {bundle ? <BundleContentsList bundle={bundle} price={product.price} /> : null}
 
         {product.sizes.length > 1 ? (
           <fieldset className="mt-6 min-w-0">

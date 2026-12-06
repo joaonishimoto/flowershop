@@ -10,6 +10,7 @@ import { QuantityStepper } from "@/design-system/components/quantity-stepper";
 import { dismissToasts } from "@/design-system/components/toast";
 import { Skeleton } from "@/design-system/components/skeleton";
 import { LinkButton } from "@/features/shell/link-button";
+import { bundleContents, bundleSummary } from "@/lib/bundles";
 import { cn } from "@/lib/cn";
 import { formatCount, formatPriceShort } from "@/lib/format";
 import type { PricedLine } from "@/lib/pricing";
@@ -95,13 +96,15 @@ function FreeDelivery({ cart }: { cart: Cart }) {
 }
 
 function Line({ line }: { line: PricedLine }) {
-  const { storeId, addOns } = useStorefront();
+  const { storeId, addOns, products } = useStorefront();
   const setQuantity = useCartStore((state) => state.setQuantity);
   const remove = useCartStore((state) => state.remove);
   const size = line.product.sizes.find((item) => item.id === line.sizeId);
   const extras = addOns.filter((addOn) => line.addOnIds.includes(addOn.id));
-  const sizeText =
-    size && line.product.sizes.length > 1
+  const contents = bundleContents(line.product, products, addOns);
+  const sizeText = contents
+    ? bundleSummary(contents)
+    : size && line.product.sizes.length > 1
       ? [`Tamanho ${size.label}`, size.detail].filter(Boolean).join(" · ")
       : (size?.detail ?? line.product.kind);
 

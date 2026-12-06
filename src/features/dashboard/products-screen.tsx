@@ -18,7 +18,7 @@ import {
   TableRow,
 } from "@/design-system/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system/components/tabs";
-import { formatPrice } from "@/lib/format";
+import { formatCount, formatPrice } from "@/lib/format";
 
 import { useDashboard } from "./dashboard-provider";
 import { ProductForm } from "./product-form";
@@ -119,9 +119,11 @@ export function ProductsScreen() {
                       {productTypeLabel[product.type]}
                     </TableCell>
                     <TableCell className="whitespace-nowrap text-text-muted">
-                      {product.sizes.length > 0
-                        ? product.sizes.map((size) => size.label).join(", ")
-                        : "Único"}
+                      {product.bundleItems
+                        ? `Pacote · ${formatCount(product.bundleItems.length, "item", "itens")}`
+                        : product.sizes.length > 0
+                          ? product.sizes.map((size) => size.label).join(", ")
+                          : "Único"}
                     </TableCell>
                     <TableCell>
                       <Badge tone={product.available ? "success" : "neutral"}>
@@ -162,6 +164,8 @@ export function ProductsScreen() {
         open={editing !== null}
         storeId={store.id}
         product={editing?.product ?? null}
+        products={products}
+        addOns={addOns}
         onDone={() => setEditing(null)}
       />
     </Screen>

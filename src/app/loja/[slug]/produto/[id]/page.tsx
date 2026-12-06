@@ -9,6 +9,7 @@ import { listStores } from "@/data/stores";
 import { PageContainer } from "@/features/shell/page-container";
 import { ProductDetail } from "@/features/storefront/product-detail";
 import { RelatedCard } from "@/features/storefront/related-card";
+import { loadStorefrontData } from "@/features/storefront/storefront-data";
 import { resolveCurrentStore } from "@/lib/current-store";
 import { routes } from "@/lib/routes";
 
@@ -34,15 +35,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug, id } = await params;
-  const current = await resolveCurrentStore(slug);
-  if (!current) notFound();
+  const data = await loadStorefrontData(slug);
+  const product = data?.products.find((item) => item.id === id);
+  if (!data || !product) notFound();
 
-  const { store } = current;
-  const product = await getProduct(store.id, id);
-  if (!product) notFound();
-
-  const products = await listProducts(store.id);
-  const related = products
+  const related = data.products
     .filter((item) => item.id !== product.id && item.type === product.type && item.available)
     .slice(0, 4);
 

@@ -1,6 +1,7 @@
 import { listProducts } from "@/data/products";
 import { getDeliveryConfig, listAddOns } from "@/data/store-config";
 import { getStorefrontContent } from "@/data/storefront";
+import { withBundlePrices } from "@/lib/bundles";
 import { resolveCurrentStore } from "@/lib/current-store";
 
 import type { StorefrontData } from "./use-priced-cart";
@@ -16,5 +17,14 @@ export async function loadStorefrontData(slug: string): Promise<StorefrontData |
     getDeliveryConfig(storeId),
     getStorefrontContent(storeId),
   ]);
-  return { storeId, slug, storeName: current.store.name, products, addOns, delivery, content };
+  return {
+    storeId,
+    slug,
+    storeName: current.store.name,
+    // Packages show the sum of their items as the price they are compared with.
+    products: withBundlePrices(products, addOns),
+    addOns,
+    delivery,
+    content,
+  };
 }
