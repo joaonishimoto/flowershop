@@ -20,6 +20,12 @@ const people: [name: string, label: string | null, month: number, day: number][]
 
 const stores = [
   {
+    id: "store_flor_de_lis",
+    prefix: "lis",
+    ddd: "31",
+    hoods: ["Zona Sul de BH", "Demais regiões de BH", "Nova Lima"],
+  },
+  {
     id: "store_amaryllis",
     prefix: "ama",
     ddd: "11",

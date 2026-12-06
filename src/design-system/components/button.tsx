@@ -17,6 +17,11 @@ export const buttonVariants = cva(
         primary: "bg-brand text-on-brand hover:bg-brand-hover",
         secondary: "border border-border-strong bg-surface text-text hover:bg-surface-sunken",
         ghost: "text-text hover:bg-surface-sunken",
+        /** Outlined in the brand colour, for the second action beside a primary one. */
+        outline:
+          "border border-brand-text text-brand-text hover:border-brand hover:bg-brand hover:text-on-brand",
+        /** Opens a conversation with the shop. */
+        whatsapp: "bg-whatsapp text-on-whatsapp hover:bg-whatsapp-hover",
       },
       size: {
         sm: "h-(--c-control-height-sm) px-3",

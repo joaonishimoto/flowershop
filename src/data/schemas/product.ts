@@ -9,19 +9,47 @@ export const productTypeLabel: Record<ProductType, string> = {
   gift: "Cestas e presentes",
 };
 
-export const occasions = ["love", "birthday", "thanks", "newborn", "sympathy"] as const;
+export const occasions = [
+  "birthday",
+  "love",
+  "mother",
+  "apology",
+  "friendship",
+  "thanks",
+  "getwell",
+  "newborn",
+  "corporate",
+  "sympathy",
+] as const;
 export type Occasion = (typeof occasions)[number];
 export const occasionLabel: Record<Occasion, string> = {
-  love: "Amor",
   birthday: "Aniversário",
-  thanks: "Agradecimento",
+  love: "Amor",
+  mother: "Para mãe",
+  apology: "Desculpas",
+  friendship: "Amizade",
+  thanks: "Agradecer",
+  getwell: "Melhoras",
   newborn: "Nascimento",
+  corporate: "Empresa",
   sympathy: "Condolências",
+};
+
+/** The feel of a product, used to suggest gifts that match a person. */
+export const productStyles = ["romantic", "colorful", "delicate", "lasting"] as const;
+export type ProductStyle = (typeof productStyles)[number];
+export const productStyleLabel: Record<ProductStyle, string> = {
+  romantic: "romântico",
+  colorful: "colorido e alegre",
+  delicate: "delicado",
+  lasting: "que dura mais",
 };
 
 export const productSizeSchema = z.object({
   id: z.string().min(1),
   label: z.string().min(1),
+  /** What the size holds, such as "12 rosas". */
+  detail: z.string().optional(),
   /** Added to the base price, in cents. */
   priceDelta: z.number().int().nonnegative(),
 });
@@ -34,7 +62,12 @@ export const productSchema = z.object({
   name: z.string().min(1),
   description: z.string(),
   type: z.enum(productTypes),
+  /** Storefront category. Left out, the product falls in the category of its type. */
+  categoryId: z.string().optional(),
+  /** Line above the name on the card, such as "Rosas" or "Kits". */
+  kind: z.string().optional(),
   occasions: z.array(z.enum(occasions)),
+  styles: z.array(z.enum(productStyles)).optional(),
   /** Base price in cents, for the smallest size. */
   price: z.number().int().nonnegative(),
   /** Price before a discount, in cents. */
@@ -45,6 +78,13 @@ export const productSchema = z.object({
   /** Short highlight shown on the card, such as "Dia das Mães". */
   tag: z.string().optional(),
   bestSeller: z.boolean(),
+  /** Average review score, from 0 to 5, and how many reviews it comes from. */
+  rating: z.number().min(0).max(5).optional(),
+  reviewCount: z.number().int().nonnegative().optional(),
+  /** Sorting weight for "recommended": higher shows first. */
+  popularity: z.number().int().nonnegative().optional(),
+  /** False for products that never take extras, such as funeral wreaths. */
+  takesAddOns: z.boolean().optional(),
   sameDayDelivery: z.boolean(),
   available: z.boolean(),
 });

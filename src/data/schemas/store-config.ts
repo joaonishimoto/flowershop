@@ -7,6 +7,10 @@ export const addOnSchema = z.object({
   id: z.string().min(1),
   storeId: z.string().min(1),
   name: z.string().min(1),
+  /** Short name and detail for small suggestion cards: "Bombons artesanais", "Caixa com 9". */
+  shortName: z.string().optional(),
+  detail: z.string().optional(),
+  image: z.object({ src: z.string(), alt: z.string() }).optional(),
   /** Price in cents. */
   price: z.number().int().nonnegative(),
 });
@@ -17,6 +21,8 @@ export const neighborhoodSchema = z.object({
   name: z.string().min(1),
   /** Delivery fee in cents. */
   fee: z.number().int().nonnegative(),
+  /** True for collecting at the shop: no address is needed. */
+  pickup: z.boolean().optional(),
 });
 export type Neighborhood = z.infer<typeof neighborhoodSchema>;
 
@@ -39,5 +45,15 @@ export const deliveryConfigSchema = z.object({
   slots: z.array(deliverySlotSchema).min(1),
   neighborhoods: z.array(neighborhoodSchema).min(1),
   coupons: z.array(couponSchema),
+  /** Free delivery from a products subtotal on, in the listed areas. */
+  freeDelivery: z
+    .object({
+      /** Subtotal in cents from which delivery is free. */
+      minSubtotal: z.number().int().positive(),
+      neighborhoodIds: z.array(z.string().min(1)).min(1),
+      /** Where it applies, in words: "na Zona Sul". */
+      areaLabel: z.string(),
+    })
+    .optional(),
 });
 export type DeliveryConfig = z.infer<typeof deliveryConfigSchema>;

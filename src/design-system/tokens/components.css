@@ -8,7 +8,7 @@
   --c-control-height-md: var(--p-size-10);
   --c-control-height-lg: var(--p-size-12);
 
-  --c-button-radius: var(--s-radius-md);
+  --c-button-radius: var(--theme-button-radius);
   --c-button-font-weight: 600;
 
   --c-badge-radius: var(--s-radius-full);

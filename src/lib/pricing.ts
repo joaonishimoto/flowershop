@@ -1,5 +1,5 @@
 import type { Product } from "@/data/schemas/product";
-import type { AddOn, Coupon } from "@/data/schemas/store-config";
+import type { AddOn, Coupon, DeliveryConfig, Neighborhood } from "@/data/schemas/store-config";
 
 /** One line of the cart: a product, in a size, with extras. */
 export type CartLine = {
@@ -50,6 +50,23 @@ export function priceLines(lines: CartLine[], products: Product[], addOns: AddOn
       },
     ];
   });
+}
+
+/**
+ * Delivery fee in cents for an area, or null while no area is chosen.
+ * It is waived when the store offers free delivery there and the products reach the minimum.
+ */
+export function deliveryFeeFor(
+  subtotal: number,
+  neighborhood: Neighborhood | null,
+  freeDelivery: DeliveryConfig["freeDelivery"],
+): number | null {
+  if (!neighborhood) return null;
+  const free =
+    freeDelivery !== undefined &&
+    freeDelivery.neighborhoodIds.includes(neighborhood.id) &&
+    subtotal >= freeDelivery.minSubtotal;
+  return free ? 0 : neighborhood.fee;
 }
 
 export type Totals = { subtotal: number; discount: number; deliveryFee: number; total: number };

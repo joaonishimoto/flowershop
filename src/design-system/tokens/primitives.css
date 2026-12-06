@@ -36,6 +36,21 @@
   --p-blue-700: #1d5bb8;
   --p-blue-900: #14253f;
 
+  /* Messaging green, for every "talk to the shop" action */
+  --p-whatsapp-400: #58c98a;
+  --p-whatsapp-600: #1b7d45;
+  --p-whatsapp-700: #166a3a;
+
+  /* Gold of review stars */
+  --p-gold-300: #e9c27a;
+  --p-gold-500: #b98a3c;
+
+  /* Colours of the review source's wordmark and its score bars */
+  --p-review-blue: #4285f4;
+  --p-review-red: #ea4335;
+  --p-review-yellow: #fbbc05;
+  --p-review-green: #34a853;
+
   /* Type scale */
   --p-font-size-xs: 0.75rem;
   --p-font-size-sm: 0.875rem;
@@ -64,6 +79,7 @@
   --p-radius-md: 0.375rem;
   --p-radius-lg: 0.625rem;
   --p-radius-xl: 1rem;
+  --p-radius-2xl: 1.75rem;
   --p-radius-full: 9999px;
 
   /* Shadow geometry (colour comes from the semantic layer) */
@@ -75,8 +91,14 @@
   --p-duration-100: 100ms;
   --p-duration-200: 200ms;
   --p-duration-400: 400ms;
+  --p-duration-700: 700ms;
+  --p-duration-2000: 2000ms;
+  --p-duration-4000: 4000ms;
+  --p-duration-6000: 6000ms;
+  --p-duration-60000: 60000ms;
   --p-ease-out: cubic-bezier(0.2, 0, 0, 1);
   --p-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --p-ease-soft: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   /* Stacking order */
   --p-z-100: 100;
@@ -93,6 +115,7 @@
   --p-size-8: 2rem;
   --p-size-10: 2.5rem;
   --p-size-12: 3rem;
+  --p-size-13: 3.125rem;
   --p-border-1: 1px;
   --p-border-2: 2px;
 }

@@ -47,6 +47,12 @@
   --color-danger-subtle: var(--s-color-danger-subtle);
   --color-info: var(--s-color-info);
   --color-info-subtle: var(--s-color-info-subtle);
+  --color-whatsapp: var(--s-color-whatsapp);
+  --color-whatsapp-hover: var(--s-color-whatsapp-hover);
+  --color-on-whatsapp: var(--s-color-on-whatsapp);
+  --color-whatsapp-text: var(--s-color-whatsapp-text);
+  --color-whatsapp-subtle: var(--s-color-whatsapp-subtle);
+  --color-rating: var(--s-color-rating);
   --color-focus-ring: var(--s-color-focus-ring);
   --color-overlay: var(--s-color-overlay);
 
@@ -57,6 +63,12 @@
   --text-display: var(--s-text-display);
   --text-display--line-height: var(--s-leading-display);
   --text-display--letter-spacing: var(--s-tracking-heading);
+  --text-hero: var(--s-text-hero);
+  --text-hero--line-height: var(--s-leading-display);
+  --text-hero--letter-spacing: var(--s-tracking-heading);
+  --text-section: var(--s-text-section);
+  --text-section--line-height: var(--s-leading-display);
+  --text-section--letter-spacing: var(--s-tracking-heading);
   --text-title: var(--s-text-title);
   --text-title--line-height: var(--s-leading-display);
   --text-title--letter-spacing: var(--s-tracking-heading);
@@ -74,6 +86,7 @@
   --radius-sm: var(--s-radius-sm);
   --radius-md: var(--s-radius-md);
   --radius-lg: var(--s-radius-lg);
+  --radius-xl: var(--s-radius-xl);
   --radius-full: var(--s-radius-full);
 
   --shadow-sm: var(--s-shadow-sm);
@@ -82,6 +95,7 @@
 
   --ease-standard: var(--s-ease-standard);
   --ease-enter: var(--s-ease-enter);
+  --ease-soft: var(--s-ease-soft);
 
   --animate-fade-in: fade-in var(--s-duration-base) var(--s-ease-enter);
   --animate-pop-in: pop-in var(--s-duration-base) var(--s-ease-enter);
@@ -117,6 +131,9 @@
 }
 @utility duration-slow {
   transition-duration: var(--s-duration-slow);
+}
+@utility duration-slower {
+  transition-duration: var(--s-duration-slower);
 }
 @utility z-sticky {
   z-index: var(--s-z-sticky);

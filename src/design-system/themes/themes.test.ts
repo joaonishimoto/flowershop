@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { contrastRatio, ensureContrast, mix } from "./color";
 import { deriveThemeVariables, worstTextContrast } from "./derive";
-import { themes } from "./index";
+import { getTheme, themes } from "./index";
 import { storeThemeSchema } from "./types";
 
 describe("colour maths", () => {
@@ -41,7 +41,8 @@ describe("theme validation", () => {
 
 describe("button text", () => {
   it("is white on mid-tone brands and dark on very light ones", () => {
-    const [platform, , aurora] = themes;
+    const platform = getTheme("platform");
+    const aurora = getTheme("jardim-aurora");
     expect(deriveThemeVariables(platform)["--theme-on-brand"]).toBe("#ffffff");
     expect(deriveThemeVariables(aurora)["--theme-on-brand"]).not.toBe("#ffffff");
     expect(deriveThemeVariables(aurora)["--theme-brand"]).toBe(aurora.brand);

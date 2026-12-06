@@ -19,14 +19,14 @@
 }
 
 [data-theme-scope] {
-  /* Surfaces */
-  --s-color-bg: light-dark(var(--p-neutral-50), var(--p-neutral-950));
-  --s-color-surface: light-dark(var(--p-neutral-0), var(--p-neutral-900));
-  --s-color-surface-raised: light-dark(var(--p-neutral-0), var(--p-neutral-800));
-  --s-color-surface-sunken: light-dark(var(--p-neutral-100), var(--p-neutral-950));
+  /* Surfaces: the light ones are fed by the store theme, the dark ones are neutral */
+  --s-color-bg: light-dark(var(--theme-bg), var(--p-neutral-950));
+  --s-color-surface: light-dark(var(--theme-surface), var(--p-neutral-900));
+  --s-color-surface-raised: light-dark(var(--theme-surface), var(--p-neutral-800));
+  --s-color-surface-sunken: light-dark(var(--theme-surface-sunken), var(--p-neutral-950));
 
   /* Borders */
-  --s-color-border: light-dark(var(--p-neutral-200), var(--p-neutral-800));
+  --s-color-border: light-dark(var(--theme-border), var(--p-neutral-800));
   --s-color-border-strong: light-dark(var(--p-neutral-400), var(--p-neutral-600));
 
   /* Text */
@@ -58,17 +58,34 @@
   --s-color-info: light-dark(var(--p-blue-700), var(--p-blue-400));
   --s-color-info-subtle: light-dark(var(--p-blue-100), var(--p-blue-900));
 
+  /* Messaging: the same green in every store, always under white text */
+  --s-color-whatsapp: var(--p-whatsapp-600);
+  --s-color-whatsapp-hover: var(--p-whatsapp-700);
+  --s-color-on-whatsapp: var(--p-neutral-0);
+  --s-color-whatsapp-text: light-dark(var(--p-whatsapp-700), var(--p-whatsapp-400));
+  --s-color-whatsapp-subtle: color-mix(
+    in oklab,
+    var(--s-color-whatsapp) 14%,
+    var(--s-color-surface)
+  );
+
+  /* Review stars */
+  --s-color-rating: light-dark(var(--p-gold-500), var(--p-gold-300));
+
   --s-color-focus-ring: var(--s-color-brand-text);
   --s-color-overlay: light-dark(rgb(17 17 16 / 0.45), rgb(0 0 0 / 0.65));
   --s-color-shadow: light-dark(rgb(17 17 16 / 0.1), rgb(0 0 0 / 0.55));
 
   /* Typography */
-  --s-font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --s-font-body: var(--theme-font-body);
   --s-font-heading: var(--theme-font-heading);
   --s-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   --s-text-display: clamp(var(--p-font-size-4xl), 6vw, var(--p-font-size-6xl));
   --s-text-title: clamp(var(--p-font-size-2xl), 4vw, var(--p-font-size-4xl));
+  /* Storefront headlines: the banner and the title of each section */
+  --s-text-hero: clamp(var(--p-font-size-3xl), 4.4vw, var(--p-font-size-5xl));
+  --s-text-section: clamp(var(--p-font-size-3xl), 4vw, var(--p-font-size-5xl));
   --s-text-heading: var(--p-font-size-xl);
   --s-text-subheading: var(--p-font-size-lg);
   --s-text-body: var(--p-font-size-md);
@@ -84,6 +101,8 @@
   --s-radius-sm: calc(var(--theme-radius) * 0.5);
   --s-radius-md: var(--theme-radius);
   --s-radius-lg: calc(var(--theme-radius) * 2);
+  /* Large photo frames, such as the storefront banner */
+  --s-radius-xl: min(calc(var(--theme-radius) * 2), var(--p-radius-2xl));
   --s-radius-full: var(--p-radius-full);
 
   --s-border-width: var(--p-border-1);
@@ -97,8 +116,11 @@
   --s-duration-fast: var(--p-duration-100);
   --s-duration-base: var(--p-duration-200);
   --s-duration-slow: var(--p-duration-400);
+  /* Reveals and photo crossfades, slow enough to be noticed */
+  --s-duration-slower: var(--p-duration-700);
   --s-ease-standard: var(--p-ease-in-out);
   --s-ease-enter: var(--p-ease-out);
+  --s-ease-soft: var(--p-ease-soft);
 
   /* Layers */
   --s-z-sticky: var(--p-z-100);

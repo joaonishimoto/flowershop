@@ -4,7 +4,7 @@ import type { Product } from "@/data/schemas/product";
 import type { AddOn } from "@/data/schemas/store-config";
 
 import { buildDeliveryDays } from "./delivery-days";
-import { lineKey, priceLines, totals } from "./pricing";
+import { deliveryFeeFor, lineKey, priceLines, totals } from "./pricing";
 
 const product: Product = {
   id: "p1",
@@ -77,5 +77,25 @@ describe("delivery days", () => {
     expect(days[0].available).toBe(false);
     expect(days.find((day) => day.date === "2027-05-09")?.available).toBe(false); // Sunday
     expect(days).toHaveLength(7);
+  });
+});
+
+describe("delivery fee", () => {
+  const south = { id: "sul", name: "Zona Sul", fee: 1500 };
+  const north = { id: "norte", name: "Zona Norte", fee: 2500 };
+  const free = { minSubtotal: 20000, neighborhoodIds: ["sul"], areaLabel: "na Zona Sul" };
+
+  it("is unknown until an area is chosen", () => {
+    expect(deliveryFeeFor(30000, null, free)).toBeNull();
+  });
+
+  it("is waived from the minimum on, only in the listed areas", () => {
+    expect(deliveryFeeFor(19999, south, free)).toBe(1500);
+    expect(deliveryFeeFor(20000, south, free)).toBe(0);
+    expect(deliveryFeeFor(20000, north, free)).toBe(2500);
+  });
+
+  it("is the area fee when the store has no free delivery", () => {
+    expect(deliveryFeeFor(50000, south, undefined)).toBe(1500);
   });
 });

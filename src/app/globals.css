@@ -17,6 +17,8 @@
     font-family: var(--s-font-body);
     font-size: var(--s-text-body);
     line-height: var(--s-leading-body);
+    /* Display fonts with a single weight keep it, instead of a faked bold. */
+    font-synthesis-weight: none;
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -1,4 +1,4 @@
-import { Inter, Playfair_Display, Sora } from "next/font/google";
+import { Figtree, Gloock, Inter, Playfair_Display, Sora } from "next/font/google";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
@@ -10,5 +10,21 @@ const playfair = Playfair_Display({
 
 const sora = Sora({ subsets: ["latin"], variable: "--font-sora", display: "swap" });
 
-/** Exposes every font as a CSS variable; themes pick one through headingFont. */
-export const fontVariables = [inter.variable, playfair.variable, sora.variable].join(" ");
+/* The storefront pair: a display serif for headings and a soft sans for text. */
+const gloock = Gloock({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-gloock",
+  display: "swap",
+});
+
+const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
+
+/** Exposes every font as a CSS variable; themes pick theirs through headingFont and bodyFont. */
+export const fontVariables = [
+  inter.variable,
+  playfair.variable,
+  sora.variable,
+  gloock.variable,
+  figtree.variable,
+].join(" ");
