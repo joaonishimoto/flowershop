@@ -2,10 +2,16 @@ import type { ComponentProps } from "react";
 
 import { cn } from "@/lib/cn";
 
-/** Wraps the table so wide tables scroll sideways instead of breaking the page. */
+/**
+ * Wraps the table so wide tables scroll sideways instead of breaking the page.
+ * The wrapper takes keyboard focus, so the sideways scroll works without a mouse.
+ */
 export function Table({ className, ...props }: ComponentProps<"table">) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-border bg-surface">
+    <div
+      tabIndex={0}
+      className="relative overflow-x-auto rounded-lg border border-border bg-surface focus-ring"
+    >
       <table className={cn("w-full text-left text-body-sm", className)} {...props} />
     </div>
   );

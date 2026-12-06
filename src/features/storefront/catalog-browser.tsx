@@ -162,13 +162,16 @@ export function CatalogBrowser({ products, slug }: { products: Product[]; slug: 
           }
         />
       ) : (
-        <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
-          {visible.map((product) => (
-            <li key={product.id}>
-              <ProductCard product={product} href={routes.product(slug, product.id)} />
-            </li>
-          ))}
-        </ul>
+        <>
+          <h2 className="sr-only">Produtos</h2>
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 lg:grid-cols-4">
+            {visible.map((product) => (
+              <li key={product.id}>
+                <ProductCard product={product} href={routes.product(slug, product.id)} />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </div>
   );

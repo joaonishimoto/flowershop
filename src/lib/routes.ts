@@ -12,6 +12,7 @@ export const routes = {
   dashboardSettings: "/painel/configuracoes",
   signIn: "/entrar",
   admin: "/admin",
+  adminPlans: "/admin/planos",
   storefront: (slug: string) => `/loja/${slug}`,
   catalog: (slug: string) => `/loja/${slug}/catalogo`,
   product: (slug: string, productId: string) => `/loja/${slug}/produto/${productId}`,

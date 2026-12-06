@@ -6,8 +6,6 @@ import { useState } from "react";
 import type { Order } from "@/data/schemas/order";
 import { Button } from "@/design-system/components/button";
 import { EmptyState } from "@/design-system/components/empty-state";
-import { Tabs, TabsList, TabsTrigger } from "@/design-system/components/tabs";
-import { cn } from "@/lib/cn";
 import { formatCount, formatLongDate } from "@/lib/format";
 
 import { useDashboard } from "./dashboard-provider";
@@ -23,14 +21,14 @@ function ProductionRow({ order }: { order: Order }) {
 
   return (
     <li className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-start">
-      <div className={cn("flex min-w-0 flex-1 flex-col gap-1 text-body-sm", made && "opacity-60")}>
+      <div className="flex min-w-0 flex-1 flex-col gap-1 text-body-sm">
         <p className="flex flex-wrap items-baseline gap-x-2">
           <span className="font-mono text-caption text-text-muted">Nº {order.number}</span>
           <span className="text-text-muted">
             {order.recipientName} · {order.neighborhood}
           </span>
         </p>
-        <ul className={cn("font-semibold", made && "line-through")}>
+        <ul className={made ? "text-text-muted line-through" : "font-semibold"}>
           {order.items.map((item) => (
             <li key={`${item.productId}-${item.variant}`}>
               {item.quantity}× {item.name}
@@ -73,7 +71,7 @@ function ProductionRow({ order }: { order: Order }) {
 
 export function ProductionScreen() {
   const { orders, today, delivery } = useDashboard();
-  const [which, setWhich] = useState("today");
+  const [which, setWhich] = useState<"today" | "tomorrow">("today");
   const day = today ? (which === "today" ? today : shiftDay(today, 1)) : "";
   const ofDay = orders.filter((order) => order.deliveryDate === day);
   const toMake = ofDay.filter((order) => !isMade(order));
@@ -99,12 +97,24 @@ export function ProductionScreen() {
       title="Produção"
       description={day ? formatLongDate(day) : undefined}
       actions={
-        <Tabs value={which} onValueChange={setWhich}>
-          <TabsList className="border-b-0">
-            <TabsTrigger value="today">Hoje</TabsTrigger>
-            <TabsTrigger value="tomorrow">Amanhã</TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <div role="group" aria-label="Dia" className="flex gap-1">
+          {(
+            [
+              ["today", "Hoje"],
+              ["tomorrow", "Amanhã"],
+            ] as const
+          ).map(([value, label]) => (
+            <Button
+              key={value}
+              size="sm"
+              variant={which === value ? "secondary" : "ghost"}
+              aria-pressed={which === value}
+              onClick={() => setWhich(value)}
+            >
+              {label}
+            </Button>
+          ))}
+        </div>
       }
     >
       {ofDay.length === 0 ? (

@@ -29,7 +29,10 @@ export function PreviewShell({ children }: { children: ReactNode }) {
 
   return (
     <ThemeScope theme={getTheme(themeId)} className="min-h-dvh">
-      <div className="sticky top-0 z-sticky border-b border-border bg-surface">
+      <section
+        aria-label="Controles da prévia"
+        className="sticky top-0 z-sticky border-b border-border bg-surface"
+      >
         <div className="mx-auto flex w-full max-w-content flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
           <nav aria-label="Páginas do design system" className="flex gap-1">
             {pages.map((page) => (
@@ -64,7 +67,7 @@ export function PreviewShell({ children }: { children: ReactNode }) {
             <ModeToggle />
           </div>
         </div>
-      </div>
+      </section>
       <div className="mx-auto flex w-full max-w-content flex-col gap-10 px-4 py-8 sm:px-6 lg:px-8 lg:py-12">
         {children}
       </div>
