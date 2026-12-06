@@ -1,15 +1,5 @@
-import type { Metadata } from "next";
-
-import { AreaPlaceholder } from "@/features/shell/area-placeholder";
-
-export const metadata: Metadata = { title: "Painel" };
+import { Overview } from "@/features/dashboard/overview";
 
 export default function DashboardPage() {
-  return (
-    <AreaPlaceholder
-      title="Painel da floricultura"
-      description="Dashboard, pedidos, produção, produtos, clientes, caixa e configurações."
-      phase="fase 4"
-    />
-  );
+  return <Overview />;
 }

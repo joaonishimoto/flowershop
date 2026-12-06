@@ -39,3 +39,27 @@ export function formatDayMonth(isoDay: string): string {
 export function formatLongDate(isoDay: string): string {
   return longDate.format(toDate(isoDay));
 }
+
+const time = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" });
+
+/** Hour and minute of a moment, in the browser's time zone. */
+export function formatTime(isoDateTime: string): string {
+  return time.format(new Date(isoDateTime));
+}
+
+/** Reads a price typed by a person ("129,90", "R$ 1.250") into cents. Null when it is not a price. */
+export function parsePrice(text: string): number | null {
+  const clean = text.replace(/[R$\s.]/g, "").replace(",", ".");
+  if (!/^\d+(\.\d{1,2})?$/.test(clean)) return null;
+  return Math.round(Number(clean) * 100);
+}
+
+/** Price as a person types it, without the currency sign: 12990 becomes "129,90". */
+export function formatPriceInput(cents: number): string {
+  return (cents / 100).toFixed(2).replace(".", ",");
+}
+
+/** A count with its noun in the right number: "1 pedido", "3 pedidos". */
+export function formatCount(count: number, singular: string, plural: string): string {
+  return `${count} ${count === 1 ? singular : plural}`;
+}

@@ -1,0 +1,96 @@
+"use client";
+
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+import type { CashEntry } from "@/data/schemas/cash";
+import type { OrderStatus } from "@/data/schemas/order";
+import type { Product } from "@/data/schemas/product";
+import type { StoreTheme } from "@/design-system/themes";
+
+export type ThemeDraft = Pick<
+  StoreTheme,
+  "brand" | "accent" | "headingFont" | "headingFontName" | "radius"
+>;
+export type DeliveryEdit = {
+  sameDayCutoffHour: number;
+  closedWeekdays: number[];
+  /** Delivery fee in cents, by neighbourhood id. */
+  fees: Record<string, number>;
+};
+type Register = { openedAt: string; openingAmount: number } | null;
+
+type DashboardState = {
+  /** Which store the dashboard is showing. A real login will decide this. */
+  storeId: string;
+  /** Status changes made here, on top of the sample orders. */
+  statusOverrides: Record<string, OrderStatus>;
+  /** Products edited or created here, keyed by product id. */
+  productEdits: Record<string, Product>;
+  cashEntries: CashEntry[];
+  registers: Record<string, Register>;
+  themeDrafts: Record<string, ThemeDraft>;
+  deliveryEdits: Record<string, DeliveryEdit>;
+  setStoreId: (storeId: string) => void;
+  setOrderStatus: (orderId: string, status: OrderStatus) => void;
+  saveProduct: (product: Product) => void;
+  addCashEntry: (entry: Omit<CashEntry, "id" | "createdAt">) => void;
+  openRegister: (storeId: string, openingAmount: number) => void;
+  closeRegister: (storeId: string) => void;
+  saveThemeDraft: (storeId: string, draft: ThemeDraft) => void;
+  resetThemeDraft: (storeId: string) => void;
+  saveDeliveryEdit: (storeId: string, edit: DeliveryEdit) => void;
+};
+
+/**
+ * Everything the dashboard changes, kept in the browser until there is a
+ * backend. Each action maps to one future database write.
+ */
+export const useDashboardStore = create<DashboardState>()(
+  persist(
+    (set) => ({
+      storeId: "store_amaryllis",
+      statusOverrides: {},
+      productEdits: {},
+      cashEntries: [],
+      registers: {},
+      themeDrafts: {},
+      deliveryEdits: {},
+      setStoreId: (storeId) => set({ storeId }),
+      setOrderStatus: (orderId, status) =>
+        set((state) => ({ statusOverrides: { ...state.statusOverrides, [orderId]: status } })),
+      saveProduct: (product) =>
+        set((state) => ({ productEdits: { ...state.productEdits, [product.id]: product } })),
+      addCashEntry: (entry) =>
+        set((state) => ({
+          cashEntries: [
+            { ...entry, id: crypto.randomUUID(), createdAt: new Date().toISOString() },
+            ...state.cashEntries,
+          ],
+        })),
+      openRegister: (storeId, openingAmount) =>
+        set((state) => ({
+          registers: {
+            ...state.registers,
+            [storeId]: { openedAt: new Date().toISOString(), openingAmount },
+          },
+        })),
+      closeRegister: (storeId) =>
+        set((state) => ({
+          registers: { ...state.registers, [storeId]: null },
+          cashEntries: state.cashEntries.filter((entry) => entry.storeId !== storeId),
+        })),
+      saveThemeDraft: (storeId, draft) =>
+        set((state) => ({ themeDrafts: { ...state.themeDrafts, [storeId]: draft } })),
+      resetThemeDraft: (storeId) =>
+        set((state) => ({
+          themeDrafts: Object.fromEntries(
+            Object.entries(state.themeDrafts).filter(([key]) => key !== storeId),
+          ),
+        })),
+      saveDeliveryEdit: (storeId, edit) =>
+        set((state) => ({ deliveryEdits: { ...state.deliveryEdits, [storeId]: edit } })),
+    }),
+    { name: "flowershop:dashboard", skipHydration: true },
+  ),
+);
