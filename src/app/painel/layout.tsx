@@ -13,7 +13,7 @@ export default async function DashboardLayout({ children }: LayoutProps<"/painel
   return (
     <DashboardProvider stores={stores}>
       <DashboardShell>{children}</DashboardShell>
-      <Toaster />
+      <Toaster aboveBar />
     </DashboardProvider>
   );
 }

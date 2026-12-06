@@ -9,6 +9,7 @@ import { EmptyState } from "@/design-system/components/empty-state";
 import { formatCount, formatLongDate } from "@/lib/format";
 
 import { useDashboard } from "./dashboard-provider";
+import { DayToggle, type WhichDay } from "./day-toggle";
 import { shiftDay } from "./metrics";
 import { Screen, Section } from "./screen";
 
@@ -71,7 +72,7 @@ function ProductionRow({ order }: { order: Order }) {
 
 export function ProductionScreen() {
   const { orders, today, delivery } = useDashboard();
-  const [which, setWhich] = useState<"today" | "tomorrow">("today");
+  const [which, setWhich] = useState<WhichDay>("today");
   const day = today ? (which === "today" ? today : shiftDay(today, 1)) : "";
   const ofDay = orders.filter((order) => order.deliveryDate === day);
   const toMake = ofDay.filter((order) => !isMade(order));
@@ -96,26 +97,7 @@ export function ProductionScreen() {
     <Screen
       title="Produção"
       description={day ? formatLongDate(day) : undefined}
-      actions={
-        <div role="group" aria-label="Dia" className="flex gap-1">
-          {(
-            [
-              ["today", "Hoje"],
-              ["tomorrow", "Amanhã"],
-            ] as const
-          ).map(([value, label]) => (
-            <Button
-              key={value}
-              size="sm"
-              variant={which === value ? "secondary" : "ghost"}
-              aria-pressed={which === value}
-              onClick={() => setWhich(value)}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
-      }
+      actions={<DayToggle value={which} onChange={setWhich} />}
     >
       {ofDay.length === 0 ? (
         <EmptyState

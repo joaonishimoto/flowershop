@@ -5,6 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { create } from "zustand";
 
+import { cn } from "@/lib/cn";
+
 type Toast = { id: number; message: string; action?: ReactNode };
 
 type ToastState = {
@@ -62,7 +64,11 @@ function ToastItem({ toast: item }: { toast: Toast }) {
 }
 
 /** Place once inside a theme scope. Announces each toast to screen readers. */
-export function Toaster() {
+export function Toaster({
+  aboveBar,
+}: {
+  /** Keeps clear of a navigation bar at the bottom of the phone. */ aboveBar?: boolean;
+}) {
   const toasts = useToastStore((state) => state.toasts);
   const clear = useToastStore((state) => state.clear);
   const pathname = usePathname();
@@ -74,7 +80,10 @@ export function Toaster() {
     <div
       role="status"
       aria-live="polite"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-toast flex flex-col items-center gap-2 p-4"
+      className={cn(
+        "pointer-events-none fixed inset-x-0 z-toast flex flex-col items-center gap-2 p-4",
+        aboveBar ? "bottom-(--c-mobile-bar-height) lg:bottom-0" : "bottom-0",
+      )}
     >
       {toasts.map((item) => (
         <ToastItem key={item.id} toast={item} />

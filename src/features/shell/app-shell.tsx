@@ -1,6 +1,6 @@
 "use client";
 
-import { Menu, type LucideIcon } from "lucide-react";
+import { Ellipsis, Menu, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -33,7 +33,7 @@ function Nav({ label, items, footer, onNavigate }: NavProps) {
   return (
     <nav aria-label={label} className="flex flex-1 flex-col gap-0.5">
       {items.map((item) => {
-        const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+        const active = isActive(item, pathname);
         return (
           <Link
             key={item.href}
@@ -89,6 +89,68 @@ export function NavFooterLink({
   );
 }
 
+const isActive = (item: NavItem, pathname: string) =>
+  item.exact ? pathname === item.href : pathname.startsWith(item.href);
+
+const barItemClassName =
+  "relative flex h-(--c-mobile-bar-height) min-w-0 flex-col items-center justify-center gap-1 text-caption focus-ring transition-colors duration-fast";
+
+type MobileBarProps = { label: string; items: NavItem[]; more: ReactNode; moreActive: boolean };
+
+/** The phone's navigation: the screens used all day, one thumb away, and the rest under "Mais". */
+function MobileBar({ label, items, more, moreActive }: MobileBarProps) {
+  const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
+
+  return (
+    <nav
+      aria-label={label}
+      className="fixed inset-x-0 bottom-0 z-sticky grid auto-cols-fr grid-flow-col border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+    >
+      {items.map((item) => {
+        const active = isActive(item, pathname);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={active ? "page" : undefined}
+            className={cn(
+              barItemClassName,
+              active ? "font-semibold text-brand-text" : "text-text-muted",
+            )}
+          >
+            <span className="relative">
+              <item.icon className="size-5" aria-hidden />
+              {item.count && item.count.value > 0 ? (
+                <span className="absolute -top-2 left-3 flex">
+                  <CountBadge value={item.count.value} label={item.count.label} />
+                </span>
+              ) : null}
+            </span>
+            <span className="max-w-full truncate px-1">{item.label}</span>
+          </Link>
+        );
+      })}
+      <Dialog open={moreOpen} onOpenChange={setMoreOpen}>
+        <DialogTrigger
+          className={cn(
+            barItemClassName,
+            moreActive ? "font-semibold text-brand-text" : "text-text-muted",
+          )}
+        >
+          <Ellipsis className="size-5" aria-hidden />
+          Mais
+        </DialogTrigger>
+        <SheetContent title="Mais">
+          <div onClick={() => setMoreOpen(false)} className="flex flex-1 flex-col">
+            {more}
+          </div>
+        </SheetContent>
+      </Dialog>
+    </nav>
+  );
+}
+
 type AppShellProps = {
   /** Name of the navigation, for screen readers. */
   navLabel: string;
@@ -96,12 +158,27 @@ type AppShellProps = {
   identity: ReactNode;
   items: NavItem[];
   navFooter?: ReactNode;
+  /**
+   * Addresses that stay on a bar at the bottom of the phone, at most four.
+   * The other items go under "Mais". Without it, the phone gets a menu button.
+   */
+  mobileBar?: string[];
   children: ReactNode;
 };
 
 /** Frame of the internal areas: side navigation on wide screens, a drawer on phones. */
-export function AppShell({ navLabel, identity, items, navFooter, children }: AppShellProps) {
+export function AppShell({
+  navLabel,
+  identity,
+  items,
+  navFooter,
+  mobileBar,
+  children,
+}: AppShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const onBar = mobileBar ? items.filter((item) => mobileBar.includes(item.href)) : [];
+  const underMore = mobileBar ? items.filter((item) => !mobileBar.includes(item.href)) : [];
 
   return (
     <div className="flex min-h-dvh">
@@ -118,31 +195,44 @@ export function AppShell({ navLabel, identity, items, navFooter, children }: App
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-sticky flex items-center gap-1 border-b border-border bg-surface px-2 py-1.5 lg:hidden">
-          <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
-            <DialogTrigger asChild>
-              <Button
-                variant="ghost"
-                className="w-(--c-control-height-md) px-0"
-                aria-label="Abrir o menu"
-              >
-                <Menu aria-hidden />
-              </Button>
-            </DialogTrigger>
-            <SheetContent title="Menu">
-              <Nav
-                label={navLabel}
-                items={items}
-                footer={navFooter}
-                onNavigate={() => setMenuOpen(false)}
-              />
-            </SheetContent>
-          </Dialog>
+          {mobileBar ? null : (
+            <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
+              <DialogTrigger asChild>
+                <Button
+                  variant="ghost"
+                  className="w-(--c-control-height-md) px-0"
+                  aria-label="Abrir o menu"
+                >
+                  <Menu aria-hidden />
+                </Button>
+              </DialogTrigger>
+              <SheetContent title="Menu">
+                <Nav
+                  label={navLabel}
+                  items={items}
+                  footer={navFooter}
+                  onNavigate={() => setMenuOpen(false)}
+                />
+              </SheetContent>
+            </Dialog>
+          )}
           <div className="min-w-0 flex-1">{identity}</div>
           <ModeToggle compact />
         </header>
-        <main id="conteudo" className="flex-1">
+        <main
+          id="conteudo"
+          className={cn("flex-1", mobileBar && "pb-(--c-mobile-bar-height) lg:pb-0")}
+        >
           {children}
         </main>
+        {mobileBar ? (
+          <MobileBar
+            label={navLabel}
+            items={onBar}
+            moreActive={underMore.some((item) => isActive(item, pathname))}
+            more={<Nav label={`${navLabel}: mais`} items={underMore} footer={navFooter} />}
+          />
+        ) : null}
       </div>
     </div>
   );

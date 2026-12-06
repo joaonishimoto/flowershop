@@ -1,8 +1,10 @@
 import { mockCustomers } from "@/data/mock/customers";
 import { mockProducts } from "@/data/mock/products";
 import { mockDeliveryConfigs } from "@/data/mock/store-config";
+import { mockStores } from "@/data/mock/stores";
 import { orderSchema, type Order, type OrderStatus } from "@/data/schemas/order";
 import { toIsoDay } from "@/lib/delivery-days";
+import { parseWindow } from "@/lib/order-deadline";
 
 const recipients = ["Helena", "Júlia", "Marta", "Sofia", "Laura", "Clara", "Pedro", "Lucas"];
 const messages = [
@@ -13,19 +15,25 @@ const messages = [
   undefined,
 ];
 
-/** Day offsets from today, oldest first: a week of history plus the days ahead. */
+/** Day offsets from today, oldest first: two weeks of history plus the days ahead. */
 const dayOffsets = [
-  -6, -6, -5, -5, -4, -4, -4, -3, -3, -2, -2, -2, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 1, 1, 1, 2, 2,
-  3,
+  -13, -13, -13, -12, -12, -12, -11, -11, -11, -10, -10, -10, -10, -9, -9, -9, -8, -8, -8, -8, -7,
+  -7, -7, -6, -6, -5, -5, -4, -4, -4, -3, -3, -2, -2, -2, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 1, 1, 1,
+  2, 2, 3,
 ];
-const todayStatuses: OrderStatus[] = [
-  "delivered",
-  "out_for_delivery",
-  "ready",
-  "in_production",
-  "in_production",
-  "new",
-];
+/** Steps of today's orders, by where the clock is against their delivery window. */
+const duringWindow: OrderStatus[] = ["out_for_delivery", "ready", "in_production", "in_production"];
+const beforeWindow: OrderStatus[] = ["in_production", "new", "new"];
+/** For this long after a window closes, one order is still on the road: a late one to act on. */
+const LATE_HOURS = 3;
+
+function todayStatus(now: Date, window: string, turn: number): OrderStatus {
+  const hours = parseWindow(window);
+  const hour = now.getHours();
+  if (!hours || hour < hours.startHour) return beforeWindow[turn % beforeWindow.length];
+  if (hour < hours.endHour) return duringWindow[turn % duringWindow.length];
+  return turn === 0 && hour < hours.endHour + LATE_HOURS ? "out_for_delivery" : "delivered";
+}
 
 /** Orders are placed on the delivery day or the day before, never in the future. */
 function createdAt(now: Date, offset: number, index: number): Date {
@@ -51,8 +59,10 @@ export function buildMockOrders(storeId: string, now: Date): Order[] {
   const customers = mockCustomers.filter((customer) => customer.storeId === storeId);
   const config = mockDeliveryConfigs.find((item) => item.storeId === storeId);
   if (!config || products.length === 0 || customers.length === 0) return [];
+  // A store still on trial has not sold yet: its dashboard starts empty.
+  if (mockStores.find((store) => store.id === storeId)?.status === "trial") return [];
 
-  let todayIndex = 0;
+  const todayTurns = new Map<string, number>();
 
   return dayOffsets.map((offset, index) => {
     const product = products[(index * 5 + 1) % products.length];
@@ -91,28 +101,33 @@ export function buildMockOrders(storeId: string, now: Date): Order[] {
         ? "delivered"
         : offset > 0
           ? "new"
-          : todayStatuses[todayIndex++ % todayStatuses.length];
+          : todayStatus(now, slot.window, todayTurns.get(slot.window) ?? 0);
+    if (offset === 0) todayTurns.set(slot.window, (todayTurns.get(slot.window) ?? 0) + 1);
+    const pickup = index % 7 === 5;
+    const fee = pickup ? 0 : hood.fee;
 
     return orderSchema.parse({
       id: `${storeId}-order-${index + 1}`,
       storeId,
-      number: 1015 + index,
+      number: 1043 - dayOffsets.length + index,
       status,
       buyerName: customer.name,
       buyerPhone: customer.phone,
       recipientName: `${recipients[index % recipients.length]} ${customer.name.split(" ")[1]}`,
-      neighborhood: hood.name,
-      address: `Rua das Acácias, ${120 + index * 7}`,
+      neighborhood: pickup ? "Retirada na loja" : hood.name,
+      address: pickup ? undefined : `Rua das Acácias, ${120 + index * 7}`,
+      fulfillment: pickup ? "pickup" : "delivery",
       deliveryDate: toIsoDay(day),
       deliveryWindow: slot.window,
       items,
-      total: subtotal + hood.fee,
-      deliveryFee: hood.fee,
+      total: subtotal + fee,
+      deliveryFee: fee,
       discount: 0,
       cardMessage: messages[index % messages.length],
       anonymous: index % 9 === 0,
       paymentMethod: index % 3 === 0 ? "card" : "pix",
-      paid: true,
+      // Some orders for the next days still wait for the Pix.
+      paid: !(offset > 0 && index % 3 === 2),
       createdAt: createdAt(now, offset, index).toISOString(),
     });
   });

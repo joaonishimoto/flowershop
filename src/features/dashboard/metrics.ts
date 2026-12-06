@@ -115,3 +115,42 @@ export const advanceLabel: Record<OrderStatus, string | null> = {
   out_for_delivery: "Marcar como entregue",
   delivered: null,
 };
+
+export type SalesComparison = {
+  today: DaySales;
+  yesterday: DaySales;
+  /** The last seven days, ending today, and the seven before them. */
+  week: DaySales;
+  previousWeek: DaySales;
+  /** Average order value over the last seven days, in cents. */
+  averageTicket: number;
+  previousAverageTicket: number;
+};
+
+const sum = (days: readonly DaySales[], label: string): DaySales => ({
+  day: label,
+  total: days.reduce((total, day) => total + day.total, 0),
+  count: days.reduce((total, day) => total + day.count, 0),
+});
+
+/** Sales against the period just before: today and yesterday, this week and the last. */
+export function compareSales(orders: readonly Order[], today: string): SalesComparison {
+  const days = salesByDay(orders, today, 14);
+  const week = sum(days.slice(7), "week");
+  const previousWeek = sum(days.slice(0, 7), "previousWeek");
+  const ticket = (period: DaySales) =>
+    period.count === 0 ? 0 : Math.round(period.total / period.count);
+  return {
+    today: days[13],
+    yesterday: days[12],
+    week,
+    previousWeek,
+    averageTicket: ticket(week),
+    previousAverageTicket: ticket(previousWeek),
+  };
+}
+
+/** Change from one value to the next, in whole percent. Null when there is nothing to compare with. */
+export function changePercent(current: number, previous: number): number | null {
+  return previous === 0 ? null : Math.round(((current - previous) / previous) * 100);
+}
