@@ -19,7 +19,10 @@ import { Select } from "@/design-system/components/select";
 import { cn } from "@/lib/cn";
 import { routes } from "@/lib/routes";
 
+import { inCategory, priceSpan } from "./categories";
 import { ProductCard } from "./product-card";
+import { useStorefront } from "./storefront-provider";
+import { useStorefrontUi } from "./storefront-ui-store";
 
 type Sort = "relevance" | "price-asc" | "price-desc";
 
@@ -52,9 +55,20 @@ function FilterChip({
 
 export function CatalogBrowser({ products, slug }: { products: Product[]; slug: string }) {
   const initialOccasion = useSearchParams().get("ocasiao");
-  const [occasion, setOccasion] = useState<Occasion | null>(
+  const { content } = useStorefront();
+  const ui = useStorefrontUi();
+  const [ownOccasion, setOwnOccasion] = useState<Occasion | null>(
     isOccasion(initialOccasion) ? initialOccasion : null,
   );
+  // The header, the banner and the quiz also filter this list.
+  const occasion = ui.occasion ?? ownOccasion;
+  const setOccasion = (value: Occasion | null) => {
+    ui.setOccasion(null);
+    setOwnOccasion(value);
+  };
+  const category = content.categories.find((item) => item.id === ui.categoryId);
+  const query = ui.search.trim().toLowerCase();
+  const budget = ui.budget;
   const [type, setType] = useState<ProductType | null>(null);
   const [sameDayOnly, setSameDayOnly] = useState(false);
   const [sort, setSort] = useState<Sort>("relevance");
@@ -62,6 +76,9 @@ export function CatalogBrowser({ products, slug }: { products: Product[]; slug: 
   const visible = useMemo(() => {
     const filtered = products.filter(
       (product) =>
+        (!category || inCategory(product, category)) &&
+        (query === "" || `${product.name} ${product.description}`.toLowerCase().includes(query)) &&
+        (!budget || (priceSpan(product)[0] <= budget[1] && priceSpan(product)[1] >= budget[0])) &&
         (!occasion || product.occasions.includes(occasion)) &&
         (!type || product.type === type) &&
         (!sameDayOnly || (product.sameDayDelivery && product.available)),
@@ -73,15 +90,22 @@ export function CatalogBrowser({ products, slug }: { products: Product[]; slug: 
       (a, b) =>
         Number(b.available) - Number(a.available) || Number(b.bestSeller) - Number(a.bestSeller),
     );
-  }, [products, occasion, type, sameDayOnly, sort]);
+  }, [products, occasion, type, sameDayOnly, sort, category, query, budget]);
 
   const usedTypes = productTypes.filter((item) => products.some((p) => p.type === item));
   const usedOccasions = occasions.filter((item) =>
     products.some((p) => p.occasions.includes(item)),
   );
-  const filtering = occasion !== null || type !== null || sameDayOnly;
+  const filtering =
+    occasion !== null ||
+    type !== null ||
+    sameDayOnly ||
+    category !== undefined ||
+    query !== "" ||
+    budget !== null;
 
   const clear = () => {
+    ui.resetFilters();
     setOccasion(null);
     setType(null);
     setSameDayOnly(false);

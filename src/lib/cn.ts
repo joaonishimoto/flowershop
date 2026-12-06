@@ -13,6 +13,7 @@ const twMerge = extendTailwindMerge({
             "hero",
             "section",
             "title",
+            "callout",
             "heading",
             "subheading",
             "body",

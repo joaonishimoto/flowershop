@@ -1,5 +1,6 @@
 import { listProducts } from "@/data/products";
 import { getDeliveryConfig, listAddOns } from "@/data/store-config";
+import { getStorefrontContent } from "@/data/storefront";
 import { resolveCurrentStore } from "@/lib/current-store";
 
 import type { StorefrontData } from "./use-priced-cart";
@@ -9,10 +10,11 @@ export async function loadStorefrontData(slug: string): Promise<StorefrontData |
   const current = await resolveCurrentStore(slug);
   if (!current) return null;
   const storeId = current.store.id;
-  const [products, addOns, delivery] = await Promise.all([
+  const [products, addOns, delivery, content] = await Promise.all([
     listProducts(storeId),
     listAddOns(storeId),
     getDeliveryConfig(storeId),
+    getStorefrontContent(storeId),
   ]);
-  return { storeId, slug, products, addOns, delivery };
+  return { storeId, slug, storeName: current.store.name, products, addOns, delivery, content };
 }

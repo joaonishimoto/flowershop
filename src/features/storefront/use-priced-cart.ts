@@ -4,6 +4,7 @@ import { useMemo } from "react";
 
 import type { Product } from "@/data/schemas/product";
 import type { AddOn, DeliveryConfig } from "@/data/schemas/store-config";
+import type { StorefrontContent } from "@/data/schemas/storefront";
 import { deliveryFeeFor, priceLines, totals } from "@/lib/pricing";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -12,13 +13,20 @@ import { useCartLines, useCartStore } from "./cart-store";
 export type StorefrontData = {
   storeId: string;
   slug: string;
+  storeName: string;
+  content: StorefrontContent;
   products: Product[];
   addOns: AddOn[];
   delivery: DeliveryConfig;
 };
 
 /** The cart joined with the catalogue, the chosen neighbourhood and the coupon. */
-export function usePricedCart({ storeId, products, addOns, delivery }: StorefrontData) {
+export function usePricedCart({
+  storeId,
+  products,
+  addOns,
+  delivery,
+}: Pick<StorefrontData, "storeId" | "products" | "addOns" | "delivery">) {
   const hydrated = useHydrated();
   const rawLines = useCartLines(storeId);
   const couponCode = useCartStore((state) => state.couponCodes[storeId]);

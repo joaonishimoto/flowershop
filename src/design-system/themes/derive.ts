@@ -32,13 +32,16 @@ export type ThemeVariables = Record<`--theme-${string}`, string>;
 /** Below this contrast with white, a colour is too light to carry white text without losing its hue. */
 const WHITE_TEXT_FLOOR = 2;
 
-function deriveAccent(color: string): ThemeVariables {
+function deriveAccent(color: string, darkestSurface: string): ThemeVariables {
   const { darkSurface, lightInk, darkInk } = REFERENCE;
+  const lightTint = mix(darkestSurface, color, SUBTLE_TINT);
   const darkTint = mix(darkSurface, color, SUBTLE_TINT * 2);
   const onDarkSurface = ensureContrast(color, darkTint, AA_ON_TINT, lightInk);
 
   return {
     "--theme-accent": color,
+    // Accent as text, on light surfaces and on its own light tint.
+    "--theme-accent-text": ensureContrast(color, lightTint, AA_ON_TINT, darkInk),
     "--theme-on-accent": readableInk(color, lightInk, darkInk),
     "--theme-accent-dark": onDarkSurface,
     "--theme-on-accent-dark": readableInk(onDarkSurface, lightInk, darkInk),
@@ -111,7 +114,7 @@ export function deriveThemeVariables(theme: StoreTheme): ThemeVariables {
   return {
     // Brand text must read on the darkest light surface it can sit on.
     ...deriveBrand(theme.brand, linenOf(theme) ?? REFERENCE.lightSurface),
-    ...deriveAccent(theme.accent),
+    ...deriveAccent(theme.accent, linenOf(theme) ?? REFERENCE.lightSurface),
     ...deriveSurfaces(theme),
     "--theme-font-heading": theme.headingFont,
     "--theme-font-body": theme.bodyFont ?? DEFAULT_BODY_FONT,
@@ -144,6 +147,7 @@ export function worstTextContrast(theme: StoreTheme): number {
     ),
     contrastRatio(v["--theme-brand-text-dark"], REFERENCE.darkSurface),
     contrastRatio(v["--theme-on-accent"], v["--theme-accent"]),
+    contrastRatio(v["--theme-accent-text"], linen),
     contrastRatio(REFERENCE.lightInk, v["--theme-accent-solid"]),
     contrastRatio(v["--theme-on-accent-dark"], v["--theme-accent-dark"]),
   );
