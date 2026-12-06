@@ -1,10 +1,12 @@
-import { Flower2, Zap } from "lucide-react";
+import { Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
 import type { Product } from "@/data/schemas/product";
 import { Badge } from "@/design-system/components/badge";
 import { formatPrice } from "@/lib/format";
+
+import { FlowerArt } from "./flower-art";
 
 type ProductCardProps = { product: Product; href: string };
 
@@ -22,9 +24,10 @@ export function ProductCard({ product, href }: ProductCardProps) {
             className="object-cover transition-transform duration-slow ease-standard group-hover:scale-105"
           />
         ) : (
-          <span className="flex size-full items-center justify-center text-brand-text">
-            <Flower2 className="size-12" strokeWidth={1} aria-hidden />
-          </span>
+          <FlowerArt
+            seed={product.id}
+            className="transition-transform duration-slow ease-standard group-hover:scale-105"
+          />
         )}
         {product.tag ? (
           <Badge tone="accent" className="absolute top-3 left-3">
@@ -44,7 +47,10 @@ export function ProductCard({ product, href }: ProductCardProps) {
           </Link>
         </h3>
         <p className="flex flex-wrap items-baseline gap-x-2">
-          <span className="font-semibold">{formatPrice(product.price)}</span>
+          <span className="font-semibold">
+            {product.sizes.length > 1 ? <span className="font-normal">a partir de </span> : null}
+            {formatPrice(product.price)}
+          </span>
           {product.compareAtPrice ? (
             <s className="text-body-sm text-text-muted">
               <span className="sr-only">Preço anterior: </span>

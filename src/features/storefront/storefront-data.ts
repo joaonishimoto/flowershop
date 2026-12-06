@@ -1,0 +1,18 @@
+import { listProducts } from "@/data/products";
+import { getDeliveryConfig, listAddOns } from "@/data/store-config";
+import { resolveCurrentStore } from "@/lib/current-store";
+
+import type { StorefrontData } from "./use-priced-cart";
+
+/** Everything the cart and checkout need about a store, or null if it does not exist. */
+export async function loadStorefrontData(slug: string): Promise<StorefrontData | null> {
+  const current = await resolveCurrentStore(slug);
+  if (!current) return null;
+  const storeId = current.store.id;
+  const [products, addOns, delivery] = await Promise.all([
+    listProducts(storeId),
+    listAddOns(storeId),
+    getDeliveryConfig(storeId),
+  ]);
+  return { storeId, slug, products, addOns, delivery };
+}

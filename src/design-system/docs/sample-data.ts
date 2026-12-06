@@ -3,10 +3,18 @@ import type { Product } from "@/data/schemas/product";
 
 /* Illustrative content for the documentation pages only. */
 
+const base: Pick<Product, "storeId" | "type" | "occasions" | "sizes" | "bestSeller"> = {
+  storeId: "sample",
+  type: "bouquet",
+  occasions: [],
+  sizes: [],
+  bestSeller: false,
+};
+
 export const sampleProducts: Product[] = [
   {
     id: "p1",
-    storeId: "sample",
+    ...base,
     name: "Buquê Primavera",
     description: "Rosas, lisianthus e eucalipto.",
     price: 18900,
@@ -16,7 +24,7 @@ export const sampleProducts: Product[] = [
   },
   {
     id: "p2",
-    storeId: "sample",
+    ...base,
     name: "Orquídea Phalaenopsis",
     description: "Duas hastes em vaso de cerâmica.",
     price: 14900,
@@ -26,7 +34,7 @@ export const sampleProducts: Product[] = [
   },
   {
     id: "p3",
-    storeId: "sample",
+    ...base,
     name: "Caixa de Girassóis",
     description: "Seis girassóis em caixa presente.",
     price: 12900,
@@ -35,7 +43,7 @@ export const sampleProducts: Product[] = [
   },
   {
     id: "p4",
-    storeId: "sample",
+    ...base,
     name: "Arranjo Amaryllis",
     description: "Amarílis vermelhas com folhagens.",
     price: 22900,
