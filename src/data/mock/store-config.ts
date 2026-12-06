@@ -6,22 +6,110 @@ import {
 } from "@/data/schemas/store-config";
 
 /** Sample extras and delivery rules. Values are illustrative. */
+const addOnPhoto = (name: string, alt: string) => ({ src: `/photos/produto-${name}.webp`, alt });
+
 export const mockAddOns: readonly AddOn[] = [
-  { id: "ama-add-1", storeId: "store_amaryllis", name: "Caixa de bombons belgas", price: 4500 },
-  { id: "ama-add-2", storeId: "store_amaryllis", name: "Urso de pelúcia", price: 6900 },
+  {
+    id: "lis-add-bombons",
+    storeId: "store_flor_de_lis",
+    name: "Caixa de bombons artesanais",
+    shortName: "Bombons artesanais",
+    detail: "Caixa com 9",
+    image: addOnPhoto("chocolates", "Caixa de bombons artesanais"),
+    price: 3900,
+  },
+  {
+    id: "lis-add-vinho",
+    storeId: "store_flor_de_lis",
+    name: "Vinho tinto suave 750 ml",
+    shortName: "Vinho tinto suave",
+    detail: "750 ml",
+    image: addOnPhoto("vinho", "Garrafa de vinho tinto"),
+    price: 6900,
+  },
+  {
+    id: "lis-add-urso",
+    storeId: "store_flor_de_lis",
+    name: "Ursinho de pelúcia 25 cm",
+    shortName: "Ursinho de pelúcia",
+    detail: "25 cm, macio",
+    image: addOnPhoto("pelucia", "Ursinho de pelúcia"),
+    price: 4900,
+  },
+  {
+    id: "lis-add-vaso",
+    storeId: "store_flor_de_lis",
+    name: "Vaso de vidro para levar",
+    shortName: "Vaso de vidro",
+    detail: "Pronto para a água",
+    image: addOnPhoto("tulipas", "Vaso de vidro com flores"),
+    price: 3500,
+  },
+  {
+    id: "ama-add-1",
+    storeId: "store_amaryllis",
+    name: "Caixa de bombons belgas",
+    shortName: "Bombons belgas",
+    detail: "Caixa com 12",
+    image: addOnPhoto("chocolates", "Caixa de bombons"),
+    price: 4500,
+  },
+  {
+    id: "ama-add-2",
+    storeId: "store_amaryllis",
+    name: "Urso de pelúcia",
+    detail: "30 cm",
+    image: addOnPhoto("pelucia", "Urso de pelúcia"),
+    price: 6900,
+  },
   { id: "ama-add-3", storeId: "store_amaryllis", name: "Balão metalizado", price: 2500 },
-  { id: "ama-add-4", storeId: "store_amaryllis", name: "Espumante brut", price: 8900 },
+  {
+    id: "ama-add-4",
+    storeId: "store_amaryllis",
+    name: "Espumante brut",
+    detail: "750 ml",
+    image: addOnPhoto("vinho", "Garrafa de espumante"),
+    price: 8900,
+  },
   {
     id: "aur-add-1",
     storeId: "store_jardim_aurora",
     name: "Brigadeiros (6 unidades)",
+    shortName: "Brigadeiros",
+    detail: "6 unidades",
+    image: addOnPhoto("chocolates", "Caixa de doces"),
     price: 2400,
   },
-  { id: "aur-add-2", storeId: "store_jardim_aurora", name: "Pelúcia pequena", price: 3900 },
+  {
+    id: "aur-add-2",
+    storeId: "store_jardim_aurora",
+    name: "Pelúcia pequena",
+    detail: "20 cm",
+    image: addOnPhoto("pelucia", "Pelúcia pequena"),
+    price: 3900,
+  },
   { id: "aur-add-3", storeId: "store_jardim_aurora", name: "Balão colorido", price: 1500 },
 ].map((addOn) => addOnSchema.parse(addOn));
 
 export const mockDeliveryConfigs: readonly DeliveryConfig[] = [
+  {
+    storeId: "store_flor_de_lis",
+    sameDayCutoffHour: 15,
+    closedWeekdays: [],
+    daysAhead: 10,
+    slots: [
+      { id: "morning", label: "Manhã", window: "9h às 12h", available: true },
+      { id: "afternoon", label: "Tarde", window: "13h às 18h", available: true },
+    ],
+    neighborhoods: [
+      { id: "zona-sul", name: "Zona Sul de BH", fee: 1500 },
+      { id: "bh", name: "Demais regiões de BH", fee: 2500 },
+      { id: "nova-lima", name: "Nova Lima", fee: 3500 },
+      { id: "loja", name: "Retirar na loja", fee: 0, pickup: true },
+    ],
+    coupons: [{ code: "LIS10", percent: 10 }],
+    freeDelivery: { minSubtotal: 20000, neighborhoodIds: ["zona-sul"], areaLabel: "na Zona Sul" },
+  },
   {
     storeId: "store_amaryllis",
     sameDayCutoffHour: 14,
@@ -40,6 +128,11 @@ export const mockDeliveryConfigs: readonly DeliveryConfig[] = [
       { id: "santana", name: "Santana", fee: 2800 },
     ],
     coupons: [{ code: "PRIMEIRA10", percent: 10 }],
+    freeDelivery: {
+      minSubtotal: 25000,
+      neighborhoodIds: ["moema", "vila-mariana", "itaim-bibi"],
+      areaLabel: "em Moema e região",
+    },
   },
   {
     storeId: "store_jardim_aurora",
@@ -58,5 +151,10 @@ export const mockDeliveryConfigs: readonly DeliveryConfig[] = [
       { id: "cabral", name: "Cabral", fee: 1400 },
     ],
     coupons: [{ code: "AURORA15", percent: 15 }],
+    freeDelivery: {
+      minSubtotal: 15000,
+      neighborhoodIds: ["centro", "batel"],
+      areaLabel: "no Centro e no Batel",
+    },
   },
 ].map((config) => deliveryConfigSchema.parse(config));

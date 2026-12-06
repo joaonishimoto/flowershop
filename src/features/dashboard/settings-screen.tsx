@@ -34,7 +34,9 @@ const brandSchema = storeThemeSchema.pick({
 });
 type BrandValues = z.infer<typeof brandSchema>;
 
-const fonts = themes.map((theme) => ({ name: theme.headingFontName, value: theme.headingFont }));
+const fonts = themes
+  .map((theme) => ({ name: theme.headingFontName, value: theme.headingFont }))
+  .filter((font, index, all) => all.findIndex((item) => item.name === font.name) === index);
 const radiusLabel = { sharp: "Retos", soft: "Suaves", round: "Arredondados" } as const;
 
 const toDraft = (values: BrandValues): ThemeDraft => ({

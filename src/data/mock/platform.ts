@@ -44,11 +44,12 @@ export const mockPlans: readonly Plan[] = [
 ].map((plan) => planSchema.parse(plan));
 
 const owners: Record<string, { ownerName: string; since: string; ordersLast30Days: number }> = {
+  store_flor_de_lis: { ownerName: "Lis Moreira", since: "2026-06-03", ordersLast30Days: 286 },
   store_amaryllis: { ownerName: "Camila Andrade", since: "2026-08-17", ordersLast30Days: 112 },
   store_jardim_aurora: { ownerName: "Rodrigo Kato", since: "2026-11-28", ordersLast30Days: 31 },
 };
 
-/** Sample subscriptions. The first two are the stores that can be opened in this demo. */
+/** Sample subscriptions. The first three are the stores that can be opened in this demo. */
 export const mockAccounts: readonly Account[] = [
   ...mockStores.map((store) => ({
     storeId: store.id,
@@ -59,16 +60,6 @@ export const mockAccounts: readonly Account[] = [
     slug: store.slug,
     ...owners[store.id],
   })),
-  {
-    storeId: "store_flor_de_lis",
-    name: "Flor de Lis",
-    city: "Belo Horizonte, MG",
-    ownerName: "Patrícia Moreira",
-    plan: "completo",
-    status: "active",
-    since: "2026-06-03",
-    ordersLast30Days: 286,
-  },
   {
     storeId: "store_casa_das_rosas",
     name: "Casa das Rosas",

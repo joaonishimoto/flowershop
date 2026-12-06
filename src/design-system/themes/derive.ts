@@ -48,8 +48,43 @@ function deriveAccent(color: string): ThemeVariables {
   };
 }
 
-function deriveBrand(color: string): ThemeVariables {
-  const { lightSurface, darkSurface, lightInk, darkInk } = REFERENCE;
+/** The system body font, used by every theme that does not bring its own. */
+const DEFAULT_BODY_FONT = "var(--font-inter), ui-sans-serif, system-ui, sans-serif";
+
+/** How much darker than the linen a hairline is. */
+const BORDER_ON_LINEN = 0.1;
+/** Cards sit a little lighter than the page, halfway to white. */
+const CARD_ON_PAPER = 0.6;
+/** Without a linen of its own, a theme gets one a touch darker than its paper. */
+const LINEN_FROM_PAPER = 0.05;
+
+function linenOf(theme: StoreTheme): string | undefined {
+  if (!theme.paper) return undefined;
+  return theme.linen ?? mix(theme.paper, REFERENCE.darkInk, LINEN_FROM_PAPER);
+}
+
+/** Light-mode surfaces. Dark mode keeps the neutral surfaces in every store. */
+function deriveSurfaces(theme: StoreTheme): ThemeVariables {
+  const linen = linenOf(theme);
+  if (!theme.paper || !linen) {
+    return {
+      "--theme-bg": "var(--p-neutral-50)",
+      "--theme-surface": "var(--p-neutral-0)",
+      "--theme-surface-sunken": "var(--p-neutral-100)",
+      "--theme-border": "var(--p-neutral-200)",
+    };
+  }
+  return {
+    "--theme-bg": theme.paper,
+    "--theme-surface": mix(theme.paper, REFERENCE.lightSurface, CARD_ON_PAPER),
+    "--theme-surface-sunken": linen,
+    "--theme-border": mix(linen, REFERENCE.darkInk, BORDER_ON_LINEN),
+  };
+}
+
+function deriveBrand(color: string, darkestSurface: string): ThemeVariables {
+  const { darkSurface, lightInk, darkInk } = REFERENCE;
+  const lightSurface = darkestSurface;
 
   // Buttons carry white text. The fill is darkened just enough for that text
   // to read. Very light brands (a yellow, say) keep their colour and take
@@ -74,10 +109,15 @@ function deriveBrand(color: string): ThemeVariables {
 /** Turns a store theme into the --theme-* inputs read by the semantic layer. */
 export function deriveThemeVariables(theme: StoreTheme): ThemeVariables {
   return {
-    ...deriveBrand(theme.brand),
+    // Brand text must read on the darkest light surface it can sit on.
+    ...deriveBrand(theme.brand, linenOf(theme) ?? REFERENCE.lightSurface),
     ...deriveAccent(theme.accent),
+    ...deriveSurfaces(theme),
     "--theme-font-heading": theme.headingFont,
+    "--theme-font-body": theme.bodyFont ?? DEFAULT_BODY_FONT,
     "--theme-radius": RADIUS_TOKEN[theme.radius],
+    "--theme-button-radius":
+      theme.buttonShape === "pill" ? "var(--p-radius-full)" : RADIUS_TOKEN[theme.radius],
   };
 }
 
@@ -88,7 +128,10 @@ export function themeStyle(theme: StoreTheme): CSSProperties {
 /** Lowest text contrast a theme produces, used by tests to enforce AA. */
 export function worstTextContrast(theme: StoreTheme): number {
   const v = deriveThemeVariables(theme);
+  const linen = linenOf(theme) ?? REFERENCE.lightSurface;
   return Math.min(
+    contrastRatio(v["--theme-brand-text"], linen),
+    contrastRatio(v["--theme-brand-text"], mix(linen, v["--theme-brand"], SUBTLE_TINT)),
     contrastRatio(v["--theme-on-brand"], v["--theme-brand"]),
     contrastRatio(v["--theme-brand-text"], REFERENCE.lightSurface),
     contrastRatio(

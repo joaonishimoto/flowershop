@@ -4,7 +4,7 @@ import { useMemo } from "react";
 
 import type { Product } from "@/data/schemas/product";
 import type { AddOn, DeliveryConfig } from "@/data/schemas/store-config";
-import { priceLines, totals } from "@/lib/pricing";
+import { deliveryFeeFor, priceLines, totals } from "@/lib/pricing";
 import { useHydrated } from "@/lib/use-hydrated";
 
 import { useCartLines, useCartStore } from "./cart-store";
@@ -33,7 +33,15 @@ export function usePricedCart({ storeId, products, addOns, delivery }: Storefron
       lines,
       coupon,
       neighborhood,
-      totals: totals(lines, neighborhood?.fee ?? null, coupon),
+      totals: totals(
+        lines,
+        deliveryFeeFor(
+          lines.reduce((sum, line) => sum + line.total, 0),
+          neighborhood,
+          delivery.freeDelivery,
+        ),
+        coupon,
+      ),
     };
   }, [hydrated, rawLines, products, addOns, delivery, couponCode, neighborhoodId]);
 }

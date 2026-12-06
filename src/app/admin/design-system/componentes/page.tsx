@@ -75,6 +75,8 @@ export default function ComponentsPage() {
               <Button>Primário</Button>
               <Button variant="secondary">Secundário</Button>
               <Button variant="ghost">Discreto</Button>
+              <Button variant="outline">Contorno</Button>
+              <Button variant="whatsapp">Conversa</Button>
               <Button disabled>Desativado</Button>
               <Button size="sm">Pequeno</Button>
               <Button size="lg">Grande</Button>
