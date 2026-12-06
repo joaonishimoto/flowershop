@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 
+import { CountBadge } from "@/design-system/components/badge";
 import { Button } from "@/design-system/components/button";
 import { Dialog, DialogTrigger, SheetContent } from "@/design-system/components/dialog";
 import { ModeToggle } from "@/design-system/components/mode-toggle";
@@ -47,9 +48,8 @@ function Nav({ label, items, footer, onNavigate }: NavProps) {
             <item.icon className="size-4 shrink-0" aria-hidden />
             {item.label}
             {item.count && item.count.value > 0 ? (
-              <span className="ml-auto rounded-full bg-accent px-1.5 text-caption font-semibold text-on-accent tabular-nums">
-                {item.count.value}
-                <span className="sr-only"> {item.count.label}</span>
+              <span className="ml-auto flex">
+                <CountBadge value={item.count.value} label={item.count.label} />
               </span>
             ) : null}
           </Link>

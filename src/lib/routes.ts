@@ -1,8 +1,8 @@
 /** Central list of addresses, so links never hard-code a path. */
 export const routes = {
   home: "/",
-  designSystem: "/design-system",
-  designSystemComponents: "/design-system/componentes",
+  designSystem: "/admin/design-system",
+  designSystemComponents: "/admin/design-system/componentes",
   dashboard: "/painel",
   dashboardOrders: "/painel/pedidos",
   dashboardProduction: "/painel/producao",

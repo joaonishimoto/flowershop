@@ -43,6 +43,12 @@ function deriveColor(name: "brand" | "accent", color: string): ThemeVariables {
     [`--theme-on-${name}-dark`]: readableInk(onDarkSurface, lightInk, darkInk),
   };
 
+  if (name === "accent") {
+    // Solid highlights (counters, seasonal badges) always carry light text,
+    // so the fill is darkened until that text reads on it.
+    variables["--theme-accent-solid"] = ensureContrast(color, lightInk, AA_TEXT, darkInk);
+  }
+
   if (name === "brand") {
     // Light mode: darken until the colour reads as text on a light surface
     // and on its own tint, which is the darker of the two backgrounds.
@@ -83,6 +89,7 @@ export function worstTextContrast(theme: StoreTheme): number {
     ),
     contrastRatio(v["--theme-brand-dark"], REFERENCE.darkSurface),
     contrastRatio(v["--theme-on-accent"], v["--theme-accent"]),
+    contrastRatio(REFERENCE.lightInk, v["--theme-accent-solid"]),
     contrastRatio(v["--theme-on-accent-dark"], v["--theme-accent-dark"]),
   );
 }

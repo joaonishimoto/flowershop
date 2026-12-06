@@ -44,6 +44,8 @@
   /* Accent: second colour of the store theme */
   --s-color-accent: light-dark(var(--theme-accent), var(--theme-accent-dark));
   --s-color-on-accent: light-dark(var(--theme-on-accent), var(--theme-on-accent-dark));
+  --s-color-accent-solid: var(--theme-accent-solid);
+  --s-color-on-accent-solid: var(--p-neutral-0);
   --s-color-accent-subtle: color-mix(in oklab, var(--s-color-accent) 12%, var(--s-color-surface));
 
   /* Status: same in every store */

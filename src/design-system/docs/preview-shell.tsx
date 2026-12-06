@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
-import { ModeToggle } from "@/design-system/components/mode-toggle";
 import { getTheme, themes } from "@/design-system/themes";
 import { ThemeScope } from "@/design-system/themes/theme-scope";
 import { cn } from "@/lib/cn";
@@ -28,10 +27,10 @@ export function PreviewShell({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <ThemeScope theme={getTheme(themeId)} className="min-h-dvh">
+    <ThemeScope theme={getTheme(themeId)} className="min-h-full">
       <section
         aria-label="Controles da prévia"
-        className="sticky top-0 z-sticky border-b border-border bg-surface"
+        className="border-b border-border bg-surface lg:sticky lg:top-0 lg:z-sticky"
       >
         <div className="mx-auto flex w-full max-w-content flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 sm:px-6 lg:px-8">
           <nav aria-label="Páginas do design system" className="flex gap-1">
@@ -64,7 +63,6 @@ export function PreviewShell({ children }: { children: ReactNode }) {
                 ))}
               </select>
             </label>
-            <ModeToggle />
           </div>
         </div>
       </section>

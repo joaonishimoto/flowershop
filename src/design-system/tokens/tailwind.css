@@ -36,6 +36,8 @@
   --color-brand-subtle: var(--s-color-brand-subtle);
   --color-accent: var(--s-color-accent);
   --color-on-accent: var(--s-color-on-accent);
+  --color-accent-solid: var(--s-color-accent-solid);
+  --color-on-accent-solid: var(--s-color-on-accent-solid);
   --color-accent-subtle: var(--s-color-accent-subtle);
   --color-success: var(--s-color-success);
   --color-success-subtle: var(--s-color-success-subtle);
