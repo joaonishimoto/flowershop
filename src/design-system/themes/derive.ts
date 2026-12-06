@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-import { contrastRatio, ensureContrast, readableInk } from "./color";
+import { contrastRatio, ensureContrast, mix, readableInk } from "./color";
 import type { RadiusOption, StoreTheme } from "./types";
 
 /**
@@ -16,6 +16,10 @@ export const REFERENCE = {
 } as const;
 
 const AA_TEXT = 4.5;
+/** Brand text also sits on the brand's own light tint (--s-color-brand-subtle). */
+const SUBTLE_TINT = 0.1;
+/** The tint is mixed in CSS in another colour space, so leave a small margin. */
+const AA_ON_TINT = AA_TEXT + 0.3;
 
 const RADIUS_TOKEN: Record<RadiusOption, string> = {
   sharp: "var(--p-radius-xs)",
@@ -29,7 +33,8 @@ function deriveColor(name: "brand" | "accent", color: string): ThemeVariables {
   const { lightSurface, darkSurface, lightInk, darkInk } = REFERENCE;
 
   // Dark mode: lighten until the colour reads as text on a dark surface.
-  const onDarkSurface = ensureContrast(color, darkSurface, AA_TEXT, lightInk);
+  const darkTint = mix(darkSurface, color, SUBTLE_TINT * 2);
+  const onDarkSurface = ensureContrast(color, darkTint, AA_ON_TINT, lightInk);
 
   const variables: ThemeVariables = {
     [`--theme-${name}`]: color,
@@ -39,8 +44,10 @@ function deriveColor(name: "brand" | "accent", color: string): ThemeVariables {
   };
 
   if (name === "brand") {
-    // Light mode: darken until the colour reads as text on a light surface.
-    variables["--theme-brand-text"] = ensureContrast(color, lightSurface, AA_TEXT, darkInk);
+    // Light mode: darken until the colour reads as text on a light surface
+    // and on its own tint, which is the darker of the two backgrounds.
+    const tint = mix(lightSurface, color, SUBTLE_TINT);
+    variables["--theme-brand-text"] = ensureContrast(color, tint, AA_ON_TINT, darkInk);
   }
   return variables;
 }
@@ -66,6 +73,14 @@ export function worstTextContrast(theme: StoreTheme): number {
     contrastRatio(v["--theme-on-brand"], v["--theme-brand"]),
     contrastRatio(v["--theme-on-brand-dark"], v["--theme-brand-dark"]),
     contrastRatio(v["--theme-brand-text"], REFERENCE.lightSurface),
+    contrastRatio(
+      v["--theme-brand-text"],
+      mix(REFERENCE.lightSurface, v["--theme-brand"], SUBTLE_TINT),
+    ),
+    contrastRatio(
+      v["--theme-brand-dark"],
+      mix(REFERENCE.darkSurface, v["--theme-brand-dark"], SUBTLE_TINT),
+    ),
     contrastRatio(v["--theme-brand-dark"], REFERENCE.darkSurface),
     contrastRatio(v["--theme-on-accent"], v["--theme-accent"]),
     contrastRatio(v["--theme-on-accent-dark"], v["--theme-accent-dark"]),

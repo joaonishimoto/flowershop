@@ -18,7 +18,7 @@ npm run dev
 | `/loja/amaryllis`, `/loja/jardim-aurora` | Vitrines de exemplo, do início ao pedido     |
 | `/painel`                                | Painel da floricultura                       |
 | `/entrar`                                | Tela de entrada (visual, sem conta real)     |
-| `/admin`                                 | Super admin (fase 5)                         |
+| `/admin`                                 | Super admin: lojas e planos                  |
 
 ## Design system
 
