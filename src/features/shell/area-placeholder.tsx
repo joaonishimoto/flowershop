@@ -4,7 +4,7 @@ import { ModeToggle } from "@/design-system/components/mode-toggle";
 import { LinkButton } from "@/features/shell/link-button";
 import { PageContainer } from "@/features/shell/page-container";
 import { PageHeader } from "@/features/shell/page-header";
-import { StateMessage } from "@/features/shell/state-message";
+import { EmptyState } from "@/design-system/components/empty-state";
 import { routes } from "@/lib/routes";
 
 type AreaPlaceholderProps = { title: string; description: string; phase: string };
@@ -15,7 +15,7 @@ export function AreaPlaceholder({ title, description, phase }: AreaPlaceholderPr
     <PageContainer className="flex flex-col gap-8">
       <PageHeader title={title} description={description} actions={<ModeToggle />} />
       <main>
-        <StateMessage
+        <EmptyState
           icon={Hammer}
           title={`Chega na ${phase}`}
           description="A fundação e os tokens já estão prontos. As telas desta área entram nas próximas fases do plano."

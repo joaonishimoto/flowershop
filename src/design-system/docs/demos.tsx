@@ -1,0 +1,191 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Copy, MoreHorizontal, Pencil, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { z } from "zod";
+
+import type { DeliveryDay, DeliverySlot } from "@/data/schemas/order";
+import { Alert } from "@/design-system/components/alert";
+import { Button } from "@/design-system/components/button";
+import { Checkbox } from "@/design-system/components/checkbox";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogTrigger,
+  SheetContent,
+} from "@/design-system/components/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/design-system/components/dropdown-menu";
+import { Field } from "@/design-system/components/field";
+import { Input } from "@/design-system/components/input";
+import { Select } from "@/design-system/components/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system/components/tabs";
+import { OrderTimeline } from "@/features/orders/order-timeline";
+import { CardMessageField, type CardMessage } from "@/features/storefront/card-message-field";
+import {
+  DeliverySlotPicker,
+  type DeliveryChoice,
+} from "@/features/storefront/delivery-slot-picker";
+
+const recipientSchema = z.object({
+  name: z.string().trim().min(3, "Informe o nome de quem vai receber"),
+  phone: z
+    .string()
+    .trim()
+    .regex(/^\(?\d{2}\)?\s?9?\d{4}-?\d{4}$/, "Informe um telefone com DDD, como (11) 98888-7777"),
+  neighborhood: z.string().min(1, "Escolha o bairro"),
+});
+type Recipient = z.infer<typeof recipientSchema>;
+
+/** The form pattern of the app: React Hook Form validated by a Zod schema. */
+export function FormDemo() {
+  const [saved, setSaved] = useState<string | null>(null);
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<Recipient>({
+    resolver: zodResolver(recipientSchema),
+    defaultValues: { name: "", phone: "", neighborhood: "" },
+  });
+
+  return (
+    <form
+      noValidate
+      onSubmit={handleSubmit((data) => setSaved(data.name))}
+      className="flex max-w-prose flex-col gap-4"
+    >
+      <Field label="Quem vai receber" error={errors.name?.message}>
+        {(control) => <Input {...control} autoComplete="off" {...register("name")} />}
+      </Field>
+      <Field
+        label="Telefone"
+        hint="Só usamos se o entregador não encontrar o endereço."
+        error={errors.phone?.message}
+      >
+        {(control) => <Input {...control} type="tel" inputMode="tel" {...register("phone")} />}
+      </Field>
+      <Field label="Bairro" error={errors.neighborhood?.message}>
+        {(control) => (
+          <Select {...control} {...register("neighborhood")}>
+            <option value="">Selecione</option>
+            <option value="moema">Moema</option>
+            <option value="pinheiros">Pinheiros</option>
+            <option value="vila-mariana">Vila Mariana</option>
+          </Select>
+        )}
+      </Field>
+      <Checkbox label="Salvar este endereço" description="Para os próximos pedidos." />
+      <div className="flex flex-wrap items-center gap-3">
+        <Button type="submit">Salvar destinatário</Button>
+        <span className="text-body-sm text-text-muted">Envie vazio para ver os erros.</span>
+      </div>
+      {saved ? <Alert tone="success" title={`Destinatário salvo: ${saved}`} /> : null}
+    </form>
+  );
+}
+
+export function OverlaysDemo() {
+  return (
+    <div className="flex flex-wrap gap-3">
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="secondary">Abrir modal</Button>
+        </DialogTrigger>
+        <DialogContent
+          title="Cancelar o pedido Nº 1042?"
+          description="O cliente é avisado e o valor é devolvido. Esta ação não pode ser desfeita."
+          footer={
+            <>
+              <DialogClose asChild>
+                <Button variant="secondary">Manter pedido</Button>
+              </DialogClose>
+              <DialogClose asChild>
+                <Button>Cancelar pedido</Button>
+              </DialogClose>
+            </>
+          }
+        />
+      </Dialog>
+
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="secondary">Abrir gaveta</Button>
+        </DialogTrigger>
+        <SheetContent
+          title="Pedido Nº 1042"
+          description="Ana Martins · Moema · hoje, 13h às 18h"
+          footer={
+            <DialogClose asChild>
+              <Button>Marcar como pronto</Button>
+            </DialogClose>
+          }
+        >
+          <OrderTimeline status="in_production" times={{ new: "09:12", in_production: "10:40" }} />
+        </SheetContent>
+      </Dialog>
+
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button variant="secondary" aria-label="Mais ações">
+            <MoreHorizontal aria-hidden />
+            Menu
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start">
+          <DropdownMenuItem>
+            <Pencil aria-hidden />
+            Editar
+          </DropdownMenuItem>
+          <DropdownMenuItem>
+            <Copy aria-hidden />
+            Duplicar
+          </DropdownMenuItem>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem tone="danger">
+            <Trash2 aria-hidden />
+            Excluir
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </div>
+  );
+}
+
+export function TabsDemo() {
+  return (
+    <Tabs defaultValue="today">
+      <TabsList aria-label="Período">
+        <TabsTrigger value="today">Hoje</TabsTrigger>
+        <TabsTrigger value="week">Esta semana</TabsTrigger>
+        <TabsTrigger value="month">Este mês</TabsTrigger>
+      </TabsList>
+      <TabsContent value="today">12 pedidos, 3 em produção.</TabsContent>
+      <TabsContent value="week">64 pedidos, ticket médio de R$ 172,00.</TabsContent>
+      <TabsContent value="month">248 pedidos, 31 clientes novos.</TabsContent>
+    </Tabs>
+  );
+}
+
+type SlotPickerDemoProps = { days: readonly DeliveryDay[]; slots: readonly DeliverySlot[] };
+
+export function DeliverySlotPickerDemo({ days, slots }: SlotPickerDemoProps) {
+  const [choice, setChoice] = useState<DeliveryChoice>({
+    date: days[1]?.date ?? null,
+    slotId: null,
+  });
+  return <DeliverySlotPicker days={days} slots={slots} value={choice} onChange={setChoice} />;
+}
+
+export function CardMessageDemo() {
+  const [message, setMessage] = useState<CardMessage>({ text: "", anonymous: false });
+  return <CardMessageField value={message} onChange={setMessage} />;
+}

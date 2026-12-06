@@ -1,0 +1,277 @@
+import { Inbox } from "lucide-react";
+import type { Metadata } from "next";
+
+import { Alert } from "@/design-system/components/alert";
+import { Avatar } from "@/design-system/components/avatar";
+import { Badge } from "@/design-system/components/badge";
+import { Button } from "@/design-system/components/button";
+import { Card } from "@/design-system/components/card";
+import { EmptyState } from "@/design-system/components/empty-state";
+import { Skeleton } from "@/design-system/components/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/design-system/components/table";
+import {
+  CardMessageDemo,
+  DeliverySlotPickerDemo,
+  FormDemo,
+  OverlaysDemo,
+  TabsDemo,
+} from "@/design-system/docs/demos";
+import { Demo, Section, SectionNav } from "@/design-system/docs/parts";
+import {
+  sampleDays,
+  sampleItems,
+  sampleOrders,
+  sampleProducts,
+  sampleSlots,
+} from "@/design-system/docs/sample-data";
+import { OrderCard } from "@/features/orders/order-card";
+import { OrderTimeline } from "@/features/orders/order-timeline";
+import { PageHeader } from "@/features/shell/page-header";
+import { CartSummary } from "@/features/storefront/cart-summary";
+import { ProductCard } from "@/features/storefront/product-card";
+import { orderStatusLabel } from "@/data/schemas/order";
+import { formatPrice } from "@/lib/format";
+import { routes } from "@/lib/routes";
+
+export const metadata: Metadata = { title: "Componentes" };
+
+const sections = [
+  { id: "acoes", label: "Ações e estados" },
+  { id: "formularios", label: "Formulários" },
+  { id: "dados", label: "Dados" },
+  { id: "sobreposicoes", label: "Sobreposições" },
+  { id: "retorno", label: "Retorno" },
+  { id: "vitrine", label: "Vitrine" },
+  { id: "pedidos", label: "Pedidos" },
+] as const;
+
+export default function ComponentsPage() {
+  return (
+    <>
+      <div className="flex flex-col gap-4">
+        <PageHeader
+          title="Componentes"
+          description="As peças base e as do ramo de floricultura. Todas usam só tokens, então mudam junto com a marca e o modo escolhidos na barra acima."
+        />
+        <SectionNav sections={sections} />
+      </div>
+
+      <main className="flex flex-col gap-16">
+        <Section
+          id="acoes"
+          title="Ações e estados"
+          lead="Uma ação principal por tela. O resto é secundário ou discreto."
+        >
+          <Demo title="Botão">
+            <div className="flex flex-wrap items-center gap-3">
+              <Button>Primário</Button>
+              <Button variant="secondary">Secundário</Button>
+              <Button variant="ghost">Discreto</Button>
+              <Button disabled>Desativado</Button>
+              <Button size="sm">Pequeno</Button>
+              <Button size="lg">Grande</Button>
+            </div>
+          </Demo>
+          <Demo title="Etiqueta de status">
+            <div className="flex flex-wrap gap-2">
+              <Badge>Neutro</Badge>
+              <Badge tone="brand">Marca</Badge>
+              <Badge tone="accent">Destaque</Badge>
+              <Badge tone="info">Novo</Badge>
+              <Badge tone="warning">Em produção</Badge>
+              <Badge tone="success">Entregue</Badge>
+              <Badge tone="danger">Cancelado</Badge>
+            </div>
+          </Demo>
+          <Demo
+            title="Avatar"
+            note="Iniciais com a cor da marca. O nome completo é lido por leitores de tela."
+          >
+            <div className="flex items-center gap-3">
+              <Avatar name="Ana Martins" size="sm" />
+              <Avatar name="Rafael Souza" />
+              <Avatar name="Beatriz" size="lg" />
+            </div>
+          </Demo>
+        </Section>
+
+        <Section
+          id="formularios"
+          title="Formulários"
+          lead="Campo, seleção e caixa de marcar, com rótulo, dica e erro ligados para leitores de tela."
+        >
+          <Demo
+            title="Formulário validado"
+            note="React Hook Form com um esquema Zod, o padrão de todos os formulários do app."
+          >
+            <FormDemo />
+          </Demo>
+        </Section>
+
+        <Section
+          id="dados"
+          title="Dados"
+          lead="Tabela e abas para o painel. Tabelas largas rolam para o lado sem quebrar a página."
+        >
+          <Demo title="Tabela">
+            <Table>
+              <TableHead>
+                <tr>
+                  <TableHeader>Pedido</TableHeader>
+                  <TableHeader>Destinatário</TableHeader>
+                  <TableHeader>Status</TableHeader>
+                  <TableHeader className="text-right">Total</TableHeader>
+                </tr>
+              </TableHead>
+              <TableBody>
+                {sampleOrders.map((order) => (
+                  <TableRow key={order.id}>
+                    <TableCell className="font-mono text-text-muted">Nº {order.number}</TableCell>
+                    <TableCell>
+                      {order.recipientName} · {order.neighborhood}
+                    </TableCell>
+                    <TableCell>
+                      <Badge tone={order.status === "new" ? "info" : "warning"}>
+                        {orderStatusLabel[order.status]}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="text-right whitespace-nowrap tabular-nums">
+                      {formatPrice(order.total)}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </Demo>
+          <Demo title="Abas">
+            <TabsDemo />
+          </Demo>
+        </Section>
+
+        <Section
+          id="sobreposicoes"
+          title="Sobreposições"
+          lead="Modal para decisões curtas, gaveta para detalhes e menu para ações. Todos prendem o foco, fecham com Esc e mantêm a marca da loja."
+        >
+          <Demo title="Modal, gaveta e menu">
+            <OverlaysDemo />
+          </Demo>
+        </Section>
+
+        <Section
+          id="retorno"
+          title="Retorno"
+          lead="Como o sistema responde: avisos, carregamento e listas vazias."
+        >
+          <Demo title="Aviso">
+            <div className="flex flex-col gap-3">
+              <Alert tone="info" title="Entregas até 14h saem hoje" />
+              <Alert tone="success" title="Pedido confirmado">
+                Enviamos os detalhes para o seu WhatsApp.
+              </Alert>
+              <Alert tone="warning" title="Poucas vagas para o Dia das Mães">
+                Restam 6 entregas no turno da manhã.
+              </Alert>
+              <Alert tone="danger" title="Pagamento não aprovado">
+                Confira os dados do cartão ou pague com Pix.
+              </Alert>
+            </div>
+          </Demo>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Demo title="Esqueleto de carregamento">
+              <div className="flex flex-col gap-3">
+                <Skeleton className="aspect-video w-full" />
+                <Skeleton className="h-5 w-2/3" />
+                <Skeleton className="h-4 w-1/3" />
+              </div>
+            </Demo>
+            <Demo title="Estado vazio">
+              <EmptyState
+                icon={Inbox}
+                title="Nenhum pedido hoje"
+                description="Quando um pedido chegar, ele aparece aqui."
+                action={<Button variant="secondary">Criar pedido de balcão</Button>}
+              />
+            </Demo>
+          </div>
+        </Section>
+
+        <Section
+          id="vitrine"
+          title="Vitrine"
+          lead="Peças do caminho de compra: escolher, dizer quando entregar, escrever o cartão e conferir."
+        >
+          <Demo
+            title="Cartão de produto"
+            note="Com etiqueta, preço promocional, entrega hoje e esgotado. As fotos reais entram na fase 3."
+          >
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
+              {sampleProducts.map((product) => (
+                <ProductCard
+                  key={product.id}
+                  product={product}
+                  href={routes.designSystemComponents}
+                />
+              ))}
+            </div>
+          </Demo>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Demo title="Data e turno de entrega" note="Dias e turnos esgotados ficam desativados.">
+              <DeliverySlotPickerDemo days={sampleDays} slots={sampleSlots} />
+            </Demo>
+            <Demo title="Mensagem do cartão">
+              <CardMessageDemo />
+            </Demo>
+          </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Demo title="Resumo da cesta">
+              <CartSummary
+                items={sampleItems}
+                deliveryFee={1500}
+                action={<Button size="lg">Ir para o pagamento</Button>}
+              />
+            </Demo>
+            <Demo title="Cesta vazia">
+              <CartSummary items={[]} deliveryFee={null} action={<Button>Ver catálogo</Button>} />
+            </Demo>
+          </div>
+        </Section>
+
+        <Section
+          id="pedidos"
+          title="Pedidos"
+          lead="Peças do painel: o cartão do kanban e a linha do tempo do pedido."
+        >
+          <div className="grid gap-6 lg:grid-cols-2">
+            <Demo title="Cartão de pedido" note="O segundo está marcado como urgente.">
+              <div className="flex flex-col gap-3">
+                <OrderCard order={sampleOrders[0]} />
+                <OrderCard order={sampleOrders[1]} urgent />
+              </div>
+            </Demo>
+            <Demo title="Linha do tempo do pedido">
+              <Card>
+                <OrderTimeline
+                  status="out_for_delivery"
+                  times={{
+                    new: "09:12",
+                    in_production: "10:40",
+                    ready: "12:05",
+                    out_for_delivery: "13:20",
+                  }}
+                />
+              </Card>
+            </Demo>
+          </div>
+        </Section>
+      </main>
+    </>
+  );
+}
