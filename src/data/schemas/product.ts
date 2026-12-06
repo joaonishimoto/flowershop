@@ -55,6 +55,16 @@ export const productSizeSchema = z.object({
 });
 export type ProductSize = z.infer<typeof productSizeSchema>;
 
+/** One thing inside a package: a product of the same store, or one of its extras. */
+export const bundleItemSchema = z.object({
+  source: z.enum(["product", "addOn"]),
+  refId: z.string().min(1),
+  /** Size of the product that goes in the package. Left out for extras and single-size products. */
+  sizeId: z.string().nullable().optional(),
+  quantity: z.number().int().positive(),
+});
+export type BundleItem = z.infer<typeof bundleItemSchema>;
+
 /** A product in a store's catalogue. Mirrors the future `products` table. */
 export const productSchema = z.object({
   id: z.string().min(1),
@@ -74,6 +84,12 @@ export const productSchema = z.object({
   compareAtPrice: z.number().int().positive().optional(),
   /** Sizes on offer. Empty when the product has a single size. */
   sizes: z.array(productSizeSchema),
+  /**
+   * Makes the product a package of things the store already sells. The price
+   * above is what the package costs; the sum of its items is worked out from
+   * the catalogue, and the difference is the discount.
+   */
+  bundleItems: z.array(bundleItemSchema).optional(),
   image: z.object({ src: z.string(), alt: z.string() }).optional(),
   /** Short highlight shown on the card, such as "Dia das Mães". */
   tag: z.string().optional(),

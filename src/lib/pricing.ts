@@ -1,4 +1,6 @@
 import type { Product } from "@/data/schemas/product";
+import { bundleContents, bundleSummary } from "./bundles";
+
 import type { AddOn, Coupon, DeliveryConfig, Neighborhood } from "@/data/schemas/store-config";
 
 /** One line of the cart: a product, in a size, with extras. */
@@ -38,7 +40,12 @@ export function priceLines(lines: CartLine[], products: Product[], addOns: AddOn
     const chosen = addOns.filter((addOn) => line.addOnIds.includes(addOn.id));
     const size = product.sizes.find((item) => item.id === line.sizeId);
     const price = unitPrice(product, line.sizeId, chosen);
-    const words = [size?.label, ...chosen.map((addOn) => addOn.name)].filter(Boolean);
+    const contents = bundleContents(product, products, addOns);
+    const words = [
+      // Whoever prepares the order needs to see what a package holds.
+      contents ? bundleSummary(contents) : size?.label,
+      ...chosen.map((addOn) => addOn.name),
+    ].filter(Boolean);
     return [
       {
         ...line,
