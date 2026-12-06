@@ -10,11 +10,13 @@ import type { DeliveryDay, DeliverySlot } from "@/data/schemas/order";
 import { Alert } from "@/design-system/components/alert";
 import { Button } from "@/design-system/components/button";
 import { Checkbox } from "@/design-system/components/checkbox";
+import { Chip } from "@/design-system/components/chip";
 import {
   Dialog,
   DialogClose,
   DialogContent,
   DialogTrigger,
+  PanelContent,
   SheetContent,
 } from "@/design-system/components/dialog";
 import {
@@ -133,6 +135,24 @@ export function OverlaysDemo() {
         </SheetContent>
       </Dialog>
 
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="secondary">Abrir painel</Button>
+        </DialogTrigger>
+        <PanelContent title="Buquê Primavera">
+          <div className="flex flex-col gap-3 p-6 pr-16">
+            <h3 className="font-heading text-title">Buquê Primavera</h3>
+            <p className="text-text-muted">
+              Painel para conteúdo rico, como um produto com tamanhos e extras. No celular sobe da
+              borda de baixo; em telas maiores fica no centro.
+            </p>
+            <DialogClose asChild>
+              <Button className="self-start">Entendi</Button>
+            </DialogClose>
+          </div>
+        </PanelContent>
+      </Dialog>
+
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <Button variant="secondary" aria-label="Mais ações">
@@ -188,4 +208,25 @@ export function DeliverySlotPickerDemo({ days, slots }: SlotPickerDemoProps) {
 export function CardMessageDemo() {
   const [message, setMessage] = useState<CardMessage>({ text: "", anonymous: false });
   return <CardMessageField value={message} onChange={setMessage} />;
+}
+
+const chipOptions = ["Aniversário", "Amor", "Para mãe", "Amizade"];
+
+export function ChipsDemo() {
+  const [chosen, setChosen] = useState<string | null>(null);
+  return (
+    <div role="group" aria-label="Filtrar por ocasião" className="flex flex-wrap gap-2">
+      <Chip pressed={false} tone="accent">
+        Me ajude a escolher
+      </Chip>
+      <Chip pressed={chosen === null} onClick={() => setChosen(null)}>
+        Todas as ocasiões
+      </Chip>
+      {chipOptions.map((option) => (
+        <Chip key={option} pressed={chosen === option} onClick={() => setChosen(option)}>
+          {option}
+        </Chip>
+      ))}
+    </div>
+  );
 }

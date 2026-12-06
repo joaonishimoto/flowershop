@@ -1,7 +1,6 @@
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
 
-import { CatalogBrowser } from "@/features/storefront/catalog-browser";
+import { Catalog } from "@/features/storefront/catalog";
 import { CategoryRow } from "@/features/storefront/category-row";
 import { HeroCarousel } from "@/features/storefront/hero-carousel";
 import { Perks, QuizTeaser } from "@/features/storefront/quiz-teaser";
@@ -13,7 +12,7 @@ export default async function StorefrontHomePage({ params }: PageProps<"/loja/[s
   const data = await loadStorefrontData(slug);
   if (!data) notFound();
 
-  const { content, products } = data;
+  const { content } = data;
 
   return (
     <div className="mx-auto flex w-full max-w-content flex-col px-4 sm:px-6 lg:px-8">
@@ -30,7 +29,7 @@ export default async function StorefrontHomePage({ params }: PageProps<"/loja/[s
       <section
         id={CATALOG_ID}
         aria-labelledby="catalogo-titulo"
-        className="flex scroll-mt-(--c-header-height) flex-col gap-6 py-12 lg:py-20"
+        className="flex scroll-mt-(--c-header-height) flex-col gap-5 py-12 lg:py-20"
       >
         <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
           <h2 id="catalogo-titulo" className="font-heading text-section">
@@ -38,9 +37,7 @@ export default async function StorefrontHomePage({ params }: PageProps<"/loja/[s
           </h2>
           <p className="max-w-prose text-text-muted lg:max-w-1/2">{content.catalog.text}</p>
         </div>
-        <Suspense>
-          <CatalogBrowser products={products} slug={slug} />
-        </Suspense>
+        <Catalog />
       </section>
     </div>
   );

@@ -15,14 +15,45 @@ type StorefrontUi = {
   /** Budget carried from the gift quiz into the catalogue. */
   budget: PriceRange | null;
   quizOpen: boolean;
+  cartOpen: boolean;
+  /** Product shown over the page, if any. */
+  productId: string | null;
   setCategory: (categoryId: string | null) => void;
   setOccasion: (occasion: Occasion | null) => void;
   setSearch: (search: string) => void;
   setBudget: (budget: PriceRange | null) => void;
   setQuizOpen: (open: boolean) => void;
+  setCartOpen: (open: boolean) => void;
+  openProduct: (productId: string | null) => void;
   /** Shows the whole catalogue again. */
   resetFilters: () => void;
 };
+
+/** The header button that opens the cart, where focus lands when nothing better is left. */
+export const CART_BUTTON_ID = "abrir-cesta";
+
+let opener: Element | null = null;
+
+/** Panels open from many places, so the element that opened one is noted here. */
+function rememberOpener() {
+  const active = document.activeElement;
+  // A panel opened from inside another panel returns to what opened the first one.
+  if (active && !active.closest("[role=dialog]")) opener = active;
+}
+
+/**
+ * Sends focus back to where the customer was when a panel closes. Pass it to
+ * the panel's `onCloseAutoFocus`.
+ */
+export function returnFocus(event: Event) {
+  const target =
+    opener instanceof HTMLElement && opener.isConnected
+      ? opener
+      : document.getElementById(CART_BUTTON_ID);
+  if (!target) return;
+  event.preventDefault();
+  target.focus();
+}
 
 /**
  * What the customer is looking at right now: catalogue filters and open
@@ -35,11 +66,25 @@ export const useStorefrontUi = create<StorefrontUi>()((set) => ({
   search: "",
   budget: null,
   quizOpen: false,
+  cartOpen: false,
+  productId: null,
   setCategory: (categoryId) => set({ categoryId }),
   setOccasion: (occasion) => set({ occasion }),
   setSearch: (search) => set({ search }),
   setBudget: (budget) => set({ budget }),
-  setQuizOpen: (quizOpen) => set({ quizOpen }),
+  // Only one panel is open at a time.
+  setQuizOpen: (quizOpen) => {
+    if (quizOpen) rememberOpener();
+    set(quizOpen ? { quizOpen, cartOpen: false, productId: null } : { quizOpen });
+  },
+  setCartOpen: (cartOpen) => {
+    if (cartOpen) rememberOpener();
+    set(cartOpen ? { cartOpen, quizOpen: false, productId: null } : { cartOpen });
+  },
+  openProduct: (productId) => {
+    if (productId) rememberOpener();
+    set(productId ? { productId, quizOpen: false, cartOpen: false } : { productId });
+  },
   resetFilters: () => set({ categoryId: null, occasion: null, search: "", budget: null }),
 }));
 

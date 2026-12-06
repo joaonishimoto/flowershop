@@ -1,6 +1,7 @@
 "use client";
 
 import { ShoppingBag, Trash2 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -112,8 +113,18 @@ export function CartView(data: StorefrontData) {
       <ul className="flex min-w-0 flex-col divide-y divide-border lg:col-span-2">
         {cart.lines.map((line) => (
           <li key={line.key} className="flex gap-4 py-4 first:pt-0">
-            <div className="aspect-4/5 w-20 shrink-0 overflow-hidden rounded-md sm:w-24">
-              <FlowerArt seed={line.product.id} />
+            <div className="relative aspect-4/5 w-20 shrink-0 overflow-hidden rounded-md sm:w-24">
+              {line.product.image ? (
+                <Image
+                  src={line.product.image.src}
+                  alt=""
+                  fill
+                  sizes="96px"
+                  className="object-cover"
+                />
+              ) : (
+                <FlowerArt seed={line.product.id} />
+              )}
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-2">
               <div className="flex items-start justify-between gap-3">
@@ -160,7 +171,7 @@ export function CartView(data: StorefrontData) {
           feeKnown={cart.neighborhood !== null}
           couponCode={cart.coupon?.code}
         >
-          <Field label="Bairro da entrega" hint="A taxa de entrega depende do bairro.">
+          <Field label="Bairro ou retirada" hint="A taxa de entrega depende do bairro.">
             {(control) => (
               <Select
                 {...control}
@@ -172,7 +183,7 @@ export function CartView(data: StorefrontData) {
                 </option>
                 {delivery.neighborhoods.map((item) => (
                   <option key={item.id} value={item.id}>
-                    {item.name} · {formatPrice(item.fee)}
+                    {item.name} · {item.fee === 0 ? "grátis" : formatPrice(item.fee)}
                   </option>
                 ))}
               </Select>

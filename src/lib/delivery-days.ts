@@ -22,3 +22,12 @@ export function buildDeliveryDays(now: Date, rules: DeliveryRules): DeliveryDay[
     return { date: toIsoDay(day), available: !closed && !pastCutoff };
   });
 }
+
+/** The day the customer asked for when it can still be delivered, otherwise the first day that can. */
+export function pickDeliveryDate(
+  days: readonly DeliveryDay[],
+  wanted: string | null,
+): string | null {
+  const open = days.filter((day) => day.available);
+  return open.find((day) => day.date === wanted)?.date ?? open[0]?.date ?? null;
+}

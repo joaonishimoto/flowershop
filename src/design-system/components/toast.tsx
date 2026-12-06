@@ -29,6 +29,11 @@ export function toast(message: string, action?: ReactNode): void {
   useToastStore.getState().show(message, action);
 }
 
+/** Removes the confirmation on screen, for when what it offered has just been opened. */
+export function dismissToasts(): void {
+  useToastStore.getState().clear();
+}
+
 const VISIBLE_MS = 5000;
 
 function ToastItem({ toast: item }: { toast: Toast }) {

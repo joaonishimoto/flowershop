@@ -6,6 +6,7 @@ import { Avatar } from "@/design-system/components/avatar";
 import { Badge, CountBadge } from "@/design-system/components/badge";
 import { Button } from "@/design-system/components/button";
 import { Card } from "@/design-system/components/card";
+import { Rating } from "@/design-system/components/rating";
 import { EmptyState } from "@/design-system/components/empty-state";
 import { Skeleton } from "@/design-system/components/skeleton";
 import {
@@ -18,6 +19,7 @@ import {
 } from "@/design-system/components/table";
 import {
   CardMessageDemo,
+  ChipsDemo,
   DeliverySlotPickerDemo,
   FormDemo,
   OverlaysDemo,
@@ -95,6 +97,18 @@ export default function ComponentsPage() {
             </div>
           </Demo>
           <Demo
+            title="Filtro em pílula"
+            note="Liga e desliga um filtro. A pílula de destaque abre outra ação, como o quiz."
+          >
+            <ChipsDemo />
+          </Demo>
+          <Demo title="Nota de avaliação" note="Estrelas com a nota e o número de avaliações.">
+            <div className="flex flex-col gap-2">
+              <Rating value={4.9} count={312} />
+              <Rating value={3.6} />
+            </div>
+          </Demo>
+          <Demo
             title="Avatar"
             note="Iniciais com a cor da marca. O nome completo é lido por leitores de tela."
           >
@@ -162,9 +176,9 @@ export default function ComponentsPage() {
         <Section
           id="sobreposicoes"
           title="Sobreposições"
-          lead="Modal para decisões curtas, gaveta para detalhes e menu para ações. Todos prendem o foco, fecham com Esc e mantêm a marca da loja."
+          lead="Modal para decisões curtas, gaveta para detalhes, painel para conteúdo rico e menu para ações. Todos prendem o foco, fecham com Esc e mantêm a marca da loja."
         >
-          <Demo title="Modal, gaveta e menu">
+          <Demo title="Modal, gaveta, painel e menu">
             <OverlaysDemo />
           </Demo>
         </Section>
