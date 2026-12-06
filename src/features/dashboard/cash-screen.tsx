@@ -1,166 +1,295 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { Lock, Plus, Wallet } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Lock, Trash2, Wallet } from "lucide-react";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
 
-import { cashMethodLabel, cashMethods, type CashEntry } from "@/data/schemas/cash";
+import { cashMethodLabel, cashMethods, type CashEntry, type CashMethod } from "@/data/schemas/cash";
 import { Button } from "@/design-system/components/button";
-import { Dialog, DialogContent, DialogTrigger } from "@/design-system/components/dialog";
+import { Dialog, DialogContent } from "@/design-system/components/dialog";
 import { EmptyState } from "@/design-system/components/empty-state";
 import { Field } from "@/design-system/components/field";
 import { Input } from "@/design-system/components/input";
-import { Select } from "@/design-system/components/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/design-system/components/table";
-import { toast } from "@/design-system/components/toast";
+import { Segmented } from "@/design-system/components/segmented";
+import { dismissToasts, toast } from "@/design-system/components/toast";
 import { cn } from "@/lib/cn";
-import { formatPrice, formatTime, parsePrice } from "@/lib/format";
+import {
+  formatDayMonth,
+  formatPrice,
+  formatPriceInput,
+  formatTime,
+  parsePrice,
+} from "@/lib/format";
 
 import { useDashboard } from "./dashboard-provider";
-import { useDashboardStore } from "./dashboard-store";
+import { useDashboardStore, type Closing } from "./dashboard-store";
 import { placedOn } from "./metrics";
 import { Screen, Section } from "./screen";
 
-const amount = z
-  .string()
-  .refine((value) => (parsePrice(value) ?? 0) > 0, "Informe o valor, como 50,00");
+/** What goes in and out of a flower shop's register most days, one tap away. */
+type Preset = {
+  label: string;
+  kind: CashEntry["kind"];
+  method: CashMethod;
+  /** Left out, the shop writes what it was. */
+  description?: string;
+};
+const presets: Preset[] = [
+  { label: "Venda no balcão", kind: "in", method: "pix", description: "Venda no balcão" },
+  { label: "Compra de flores", kind: "out", method: "cash", description: "Compra de flores" },
+  { label: "Entregador", kind: "out", method: "cash", description: "Entregador" },
+  { label: "Embalagens", kind: "out", method: "cash", description: "Embalagens" },
+  { label: "Outra entrada", kind: "in", method: "cash" },
+  { label: "Outra saída", kind: "out", method: "cash" },
+];
 
-const entrySchema = z.object({
-  kind: z.enum(["in", "out"]),
-  description: z.string().trim().min(3, "Diga do que se trata"),
-  amount,
-  method: z.enum(cashMethods),
-});
-type EntryValues = z.infer<typeof entrySchema>;
+const methodOptions = cashMethods.map((method) => ({
+  value: method,
+  label: cashMethodLabel[method],
+}));
 
-function NewEntry({ storeId }: { storeId: string }) {
-  const [open, setOpen] = useState(false);
+type QuickEntryProps = { storeId: string; preset: Preset; onDone: () => void };
+
+/** Only what changes each time is asked: the amount and how it was paid. */
+function QuickEntry({ storeId, preset, onDone }: QuickEntryProps) {
   const addCashEntry = useDashboardStore((state) => state.addCashEntry);
-  const {
-    register,
-    handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<EntryValues>({
-    resolver: zodResolver(entrySchema),
-    defaultValues: { kind: "out", description: "", amount: "", method: "cash" },
-  });
+  const removeCashEntry = useDashboardStore((state) => state.removeCashEntry);
+  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState(preset.description ?? "");
+  const [method, setMethod] = useState<CashMethod>(preset.method);
+  const [tried, setTried] = useState(false);
 
-  const submit = handleSubmit((values) => {
-    addCashEntry({
+  const value = parsePrice(amount);
+  const amountError =
+    tried && !(value !== null && value > 0) ? "Informe o valor, como 50,00" : undefined;
+  const descriptionError =
+    tried && description.trim().length < 3 ? "Diga do que se trata" : undefined;
+
+  const submit = (event: React.FormEvent) => {
+    event.preventDefault();
+    setTried(true);
+    if (value === null || value <= 0 || description.trim().length < 3) return;
+    const id = addCashEntry({
       storeId,
-      kind: values.kind,
-      description: values.description,
-      amount: parsePrice(values.amount) ?? 0,
-      method: values.method,
+      kind: preset.kind,
+      description: description.trim(),
+      amount: value,
+      method,
     });
-    toast("Lançamento registrado");
-    reset();
-    setOpen(false);
-  });
+    toast(
+      `${preset.kind === "in" ? "Entrada" : "Saída"} de ${formatPrice(value)} registrada`,
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={() => {
+          removeCashEntry(id);
+          dismissToasts();
+        }}
+      >
+        Desfazer
+      </Button>,
+    );
+    onDone();
+  };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button>
-          <Plus aria-hidden />
-          Novo lançamento
-        </Button>
-      </DialogTrigger>
-      <DialogContent
-        title="Novo lançamento"
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setOpen(false)}>
-              Cancelar
-            </Button>
-            <Button type="submit" form="cash-entry-form">
-              Registrar
-            </Button>
-          </>
-        }
-      >
-        <form id="cash-entry-form" onSubmit={submit} noValidate className="flex flex-col gap-4">
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Tipo">
-              {(field) => (
-                <Select {...field} {...register("kind")}>
-                  <option value="out">Saída</option>
-                  <option value="in">Entrada</option>
-                </Select>
-              )}
-            </Field>
-            <Field label="Forma">
-              {(field) => (
-                <Select {...field} {...register("method")}>
-                  {cashMethods.map((method) => (
-                    <option key={method} value={method}>
-                      {cashMethodLabel[method]}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
-          </div>
-          <Field label="Descrição" error={errors.description?.message}>
+    <DialogContent
+      title={preset.label}
+      description={preset.kind === "in" ? "Dinheiro que entrou." : "Dinheiro que saiu."}
+      footer={
+        <>
+          <Button variant="ghost" onClick={onDone}>
+            Cancelar
+          </Button>
+          <Button type="submit" form="cash-entry-form">
+            Registrar
+          </Button>
+        </>
+      }
+    >
+      <form id="cash-entry-form" onSubmit={submit} noValidate className="flex flex-col gap-4">
+        <Field label="Valor (R$)" error={amountError}>
+          {(field) => (
+            <Input
+              {...field}
+              inputMode="decimal"
+              autoFocus
+              placeholder="0,00"
+              value={amount}
+              onChange={(event) => setAmount(event.target.value)}
+            />
+          )}
+        </Field>
+        <Segmented label="Forma" value={method} onChange={setMethod} options={methodOptions} />
+        {preset.description ? null : (
+          <Field label="O que foi" error={descriptionError}>
             {(field) => (
               <Input
                 {...field}
-                placeholder="Compra de flores no Ceasa"
-                {...register("description")}
+                value={description}
+                onChange={(event) => setDescription(event.target.value)}
               />
             )}
           </Field>
-          <Field label="Valor (R$)" error={errors.amount?.message}>
-            {(field) => <Input {...field} inputMode="decimal" {...register("amount")} />}
-          </Field>
-        </form>
-      </DialogContent>
-    </Dialog>
+        )}
+      </form>
+    </DialogContent>
   );
 }
 
-const openSchema = z.object({
-  opening: z
-    .string()
-    .refine((value) => parsePrice(value) !== null, "Informe o valor em dinheiro, como 100,00"),
-});
+/** How the count compares with what the drawer should hold. */
+function differenceText(difference: number): string {
+  if (difference === 0) return "Bateu certinho";
+  return difference > 0
+    ? `Sobram ${formatPrice(difference)}`
+    : `Faltam ${formatPrice(-difference)}`;
+}
 
-function OpenRegister({ storeId }: { storeId: string }) {
+type CloseProps = {
+  expectedCash: number;
+  rows: [label: string, value: string][];
+  onClose: (countedCash: number) => void;
+  onCancel: () => void;
+};
+
+/** Closing cannot be undone, so it is the one place that asks before acting. */
+function CloseRegister({ expectedCash, rows, onClose, onCancel }: CloseProps) {
+  const [counted, setCounted] = useState("");
+  const [tried, setTried] = useState(false);
+  const value = parsePrice(counted);
+  const difference = value === null ? null : value - expectedCash;
+
+  return (
+    <DialogContent
+      title="Fechar o caixa"
+      description="Conte o dinheiro da gaveta e compare com o esperado. Depois de fechar, os lançamentos de hoje saem desta tela."
+      footer={
+        <>
+          <Button variant="ghost" onClick={onCancel}>
+            Voltar
+          </Button>
+          <Button type="submit" form="close-register-form">
+            Fechar o caixa
+          </Button>
+        </>
+      }
+    >
+      <form
+        id="close-register-form"
+        noValidate
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setTried(true);
+          if (value !== null) onClose(value);
+        }}
+      >
+        <dl className="flex flex-col gap-1.5 text-body-sm">
+          {rows.map(([label, amount]) => (
+            <div key={label} className="flex justify-between gap-3">
+              <dt className="text-text-muted">{label}</dt>
+              <dd className="tabular-nums">{amount}</dd>
+            </div>
+          ))}
+          <div className="flex justify-between gap-3 border-t border-border pt-1.5 font-semibold">
+            <dt>Dinheiro esperado na gaveta</dt>
+            <dd className="tabular-nums">{formatPrice(expectedCash)}</dd>
+          </div>
+        </dl>
+        <Field
+          label="Dinheiro contado (R$)"
+          error={tried && value === null ? "Informe quanto há na gaveta, como 250,00" : undefined}
+        >
+          {(field) => (
+            <Input
+              {...field}
+              inputMode="decimal"
+              autoFocus
+              placeholder="0,00"
+              value={counted}
+              onChange={(event) => setCounted(event.target.value)}
+            />
+          )}
+        </Field>
+        <p
+          aria-live="polite"
+          className={cn(
+            "rounded-md px-3 py-2 text-body-sm font-semibold",
+            difference === null
+              ? "bg-surface-sunken text-text-muted"
+              : difference === 0
+                ? "bg-success-subtle text-success"
+                : "bg-danger-subtle text-danger",
+          )}
+        >
+          {difference === null ? "A diferença aparece aqui." : differenceText(difference)}
+        </p>
+      </form>
+    </DialogContent>
+  );
+}
+
+function LastClosing({ closing }: { closing: Closing }) {
+  const difference = closing.countedCash - closing.expectedCash;
+  return (
+    <Section title="Último fechamento">
+      <dl className="flex flex-col gap-1.5 rounded-lg border border-border bg-surface p-4 text-body-sm">
+        {[
+          [
+            "Quando",
+            `${formatDayMonth(closing.closedAt.slice(0, 10))} às ${formatTime(closing.closedAt)}`,
+          ],
+          ["Dinheiro esperado", formatPrice(closing.expectedCash)],
+          ["Dinheiro contado", formatPrice(closing.countedCash)],
+        ].map(([label, value]) => (
+          <div key={label} className="flex justify-between gap-3">
+            <dt className="text-text-muted">{label}</dt>
+            <dd className="tabular-nums">{value}</dd>
+          </div>
+        ))}
+        <div className="flex justify-between gap-3 border-t border-border pt-1.5 font-semibold">
+          <dt>Diferença</dt>
+          <dd className={difference === 0 ? "text-success" : "text-danger"}>
+            {differenceText(difference)}
+          </dd>
+        </div>
+      </dl>
+    </Section>
+  );
+}
+
+function OpenRegister({ storeId, suggested }: { storeId: string; suggested: number }) {
   const openRegister = useDashboardStore((state) => state.openRegister);
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<z.infer<typeof openSchema>>({
-    resolver: zodResolver(openSchema),
-    defaultValues: { opening: "100,00" },
-  });
+  const [opening, setOpening] = useState(formatPriceInput(suggested));
+  const [tried, setTried] = useState(false);
+  const value = parsePrice(opening);
 
   return (
     <EmptyState
       icon={Lock}
       title="O caixa está fechado"
-      description="Abra o caixa informando quanto há em dinheiro na gaveta."
+      description="Abra o caixa informando quanto há em dinheiro na gaveta. As vendas pagas do dia entram sozinhas."
       action={
         <form
           noValidate
-          onSubmit={handleSubmit((values) =>
-            openRegister(storeId, parsePrice(values.opening) ?? 0),
-          )}
+          onSubmit={(event) => {
+            event.preventDefault();
+            setTried(true);
+            if (value !== null) openRegister(storeId, value);
+          }}
           className="flex flex-col items-stretch gap-3 text-left"
         >
-          <Field label="Dinheiro na gaveta (R$)" error={errors.opening?.message}>
-            {(field) => <Input {...field} inputMode="decimal" {...register("opening")} />}
+          <Field
+            label="Dinheiro na gaveta (R$)"
+            error={tried && value === null ? "Informe o valor em dinheiro, como 100,00" : undefined}
+          >
+            {(field) => (
+              <Input
+                {...field}
+                inputMode="decimal"
+                value={opening}
+                onChange={(event) => setOpening(event.target.value)}
+              />
+            )}
           </Field>
           <Button type="submit">Abrir o caixa</Button>
         </form>
@@ -171,7 +300,12 @@ function OpenRegister({ storeId }: { storeId: string }) {
 
 function Total({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-surface p-4">
+    <div
+      className={cn(
+        "flex min-w-0 flex-col gap-1 rounded-lg border border-border bg-surface p-4",
+        strong && "max-sm:col-span-2",
+      )}
+    >
       <dt className="text-body-sm text-text-muted">{label}</dt>
       <dd
         className={cn(
@@ -185,12 +319,18 @@ function Total({ label, value, strong }: { label: string; value: string; strong?
   );
 }
 
+const DEFAULT_OPENING = 10000;
+
 export function CashScreen() {
   const { store, orders, today } = useDashboard();
   const register = useDashboardStore((state) => state.registers[store.id] ?? null);
+  const lastClosing = useDashboardStore((state) => state.closings[store.id] ?? null);
   const manual = useDashboardStore((state) => state.cashEntries);
   const closeRegister = useDashboardStore((state) => state.closeRegister);
+  const removeCashEntry = useDashboardStore((state) => state.removeCashEntry);
+  const restoreCashEntry = useDashboardStore((state) => state.restoreCashEntry);
   const [closing, setClosing] = useState(false);
+  const [preset, setPreset] = useState<Preset | null>(null);
 
   // Paid orders placed today enter the register on their own.
   const fromOrders: CashEntry[] = orders
@@ -199,27 +339,38 @@ export function CashScreen() {
       id: `order-${order.id}`,
       storeId: store.id,
       kind: "in",
-      description: `Pedido nº ${order.number}`,
+      description: `Pedido Nº ${order.number}`,
       amount: order.total,
       method: order.paymentMethod ?? "pix",
       createdAt: order.createdAt ?? "",
     }));
-  const entries = [...manual.filter((entry) => entry.storeId === store.id), ...fromOrders].sort(
-    (a, b) => b.createdAt.localeCompare(a.createdAt),
-  );
+  const own = manual.filter((entry) => entry.storeId === store.id);
+  const entries = [...own, ...fromOrders].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
 
-  const sum = (kind: CashEntry["kind"]) =>
+  const sum = (kind: CashEntry["kind"], method?: CashMethod) =>
     entries
-      .filter((entry) => entry.kind === kind)
+      .filter((entry) => entry.kind === kind && (!method || entry.method === method))
       .reduce((total, entry) => total + entry.amount, 0);
   const opening = register?.openingAmount ?? 0;
-  const balance = opening + sum("in") - sum("out");
-  const byMethod = cashMethods.map((method) => ({
-    method,
-    total: entries
-      .filter((entry) => entry.method === method)
-      .reduce((total, entry) => total + (entry.kind === "in" ? entry.amount : -entry.amount), 0),
-  }));
+  const net = (method: CashMethod) => sum("in", method) - sum("out", method);
+  const expectedCash = opening + net("cash");
+
+  const remove = (entry: CashEntry) => {
+    removeCashEntry(entry.id);
+    toast(
+      "Lançamento apagado",
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={() => {
+          restoreCashEntry(entry);
+          dismissToasts();
+        }}
+      >
+        Desfazer
+      </Button>,
+    );
+  };
 
   return (
     <Screen
@@ -227,72 +378,59 @@ export function CashScreen() {
       description={register ? `Aberto às ${formatTime(register.openedAt)}` : undefined}
       actions={
         register ? (
-          <div className="flex gap-2">
-            <Dialog open={closing} onOpenChange={setClosing}>
-              <DialogTrigger asChild>
-                <Button variant="secondary">Fechar o caixa</Button>
-              </DialogTrigger>
-              <DialogContent
-                title="Fechar o caixa?"
-                description="Confira os valores. Depois de fechar, os lançamentos de hoje saem desta tela."
-                footer={
-                  <>
-                    <Button variant="ghost" onClick={() => setClosing(false)}>
-                      Voltar
-                    </Button>
-                    <Button
-                      onClick={() => {
-                        closeRegister(store.id);
-                        setClosing(false);
-                        toast(`Caixa fechado com ${formatPrice(balance)}`);
-                      }}
-                    >
-                      Fechar o caixa
-                    </Button>
-                  </>
-                }
-              >
-                <dl className="flex flex-col gap-1.5 text-body-sm">
-                  {[
-                    ["Abertura", formatPrice(opening)],
-                    ["Entradas", formatPrice(sum("in"))],
-                    ["Saídas", `- ${formatPrice(sum("out"))}`],
-                  ].map(([label, value]) => (
-                    <div key={label} className="flex justify-between gap-3">
-                      <dt className="text-text-muted">{label}</dt>
-                      <dd className="tabular-nums">{value}</dd>
-                    </div>
-                  ))}
-                  <div className="flex justify-between gap-3 border-t border-border pt-1.5 font-semibold">
-                    <dt>Saldo</dt>
-                    <dd className="tabular-nums">{formatPrice(balance)}</dd>
-                  </div>
-                </dl>
-              </DialogContent>
-            </Dialog>
-            <NewEntry storeId={store.id} />
-          </div>
+          <Button variant="secondary" onClick={() => setClosing(true)}>
+            <Lock aria-hidden />
+            Fechar o caixa
+          </Button>
         ) : undefined
       }
     >
       {register ? (
         <>
-          <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <Total label="Saldo" value={formatPrice(balance)} strong />
-            <Total label="Abertura" value={formatPrice(opening)} />
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <Total label="Saldo do dia" value={formatPrice(sum("in") - sum("out"))} strong />
             <Total label="Entradas" value={formatPrice(sum("in"))} />
             <Total label="Saídas" value={formatPrice(sum("out"))} />
           </dl>
 
+          <Section title="Lançar">
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {presets.map((item) => {
+                const Icon = item.kind === "in" ? ArrowDownLeft : ArrowUpRight;
+                return (
+                  <li key={item.label} className="flex">
+                    <Button
+                      variant="secondary"
+                      size="lg"
+                      className="min-w-0 flex-1 justify-start px-3"
+                      onClick={() => setPreset(item)}
+                    >
+                      <Icon
+                        className={item.kind === "in" ? "text-success" : "text-danger"}
+                        aria-hidden
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          </Section>
+
           <Section title="Por forma de pagamento">
-            <ul className="grid gap-3 sm:grid-cols-3">
-              {byMethod.map((item) => (
-                <li
-                  key={item.method}
-                  className="flex justify-between gap-3 rounded-lg border border-border bg-surface px-4 py-2.5 text-body-sm"
-                >
-                  <span className="text-text-muted">{cashMethodLabel[item.method]}</span>
-                  <span className="font-semibold tabular-nums">{formatPrice(item.total)}</span>
+            <ul className="divide-y divide-border rounded-lg border border-border bg-surface text-body-sm">
+              {cashMethods.map((method) => (
+                <li key={method} className="flex items-center justify-between gap-3 px-4 py-2.5">
+                  <span className="flex min-w-0 flex-col">
+                    <span>{cashMethodLabel[method]}</span>
+                    {method === "cash" ? (
+                      <span className="text-text-muted">
+                        Na gaveta: {formatPrice(expectedCash)}, com os {formatPrice(opening)} da
+                        abertura
+                      </span>
+                    ) : null}
+                  </span>
+                  <span className="font-semibold tabular-nums">{formatPrice(net(method))}</span>
                 </li>
               ))}
             </ul>
@@ -303,47 +441,83 @@ export function CashScreen() {
               <EmptyState
                 icon={Wallet}
                 title="Nenhum lançamento hoje"
-                description="As vendas pagas entram sozinhas. Registre aqui as saídas e as vendas no balcão."
+                description="As vendas pagas entram sozinhas. Use os botões de Lançar para as saídas e as vendas no balcão."
               />
             ) : (
-              <Table>
-                <TableHead>
-                  <tr>
-                    <TableHeader>Hora</TableHeader>
-                    <TableHeader>Descrição</TableHeader>
-                    <TableHeader>Forma</TableHeader>
-                    <TableHeader className="text-right">Valor</TableHeader>
-                  </tr>
-                </TableHead>
-                <TableBody>
-                  {entries.map((entry) => (
-                    <TableRow key={entry.id}>
-                      <TableCell className="text-text-muted tabular-nums">
-                        {formatTime(entry.createdAt)}
-                      </TableCell>
-                      <TableCell className="whitespace-nowrap">{entry.description}</TableCell>
-                      <TableCell className="text-text-muted">
-                        {cashMethodLabel[entry.method]}
-                      </TableCell>
-                      <TableCell
-                        className={cn(
-                          "text-right whitespace-nowrap tabular-nums",
-                          entry.kind === "out" && "text-danger",
-                        )}
+              <ul className="divide-y divide-border rounded-lg border border-border bg-surface text-body-sm">
+                {entries.map((entry) => (
+                  <li key={entry.id} className="flex items-center gap-3 py-1.5 pr-2 pl-4">
+                    <span className="flex min-w-0 flex-1 flex-col py-1">
+                      <span className="truncate">{entry.description}</span>
+                      <span className="text-text-muted tabular-nums">
+                        {formatTime(entry.createdAt)} · {cashMethodLabel[entry.method]}
+                      </span>
+                    </span>
+                    <span
+                      className={cn(
+                        "font-semibold whitespace-nowrap tabular-nums",
+                        entry.kind === "out" && "text-danger",
+                      )}
+                    >
+                      {entry.kind === "out" ? "- " : ""}
+                      {formatPrice(entry.amount)}
+                    </span>
+                    {entry.id.startsWith("order-") ? (
+                      <span className="w-(--c-control-height-md) shrink-0" />
+                    ) : (
+                      <Button
+                        variant="ghost"
+                        className="w-(--c-control-height-md) shrink-0 px-0"
+                        aria-label={`Apagar o lançamento ${entry.description}, ${formatPrice(entry.amount)}`}
+                        onClick={() => remove(entry)}
                       >
-                        {entry.kind === "out" ? "- " : ""}
-                        {formatPrice(entry.amount)}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+                        <Trash2 aria-hidden />
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
             )}
           </Section>
         </>
       ) : (
-        <OpenRegister storeId={store.id} />
+        <>
+          <OpenRegister
+            key={store.id}
+            storeId={store.id}
+            suggested={lastClosing?.countedCash ?? DEFAULT_OPENING}
+          />
+          {lastClosing ? <LastClosing closing={lastClosing} /> : null}
+        </>
       )}
+      <Dialog open={preset !== null} onOpenChange={(next) => (next ? undefined : setPreset(null))}>
+        {preset ? (
+          <QuickEntry
+            key={preset.label}
+            storeId={store.id}
+            preset={preset}
+            onDone={() => setPreset(null)}
+          />
+        ) : null}
+      </Dialog>
+      <Dialog open={closing} onOpenChange={setClosing}>
+        {closing ? (
+          <CloseRegister
+            expectedCash={expectedCash}
+            rows={[
+              ["Abertura", formatPrice(opening)],
+              ["Entradas em dinheiro", formatPrice(sum("in", "cash"))],
+              ["Saídas em dinheiro", `- ${formatPrice(sum("out", "cash"))}`],
+            ]}
+            onCancel={() => setClosing(false)}
+            onClose={(countedCash) => {
+              closeRegister(store.id, { expectedCash, countedCash });
+              setClosing(false);
+              toast(`Caixa fechado. ${differenceText(countedCash - expectedCash)}.`);
+            }}
+          />
+        ) : null}
+      </Dialog>
     </Screen>
   );
 }

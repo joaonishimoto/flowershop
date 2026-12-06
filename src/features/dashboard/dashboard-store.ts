@@ -21,6 +21,8 @@ export type DeliveryEdit = {
 };
 export type FirstSteps = { storefrontOpened?: boolean; linkShared?: boolean };
 type Register = { openedAt: string; openingAmount: number } | null;
+/** How the last day ended: what the drawer should hold against what was counted. */
+export type Closing = { closedAt: string; expectedCash: number; countedCash: number };
 
 type DashboardState = {
   /** Which store the dashboard is showing. A real login will decide this. */
@@ -37,6 +39,8 @@ type DashboardState = {
   productEdits: Record<string, Product>;
   cashEntries: CashEntry[];
   registers: Record<string, Register>;
+  /** The last time each store closed its register, by store id. */
+  closings: Record<string, Closing>;
   themeDrafts: Record<string, ThemeDraft>;
   deliveryEdits: Record<string, DeliveryEdit>;
   /** Plays a short sound when an order comes in. */
@@ -54,9 +58,13 @@ type DashboardState = {
   recordStep: (orderId: string, status: OrderStatus) => void;
   addCustomer: (customer: Customer) => void;
   saveProduct: (product: Product) => void;
-  addCashEntry: (entry: Omit<CashEntry, "id" | "createdAt">) => void;
+  /** Returns the id of the new entry, so it can be undone. */
+  addCashEntry: (entry: Omit<CashEntry, "id" | "createdAt">) => string;
+  removeCashEntry: (id: string) => void;
+  /** Puts back an entry that was just removed. */
+  restoreCashEntry: (entry: CashEntry) => void;
   openRegister: (storeId: string, openingAmount: number) => void;
-  closeRegister: (storeId: string) => void;
+  closeRegister: (storeId: string, closing: Omit<Closing, "closedAt">) => void;
   saveThemeDraft: (storeId: string, draft: ThemeDraft) => void;
   resetThemeDraft: (storeId: string) => void;
   saveDeliveryEdit: (storeId: string, edit: DeliveryEdit) => void;
@@ -77,6 +85,7 @@ export const useDashboardStore = create<DashboardState>()(
       productEdits: {},
       cashEntries: [],
       registers: {},
+      closings: {},
       themeDrafts: {},
       deliveryEdits: {},
       newOrderSound: false,
@@ -113,13 +122,19 @@ export const useDashboardStore = create<DashboardState>()(
         set((state) => ({ addedCustomers: [customer, ...state.addedCustomers] })),
       saveProduct: (product) =>
         set((state) => ({ productEdits: { ...state.productEdits, [product.id]: product } })),
-      addCashEntry: (entry) =>
+      addCashEntry: (entry) => {
+        const id = crypto.randomUUID();
         set((state) => ({
           cashEntries: [
-            { ...entry, id: crypto.randomUUID(), createdAt: new Date().toISOString() },
+            { ...entry, id, createdAt: new Date().toISOString() },
             ...state.cashEntries,
           ],
-        })),
+        }));
+        return id;
+      },
+      removeCashEntry: (id) =>
+        set((state) => ({ cashEntries: state.cashEntries.filter((entry) => entry.id !== id) })),
+      restoreCashEntry: (entry) => set((state) => ({ cashEntries: [entry, ...state.cashEntries] })),
       openRegister: (storeId, openingAmount) =>
         set((state) => ({
           registers: {
@@ -127,9 +142,13 @@ export const useDashboardStore = create<DashboardState>()(
             [storeId]: { openedAt: new Date().toISOString(), openingAmount },
           },
         })),
-      closeRegister: (storeId) =>
+      closeRegister: (storeId, closing) =>
         set((state) => ({
           registers: { ...state.registers, [storeId]: null },
+          closings: {
+            ...state.closings,
+            [storeId]: { ...closing, closedAt: new Date().toISOString() },
+          },
           cashEntries: state.cashEntries.filter((entry) => entry.storeId !== storeId),
         })),
       saveThemeDraft: (storeId, draft) =>
