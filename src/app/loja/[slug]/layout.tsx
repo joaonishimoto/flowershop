@@ -6,7 +6,9 @@ import { ModeToggle } from "@/design-system/components/mode-toggle";
 import { Toaster } from "@/design-system/components/toast";
 import { ThemeScope } from "@/design-system/themes/theme-scope";
 import { BrowserStores } from "@/features/shell/browser-stores";
+import { CartDrawer } from "@/features/storefront/cart-drawer";
 import { Intro, introInitScript } from "@/features/storefront/intro";
+import { ProductDialog } from "@/features/storefront/product-dialog";
 import { QuizDialog } from "@/features/storefront/quiz-dialog";
 import { SiteHeader } from "@/features/storefront/site-header";
 import { loadStorefrontData } from "@/features/storefront/storefront-data";
@@ -64,6 +66,8 @@ export default async function StorefrontLayout({ children, params }: LayoutProps
           </div>
         </footer>
         <QuizDialog />
+        <ProductDialog />
+        <CartDrawer />
         <Toaster />
       </StorefrontProvider>
     </ThemeScope>

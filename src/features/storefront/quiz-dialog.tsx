@@ -2,7 +2,6 @@
 
 import { ArrowLeft, Check, RotateCcw } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { Button, buttonVariants } from "@/design-system/components/button";
@@ -10,7 +9,6 @@ import { Dialog, DialogContent } from "@/design-system/components/dialog";
 import { WhatsAppIcon } from "@/design-system/components/icons";
 import { cn } from "@/lib/cn";
 import { formatPriceShort } from "@/lib/format";
-import { routes } from "@/lib/routes";
 import { whatsappLink } from "@/lib/whatsapp";
 
 import { useCartLines, useCartStore } from "./cart-store";
@@ -24,7 +22,7 @@ import {
   type Suggestion,
 } from "./quiz";
 import { useStorefront } from "./storefront-provider";
-import { scrollToCatalog, useStorefrontUi } from "./storefront-ui-store";
+import { returnFocus, scrollToCatalog, useStorefrontUi } from "./storefront-ui-store";
 
 const price = formatPriceShort;
 
@@ -45,9 +43,9 @@ function Progress({ step }: { step: number }) {
 }
 
 function SuggestionCard({ suggestion, best }: { suggestion: Suggestion; best: boolean }) {
-  const { storeId, slug } = useStorefront();
+  const { storeId } = useStorefront();
   const add = useCartStore((state) => state.add);
-  const setQuizOpen = useStorefrontUi((state) => state.setQuizOpen);
+  const openProduct = useStorefrontUi((state) => state.openProduct);
   const inCart = useCartLines(storeId).some((line) => line.productId === suggestion.product.id);
   const { product, addOns } = suggestion;
   const detail = [
@@ -116,13 +114,10 @@ function SuggestionCard({ suggestion, best }: { suggestion: Suggestion; best: bo
               `Adicionar · ${price(suggestion.total)}`
             )}
           </Button>
-          <Link
-            href={routes.product(slug, product.id)}
-            onClick={() => setQuizOpen(false)}
-            className={buttonVariants({ variant: "outline", size: "sm" })}
-          >
+          <Button variant="outline" size="sm" onClick={() => openProduct(product.id)}>
             Detalhes
-          </Link>
+            <span className="sr-only"> de {product.name}</span>
+          </Button>
         </div>
       </div>
     </li>
@@ -130,7 +125,7 @@ function SuggestionCard({ suggestion, best }: { suggestion: Suggestion; best: bo
 }
 
 function Results({ answers, onRestart }: { answers: QuizAnswers; onRestart: () => void }) {
-  const { products, addOns, content, slug, storeId } = useStorefront();
+  const { products, addOns, content, storeId } = useStorefront();
   const ui = useStorefrontUi();
   const hasItems = useCartLines(storeId).length > 0;
   const suggestions = useMemo(
@@ -189,13 +184,9 @@ function Results({ answers, onRestart }: { answers: QuizAnswers; onRestart: () =
           </Button>
         ) : null}
         {hasItems ? (
-          <Link
-            href={routes.cart(slug)}
-            onClick={() => ui.setQuizOpen(false)}
-            className={buttonVariants({ size: "sm" })}
-          >
+          <Button size="sm" onClick={() => ui.setCartOpen(true)}>
             Ver cesta
-          </Link>
+          </Button>
         ) : null}
         <a
           href={whatsappLink(
@@ -246,6 +237,7 @@ export function QuizDialog() {
           title={question.title}
           description={`Pergunta ${step + 1} de ${quizQuestions.length}. Toque em uma opção para seguir.`}
           className="max-w-(--c-quiz-width)"
+          onCloseAutoFocus={returnFocus}
         >
           <Progress step={step} />
           <div key={question.key} className="grid animate-fade-in gap-2 sm:grid-cols-2">
@@ -284,6 +276,7 @@ export function QuizDialog() {
           title="Separamos estes presentes para você"
           description="Nossa sugestão, pela ocasião, pela pessoa e pelo orçamento."
           className="max-w-(--c-quiz-width)"
+          onCloseAutoFocus={returnFocus}
         >
           <Progress step={quizQuestions.length} />
           <Results answers={answers} onRestart={restart} />

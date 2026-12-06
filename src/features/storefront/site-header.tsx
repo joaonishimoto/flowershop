@@ -12,7 +12,13 @@ import { routes } from "@/lib/routes";
 import { whatsappLink } from "@/lib/whatsapp";
 
 import { useStorefront } from "./storefront-provider";
-import { CATALOG_ID, scrollToCatalog, useStorefrontUi, VISIT_ID } from "./storefront-ui-store";
+import {
+  CART_BUTTON_ID,
+  CATALOG_ID,
+  scrollToCatalog,
+  useStorefrontUi,
+  VISIT_ID,
+} from "./storefront-ui-store";
 import { usePricedCart } from "./use-priced-cart";
 
 /** How far the page scrolls before the header tightens and gains its shadow. */
@@ -37,11 +43,14 @@ const menuLink =
 function CartButton() {
   const data = useStorefront();
   const cart = usePricedCart(data);
+  const setCartOpen = useStorefrontUi((state) => state.setCartOpen);
   const count = cart.lines.reduce((sum, line) => sum + line.quantity, 0);
 
   return (
-    <Link
-      href={routes.cart(data.slug)}
+    <button
+      type="button"
+      id={CART_BUTTON_ID}
+      onClick={() => setCartOpen(true)}
       aria-label={count > 0 ? `Cesta, ${count} ${count === 1 ? "item" : "itens"}` : "Cesta vazia"}
       className="relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-brand px-3 text-body-sm font-semibold text-on-brand focus-ring transition-colors duration-base hover:bg-brand-hover sm:px-4"
     >
@@ -61,7 +70,7 @@ function CartButton() {
           </span>
         </>
       ) : null}
-    </Link>
+    </button>
   );
 }
 

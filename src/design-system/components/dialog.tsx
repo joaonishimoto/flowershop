@@ -102,3 +102,39 @@ export function SheetContent({
     </DialogPrimitive.Portal>
   );
 }
+
+type PanelContentProps = ComponentProps<typeof DialogPrimitive.Content> & {
+  /** Read by screen readers. The panel draws its own visible heading. */
+  title: string;
+};
+
+/**
+ * Roomy panel for rich content, such as a product with its options. It rises
+ * from the bottom edge on phones and sits in the centre on larger screens.
+ */
+export function PanelContent({ title, className, children, ...props }: PanelContentProps) {
+  const container = usePortalHost();
+  return (
+    <DialogPrimitive.Portal container={container}>
+      <DialogPrimitive.Overlay className="fixed inset-0 z-modal grid animate-fade-in items-end overflow-y-auto bg-overlay md:place-items-center md:p-4">
+        <DialogPrimitive.Content
+          aria-describedby={undefined}
+          className={cn(
+            "relative max-h-(--c-panel-max-height) w-full animate-slide-in-up overflow-y-auto rounded-t-lg bg-bg shadow-lg focus-ring md:max-h-none md:max-w-(--c-panel-width) md:animate-pop-in md:overflow-hidden md:rounded-lg",
+            className,
+          )}
+          {...props}
+        >
+          <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
+          {children}
+          <DialogPrimitive.Close
+            aria-label="Fechar"
+            className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-surface text-text shadow-md focus-ring transition-colors duration-fast hover:bg-surface-sunken"
+          >
+            <X className="size-5" aria-hidden />
+          </DialogPrimitive.Close>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Overlay>
+    </DialogPrimitive.Portal>
+  );
+}

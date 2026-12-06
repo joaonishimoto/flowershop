@@ -32,7 +32,15 @@
 
   --c-swatch-height: calc(var(--p-space-unit) * 14);
 
+  --c-chip-height: calc(var(--p-space-unit) * 9.5);
+  --c-panel-width: calc(var(--p-space-unit) * 250);
+  --c-panel-max-height: 92dvh;
+  --c-panel-photo-height: calc(var(--p-space-unit) * 130);
+
   /* Storefront */
+  --c-toolbar-offset: var(--c-header-height-compact);
+  --c-drawer-width: calc(var(--p-space-unit) * 115);
+  --c-upsell-width: calc(var(--p-space-unit) * 56);
   --c-header-height: calc(var(--p-space-unit) * 19);
   --c-header-height-compact: calc(var(--p-space-unit) * 16);
   --c-search-width: calc(var(--p-space-unit) * 68);
