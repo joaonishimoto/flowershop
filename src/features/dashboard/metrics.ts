@@ -154,3 +154,17 @@ export function compareSales(orders: readonly Order[], today: string): SalesComp
 export function changePercent(current: number, previous: number): number | null {
   return previous === 0 ? null : Math.round(((current - previous) / previous) * 100);
 }
+
+type Step = Pick<Order, "status" | "fulfillment">;
+
+/** The step an order goes to next. An order collected at the shop never goes out on the road. */
+export function nextStepFor(order: Step): OrderStatus | null {
+  if (order.fulfillment === "pickup" && order.status === "ready") return "delivered";
+  return nextStatus(order.status);
+}
+
+/** What the button that moves an order forward says. */
+export function advanceLabelFor(order: Step): string | null {
+  if (order.fulfillment === "pickup" && order.status === "ready") return "Entregar ao cliente";
+  return advanceLabel[order.status];
+}

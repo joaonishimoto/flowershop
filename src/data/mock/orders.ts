@@ -110,7 +110,8 @@ export function buildMockOrders(storeId: string, now: Date): Order[] {
       id: `${storeId}-order-${index + 1}`,
       storeId,
       number: 1043 - dayOffsets.length + index,
-      status,
+      // An order collected at the shop waits ready: it never goes out on the road.
+      status: pickup && status === "out_for_delivery" ? "ready" : status,
       buyerName: customer.name,
       buyerPhone: customer.phone,
       recipientName: `${recipients[index % recipients.length]} ${customer.name.split(" ")[1]}`,

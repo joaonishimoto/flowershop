@@ -29,7 +29,7 @@ import { useDashboardStore } from "./dashboard-store";
 import { Deadline } from "./deadline";
 import { reminderMessage } from "./messages";
 import {
-  advanceLabel,
+  advanceLabelFor,
   changePercent,
   compareSales,
   upcomingCustomerDates,
@@ -45,7 +45,7 @@ const listClassName = "divide-y divide-border rounded-lg border border-border bg
 /** The order with the closest deadline, with the button that moves it on. */
 function UrgentOrder({ order, now }: { order: Order; now: Date }) {
   const advance = useAdvanceOrder();
-  const label = advanceLabel[order.status];
+  const label = advanceLabelFor(order);
 
   return (
     <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-center">

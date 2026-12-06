@@ -2,28 +2,27 @@
 
 import { useCallback } from "react";
 
-import { orderStatusLabel, type Order } from "@/data/schemas/order";
+import { orderStatusLabel, type Order, type OrderStatus } from "@/data/schemas/order";
 import { Button } from "@/design-system/components/button";
 import { dismissToasts, toast } from "@/design-system/components/toast";
 
 import { useDashboard } from "./dashboard-provider";
-import { nextStatus } from "./metrics";
+import { nextStepFor } from "./metrics";
 
 /**
- * Moves an order to its next step with one tap. Nothing is asked first: the
+ * Moves an order to a step with one tap. Nothing is asked first: the
  * confirmation carries an undo for the few seconds it stays on screen.
  */
-export function useAdvanceOrder() {
+export function useMoveOrder() {
   const { setOrderStatus } = useDashboard();
 
   return useCallback(
-    (order: Order) => {
-      const next = nextStatus(order.status);
-      if (!next) return;
+    (order: Order, status: OrderStatus) => {
       const previous = order.status;
-      setOrderStatus(order.id, next);
+      if (previous === status) return;
+      setOrderStatus(order.id, status);
       toast(
-        `Pedido Nº ${order.number}: ${orderStatusLabel[next]}`,
+        `Pedido Nº ${order.number}: ${orderStatusLabel[status]}`,
         <Button
           variant="secondary"
           size="sm"
@@ -37,5 +36,17 @@ export function useAdvanceOrder() {
       );
     },
     [setOrderStatus],
+  );
+}
+
+/** Moves an order to its next step. */
+export function useAdvanceOrder() {
+  const move = useMoveOrder();
+  return useCallback(
+    (order: Order) => {
+      const next = nextStepFor(order);
+      if (next) move(order, next);
+    },
+    [move],
   );
 }
