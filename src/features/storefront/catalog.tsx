@@ -275,7 +275,7 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
           </div>
         </div>
       ) : (
-        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+        <ul className="grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
           {visible.map((product, index) => (
             <Fragment key={product.id}>
               {index === 4 ? <QuizPromo /> : null}
