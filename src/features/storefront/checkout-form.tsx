@@ -171,7 +171,7 @@ function CheckoutFields({
       recipientName: values.recipientName,
       recipientPhone: values.recipientPhone,
       address: neighborhood.pickup
-        ? "Retirada na loja"
+        ? undefined
         : [values.street, values.complement].filter(Boolean).join(", "),
       neighborhood: neighborhood.name,
       deliveryDate: values.delivery.date,
@@ -191,6 +191,8 @@ function CheckoutFields({
       paymentMethod: values.paymentMethod,
       // The card is "approved" on the spot; Pix waits for the simulated payment.
       paid: values.paymentMethod === "card",
+      fulfillment: neighborhood.pickup ? "pickup" : "delivery",
+      source: "storefront",
     });
     clearCart(storeId);
     router.push(routes.order(slug, order.id));

@@ -18,8 +18,28 @@ export const orderStatusLabel: Record<OrderStatus, string> = {
   delivered: "Entregue",
 };
 
+/** How the customer pays on the storefront. */
 export const paymentMethods = ["pix", "card"] as const;
-export type PaymentMethod = (typeof paymentMethods)[number];
+/** At the counter the shop also takes cash. */
+export const orderPaymentMethods = [...paymentMethods, "cash"] as const;
+export type PaymentMethod = (typeof orderPaymentMethods)[number];
+
+export const paymentMethodLabel: Record<PaymentMethod, string> = {
+  pix: "Pix",
+  card: "Cartão",
+  cash: "Dinheiro",
+};
+
+/** Where an order came from. Orders written down by the shop say how the customer asked. */
+export const orderSources = ["storefront", "counter", "phone", "whatsapp"] as const;
+export type OrderSource = (typeof orderSources)[number];
+
+export const orderSourceLabel: Record<OrderSource, string> = {
+  storefront: "Vitrine",
+  counter: "Balcão",
+  phone: "Telefone",
+  whatsapp: "WhatsApp",
+};
 
 /** How the order reaches the customer. */
 export const fulfillments = ["delivery", "pickup"] as const;
@@ -76,9 +96,11 @@ export const orderSchema = z.object({
   address: z.string().optional(),
   deliveryFee: z.number().int().nonnegative().optional(),
   discount: z.number().int().nonnegative().optional(),
-  paymentMethod: z.enum(paymentMethods).optional(),
+  paymentMethod: z.enum(orderPaymentMethods).optional(),
   paid: z.boolean().optional(),
   /** Missing on older orders, which were all delivered. */
   fulfillment: z.enum(fulfillments).optional(),
+  /** Missing on older orders, which all came from the storefront. */
+  source: z.enum(orderSources).optional(),
 });
 export type Order = z.infer<typeof orderSchema>;

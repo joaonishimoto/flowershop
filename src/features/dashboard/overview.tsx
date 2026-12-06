@@ -95,7 +95,7 @@ function Queues({ orders, now, today }: { orders: Order[]; now: Date; today: str
         return (
           <li key={queue} className="flex last:col-span-2 sm:last:col-span-1">
             <Link
-              href={`${routes.dashboardOrders}?fila=${queue}`}
+              href={`${routes.dashboardOrders}?${queue === "atrasados" || queue === "a-pagar" ? "filtro" : "fila"}=${queue}`}
               className={cn(
                 "flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg border p-3 focus-ring transition-colors duration-fast",
                 count === 0 && "border-border bg-surface text-text-muted hover:bg-surface-sunken",

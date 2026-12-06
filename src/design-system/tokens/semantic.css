@@ -38,7 +38,12 @@
   --s-color-brand: var(--theme-brand);
   --s-color-on-brand: var(--theme-on-brand);
   --s-color-brand-text: light-dark(var(--theme-brand-text), var(--theme-brand-text-dark));
-  --s-color-brand-hover: color-mix(in oklab, var(--s-color-brand) 86%, var(--s-color-text));
+  /* Hover always darkens, so the label on the brand keeps its contrast in the dark too. */
+  --s-color-brand-hover: color-mix(
+    in oklab,
+    var(--s-color-brand) 86%,
+    light-dark(var(--s-color-text), var(--s-color-bg))
+  );
   --s-color-brand-subtle: color-mix(in oklab, var(--s-color-brand) 10%, var(--s-color-surface));
 
   /* Accent: second colour of the store theme */

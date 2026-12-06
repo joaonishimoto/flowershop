@@ -117,6 +117,7 @@ export function buildMockOrders(storeId: string, now: Date): Order[] {
       neighborhood: pickup ? "Retirada na loja" : hood.name,
       address: pickup ? undefined : `Rua das Acácias, ${120 + index * 7}`,
       fulfillment: pickup ? "pickup" : "delivery",
+      source: index % 5 === 4 ? "whatsapp" : "storefront",
       deliveryDate: toIsoDay(day),
       deliveryWindow: slot.window,
       items,

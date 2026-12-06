@@ -69,3 +69,67 @@ export function loadByWindow(
     })
     .filter((load) => load.total > 0);
 }
+
+/** Quick filters of the orders screen. They narrow the list and can be combined. */
+export const orderFilters = [
+  "hoje",
+  "amanha",
+  "atrasados",
+  "entrega",
+  "retirada",
+  "a-pagar",
+] as const;
+export type OrderFilter = (typeof orderFilters)[number];
+
+export const orderFilterLabel: Record<OrderFilter, string> = {
+  hoje: "Hoje",
+  amanha: "Amanhã",
+  atrasados: "Atrasados",
+  entrega: "Entrega",
+  retirada: "Retirada",
+  "a-pagar": "A pagar",
+};
+
+/** Filters that answer the same question, so only one of each pair is on at a time. */
+const exclusive: OrderFilter[][] = [
+  ["hoje", "amanha"],
+  ["entrega", "retirada"],
+];
+
+export function parseFilters(text: string | null): OrderFilter[] {
+  const wanted = (text ?? "").split(",");
+  return orderFilters.filter((filter) => wanted.includes(filter));
+}
+
+export function toggleFilter(active: readonly OrderFilter[], filter: OrderFilter): OrderFilter[] {
+  if (active.includes(filter)) return active.filter((item) => item !== filter);
+  const rivals = exclusive.find((group) => group.includes(filter)) ?? [];
+  return [...active.filter((item) => !rivals.includes(item)), filter];
+}
+
+export function matchesFilter(order: Order, filter: OrderFilter, now: Date): boolean {
+  switch (filter) {
+    case "hoje": {
+      const urgency = urgencyOf(order, now);
+      return urgency === "today" || urgency === "soon";
+    }
+    case "amanha":
+      return urgencyOf(order, now) === "tomorrow";
+    case "atrasados":
+      return urgencyOf(order, now) === "late";
+    case "entrega":
+      return order.fulfillment !== "pickup";
+    case "retirada":
+      return order.fulfillment === "pickup";
+    case "a-pagar":
+      return order.paid === false;
+  }
+}
+
+/** Open orders by deadline, then the delivered ones, newest first. */
+export function byWorkOrder(a: Order, b: Order): number {
+  const doneA = a.status === "delivered";
+  const doneB = b.status === "delivered";
+  if (doneA !== doneB) return doneA ? 1 : -1;
+  return doneA ? b.number - a.number : byDeadline(a, b);
+}
