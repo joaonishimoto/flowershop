@@ -25,14 +25,14 @@ export default async function HomePage() {
       href: routes.storefront(store.slug),
       title: `Vitrine · ${store.name}`,
       description: store.tagline,
-      ready: false,
+      ready: true,
       phase: "Fase 3",
     })),
     {
       href: routes.dashboard,
       title: "Painel da floricultura",
       description: "Pedidos, produtos, clientes e caixa",
-      ready: false,
+      ready: true,
       phase: "Fase 4",
     },
     {

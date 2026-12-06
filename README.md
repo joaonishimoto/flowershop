@@ -15,8 +15,9 @@ npm run dev
 | ---------------------------------------- | -------------------------------------------- |
 | `/`                                      | Mapa das áreas                               |
 | `/design-system`                         | Tokens ao vivo, com troca de marca e de modo |
-| `/loja/amaryllis`, `/loja/jardim-aurora` | Vitrines de exemplo (telas na fase 3)        |
-| `/painel`                                | Painel da floricultura (fase 4)              |
+| `/loja/amaryllis`, `/loja/jardim-aurora` | Vitrines de exemplo, do início ao pedido     |
+| `/painel`                                | Painel da floricultura                       |
+| `/entrar`                                | Tela de entrada (visual, sem conta real)     |
 | `/admin`                                 | Super admin (fase 5)                         |
 
 ## Design system
