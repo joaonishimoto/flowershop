@@ -29,7 +29,7 @@ import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { Deadline } from "./deadline";
 import { messageLabel, momentFor, orderMessage, orderMoments } from "./messages";
-import { advanceLabel } from "./metrics";
+import { advanceLabelFor } from "./metrics";
 import { useAdvanceOrder } from "./order-actions";
 import { CardSheet } from "./print-sheets";
 import { StatusBadge } from "./status-badge";
@@ -262,7 +262,7 @@ type OrderDetailProps = { order: Order | null; onClose: () => void };
 /** Everything about one order, in a side panel so the list stays in view. */
 export function OrderDetail({ order, onClose }: OrderDetailProps) {
   const advance = useAdvanceOrder();
-  const label = order ? advanceLabel[order.status] : null;
+  const label = order ? advanceLabelFor(order) : null;
 
   return (
     <Dialog open={order !== null} onOpenChange={(open) => (open ? undefined : onClose())}>

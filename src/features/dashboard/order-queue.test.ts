@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { Order } from "@/data/schemas/order";
 
-import { changePercent, compareSales } from "./metrics";
+import { advanceLabelFor, changePercent, compareSales, nextStepFor } from "./metrics";
 import { defaultMessages, fillMessage, momentFor, orderMessage } from "./messages";
 import {
   byWorkOrder,
@@ -14,6 +14,7 @@ import {
   toggleFilter,
 } from "./order-queue";
 import { choiceFor, saleChoices } from "./sale-choices";
+import { driverList } from "./deliveries-screen";
 
 const order = (over: Partial<Order>): Order => ({
   id: `o${over.number ?? 1}`,
@@ -169,5 +170,40 @@ describe("sale choices", () => {
       choiceFor(choices, { productId: "b", name: "Buquê", variant: "G", quantity: 2, unitPrice: 1 })
         ?.value,
     ).toBe("b|g");
+  });
+});
+
+describe("driver list", () => {
+  it("lists what still has to leave, by window and area, without pickups", () => {
+    const text = driverList(
+      [
+        order({ number: 7, recipientName: "Bia", address: "Rua A, 1", neighborhood: "Moema" }),
+        order({ number: 8, recipientName: "Caio", address: "Rua B, 2", neighborhood: "Centro" }),
+        order({ number: 9, fulfillment: "pickup" }),
+        order({ number: 10, status: "delivered" }),
+      ],
+      "2027-05-09",
+      ["8h às 12h", "13h às 18h"],
+    );
+    expect(text).toBe(
+      [
+        "Entregas de domingo, 9 de maio",
+        "",
+        "*8h às 12h*",
+        "1. Caio (Nº 8)",
+        "   Rua B, 2, Centro",
+        "2. Bia (Nº 7)",
+        "   Rua A, 1, Moema",
+      ].join("\n"),
+    );
+  });
+});
+
+describe("next step", () => {
+  it("skips the road for an order collected at the shop", () => {
+    expect(nextStepFor({ status: "ready", fulfillment: "pickup" })).toBe("delivered");
+    expect(advanceLabelFor({ status: "ready", fulfillment: "pickup" })).toBe("Entregar ao cliente");
+    expect(nextStepFor({ status: "ready", fulfillment: "delivery" })).toBe("out_for_delivery");
+    expect(nextStepFor({ status: "delivered" })).toBeNull();
   });
 });

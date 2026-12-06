@@ -21,7 +21,7 @@ import { whatsappLink, whatsappNumber } from "@/lib/whatsapp";
 import { useDashboard } from "./dashboard-provider";
 import { Deadline } from "./deadline";
 import { momentFor, orderMessage } from "./messages";
-import { advanceLabel } from "./metrics";
+import { advanceLabelFor } from "./metrics";
 import { useAdvanceOrder } from "./order-actions";
 import { useMessageTemplates } from "./use-messages";
 
@@ -107,7 +107,7 @@ export function OrderCardBody({ order, now, onOpen, handle }: OrderCardProps) {
   const advance = useAdvanceOrder();
   const pickup = order.fulfillment === "pickup";
   const Way = pickup ? Store : Truck;
-  const label = advanceLabel[order.status];
+  const label = advanceLabelFor(order);
 
   return (
     <>
