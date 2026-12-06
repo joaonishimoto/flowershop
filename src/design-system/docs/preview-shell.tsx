@@ -6,6 +6,7 @@ import { useEffect, type ReactNode } from "react";
 
 import { getTheme, themes } from "@/design-system/themes";
 import { ThemeScope } from "@/design-system/themes/theme-scope";
+import { Select } from "@/design-system/components/select";
 import { cn } from "@/lib/cn";
 import { routes } from "@/lib/routes";
 
@@ -49,20 +50,21 @@ export function PreviewShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
           <div className="ml-auto flex flex-wrap items-center gap-3">
-            <label className="flex items-center gap-2 text-body-sm font-semibold">
-              Marca
-              <select
+            <div className="flex items-center gap-2 text-body-sm font-semibold">
+              <span aria-hidden>Marca</span>
+              <Select
+                aria-label="Marca"
                 value={themeId}
                 onChange={(event) => setThemeId(event.target.value)}
-                className="h-(--c-control-height-sm) rounded-md border border-border-strong bg-surface px-2 text-body font-normal focus-ring"
+                className="h-(--c-control-height-sm) w-48 font-normal"
               >
                 {themes.map((theme) => (
                   <option key={theme.id} value={theme.id}>
                     {theme.name}
                   </option>
                 ))}
-              </select>
-            </label>
+              </Select>
+            </div>
           </div>
         </div>
       </section>
