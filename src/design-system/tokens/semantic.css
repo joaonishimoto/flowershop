@@ -1,0 +1,110 @@
+/*
+ * Layer 2 — Semantic (--s-*)
+ * The role each value plays in the interface. This is the only layer a store
+ * theme and the light/dark mode change, and the only layer (with --c-*)
+ * components may use.
+ *
+ * Declared on every [data-theme-scope] so derived values recompute with the
+ * --theme-* inputs of the nearest scope. Colours use light-dark(), which
+ * follows the color-scheme set on <html> by data-mode.
+ */
+:root {
+  color-scheme: light dark;
+}
+:root[data-mode="light"] {
+  color-scheme: light;
+}
+:root[data-mode="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme-scope] {
+  /* Surfaces */
+  --s-color-bg: light-dark(var(--p-neutral-50), var(--p-neutral-950));
+  --s-color-surface: light-dark(var(--p-neutral-0), var(--p-neutral-900));
+  --s-color-surface-raised: light-dark(var(--p-neutral-0), var(--p-neutral-800));
+  --s-color-surface-sunken: light-dark(var(--p-neutral-100), var(--p-neutral-950));
+
+  /* Borders */
+  --s-color-border: light-dark(var(--p-neutral-200), var(--p-neutral-800));
+  --s-color-border-strong: light-dark(var(--p-neutral-400), var(--p-neutral-600));
+
+  /* Text */
+  --s-color-text: light-dark(var(--p-neutral-900), var(--p-neutral-50));
+  --s-color-text-muted: light-dark(var(--p-neutral-600), var(--p-neutral-400));
+  --s-color-text-inverse: light-dark(var(--p-neutral-0), var(--p-neutral-950));
+
+  /* Brand: fed by the store theme */
+  --s-color-brand: light-dark(var(--theme-brand), var(--theme-brand-dark));
+  --s-color-on-brand: light-dark(var(--theme-on-brand), var(--theme-on-brand-dark));
+  --s-color-brand-text: light-dark(var(--theme-brand-text), var(--theme-brand-dark));
+  --s-color-brand-hover: color-mix(in oklab, var(--s-color-brand) 86%, var(--s-color-text));
+  --s-color-brand-subtle: color-mix(in oklab, var(--s-color-brand) 10%, var(--s-color-surface));
+
+  /* Accent: second colour of the store theme */
+  --s-color-accent: light-dark(var(--theme-accent), var(--theme-accent-dark));
+  --s-color-on-accent: light-dark(var(--theme-on-accent), var(--theme-on-accent-dark));
+  --s-color-accent-subtle: color-mix(in oklab, var(--s-color-accent) 12%, var(--s-color-surface));
+
+  /* Status: same in every store */
+  --s-color-success: light-dark(var(--p-green-700), var(--p-green-400));
+  --s-color-success-subtle: light-dark(var(--p-green-100), var(--p-green-900));
+  --s-color-warning: light-dark(var(--p-amber-700), var(--p-amber-400));
+  --s-color-warning-subtle: light-dark(var(--p-amber-100), var(--p-amber-900));
+  --s-color-danger: light-dark(var(--p-red-700), var(--p-red-400));
+  --s-color-danger-subtle: light-dark(var(--p-red-100), var(--p-red-900));
+  --s-color-info: light-dark(var(--p-blue-700), var(--p-blue-400));
+  --s-color-info-subtle: light-dark(var(--p-blue-100), var(--p-blue-900));
+
+  --s-color-focus-ring: var(--s-color-brand-text);
+  --s-color-overlay: light-dark(rgb(17 17 16 / 0.45), rgb(0 0 0 / 0.65));
+  --s-color-shadow: light-dark(rgb(17 17 16 / 0.1), rgb(0 0 0 / 0.55));
+
+  /* Typography */
+  --s-font-body: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --s-font-heading: var(--theme-font-heading);
+  --s-font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --s-text-display: clamp(var(--p-font-size-4xl), 6vw, var(--p-font-size-6xl));
+  --s-text-title: clamp(var(--p-font-size-2xl), 4vw, var(--p-font-size-4xl));
+  --s-text-heading: var(--p-font-size-xl);
+  --s-text-subheading: var(--p-font-size-lg);
+  --s-text-body: var(--p-font-size-md);
+  --s-text-body-sm: var(--p-font-size-sm);
+  --s-text-caption: var(--p-font-size-xs);
+
+  --s-leading-display: var(--p-leading-tight);
+  --s-leading-heading: var(--p-leading-snug);
+  --s-leading-body: var(--p-leading-normal);
+  --s-tracking-heading: var(--p-tracking-tight);
+
+  /* Shape: one theme input scales every corner */
+  --s-radius-sm: calc(var(--theme-radius) * 0.5);
+  --s-radius-md: var(--theme-radius);
+  --s-radius-lg: calc(var(--theme-radius) * 2);
+  --s-radius-full: var(--p-radius-full);
+
+  --s-border-width: var(--p-border-1);
+
+  /* Elevation */
+  --s-shadow-sm: var(--p-shadow-geo-sm) var(--s-color-shadow);
+  --s-shadow-md: var(--p-shadow-geo-md) var(--s-color-shadow);
+  --s-shadow-lg: var(--p-shadow-geo-lg) var(--s-color-shadow);
+
+  /* Motion */
+  --s-duration-fast: var(--p-duration-100);
+  --s-duration-base: var(--p-duration-200);
+  --s-duration-slow: var(--p-duration-400);
+  --s-ease-standard: var(--p-ease-in-out);
+  --s-ease-enter: var(--p-ease-out);
+
+  /* Layers */
+  --s-z-sticky: var(--p-z-100);
+  --s-z-overlay: var(--p-z-200);
+  --s-z-modal: var(--p-z-300);
+  --s-z-toast: var(--p-z-400);
+
+  /* Layout */
+  --s-width-prose: var(--p-width-prose);
+  --s-width-content: var(--p-width-content);
+}

@@ -1,0 +1,23 @@
+/*
+ * Layer 3 — Component (--c-*)
+ * Fine adjustments of a single component, always built from semantic or
+ * primitive tokens. Only the design system changes these.
+ */
+[data-theme-scope] {
+  --c-control-height-sm: var(--p-size-8);
+  --c-control-height-md: var(--p-size-10);
+  --c-control-height-lg: var(--p-size-12);
+
+  --c-button-radius: var(--s-radius-md);
+  --c-button-font-weight: 600;
+
+  --c-badge-radius: var(--s-radius-full);
+
+  --c-card-radius: var(--s-radius-lg);
+  --c-card-padding: calc(var(--p-space-unit) * 5);
+
+  --c-focus-ring-width: var(--p-border-2);
+  --c-focus-ring-offset: var(--p-border-2);
+
+  --c-swatch-height: calc(var(--p-space-unit) * 14);
+}
