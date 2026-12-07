@@ -1,15 +1,6 @@
 "use client";
 
-import {
-  ArrowDown,
-  ArrowRight,
-  ArrowUp,
-  Bell,
-  BellOff,
-  Check,
-  CircleCheck,
-  CircleDashed,
-} from "lucide-react";
+import { ArrowDown, ArrowUp, Bell, BellOff, Check, CircleCheck, CircleDashed } from "lucide-react";
 import Link from "next/link";
 
 import type { Order } from "@/data/schemas/order";
@@ -27,10 +18,8 @@ import { Deadline } from "./deadline";
 import { advanceLabelFor, changePercent, compareSales, type SalesComparison } from "./metrics";
 import { chime } from "./new-order-alert";
 import { useAdvanceOrder } from "./order-actions";
-import { countQueues, loadByWindow, mostUrgent, queueLabel, queues } from "./order-queue";
+import { countQueues, mostUrgent, queueLabel, queues } from "./order-queue";
 import { Screen, Section } from "./screen";
-
-const listClassName = "divide-y divide-border rounded-lg border border-border bg-surface";
 
 /** The order with the closest deadline, with the button that moves it on. */
 function UrgentOrder({ order, now }: { order: Order; now: Date }) {
@@ -105,54 +94,6 @@ function Queues({ orders, now, today }: { orders: Order[]; now: Date; today: str
         );
       })}
     </ul>
-  );
-}
-
-/** The day by delivery window: how many orders and how many are ready to leave. */
-function Today({ orders, today }: { orders: Order[]; today: string }) {
-  const { delivery } = useDashboard();
-  const loads = loadByWindow(orders, today, delivery?.slots.map((slot) => slot.window) ?? []);
-
-  if (loads.length === 0) {
-    return (
-      <p className="rounded-lg border border-dashed border-border-strong px-4 py-6 text-center text-body-sm text-text-muted">
-        Nenhuma entrega ou retirada marcada para hoje.
-      </p>
-    );
-  }
-
-  return (
-    <ol className={listClassName}>
-      {loads.map((load) => (
-        <li key={load.window}>
-          <Link
-            href={routes.dashboardDeliveries}
-            className="flex items-center gap-3 px-4 py-3 text-body-sm focus-ring transition-colors duration-fast hover:bg-surface-sunken"
-          >
-            <span className="w-24 shrink-0 font-semibold tabular-nums">{load.window}</span>
-            <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-              <span className="flex flex-wrap justify-between gap-x-3 text-text-muted">
-                <span>
-                  {formatCount(load.total, "pedido", "pedidos")}
-                  {load.pickups > 0
-                    ? ` · ${formatCount(load.pickups, "retirada", "retiradas")}`
-                    : ""}
-                </span>
-                <span
-                  className={load.done === load.total ? "font-semibold text-success" : undefined}
-                >
-                  {load.done === load.total
-                    ? "Tudo pronto"
-                    : `${load.done} de ${load.total} prontos`}
-                </span>
-              </span>
-              <Progress value={load.done} max={load.total} label={`Prontos, ${load.window}`} />
-            </span>
-            <ArrowRight className="size-4 shrink-0 text-text-muted" aria-hidden />
-          </Link>
-        </li>
-      ))}
-    </ol>
   );
 }
 
@@ -392,10 +333,6 @@ export function Overview() {
           </p>
         )}
         {open > 0 ? <Queues orders={orders} now={now} today={today} /> : null}
-      </Section>
-
-      <Section title="Hoje">
-        <Today orders={orders} today={today} />
       </Section>
 
       {orders.length > 0 ? (
