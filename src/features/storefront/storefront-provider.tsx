@@ -2,7 +2,9 @@
 
 import { createContext, use, useMemo, type ReactNode } from "react";
 
+import { isOnSale } from "@/data/schemas/product";
 import { applyDeliveryEdit, useDashboardStore } from "@/features/dashboard/dashboard-store";
+import { toIsoDay } from "@/lib/delivery-days";
 
 import type { StorefrontData } from "./use-priced-cart";
 
@@ -16,12 +18,27 @@ export function StorefrontProvider({
   data: StorefrontData;
   children: ReactNode;
 }) {
-  // The delivery rules the shop saved in its panel replace the sample ones.
+  // What the shop saved in its panel, in this browser, replaces the sample data.
   const edit = useDashboardStore((state) => state.deliveryEdits[data.storeId]);
-  const live = useMemo(
-    () => (edit ? { ...data, delivery: applyDeliveryEdit(data.delivery, edit) } : data),
-    [data, edit],
-  );
+  const productEdits = useDashboardStore((state) => state.productEdits);
+  const addOns = useDashboardStore((state) => state.addOnEdits[data.storeId]);
+  const live = useMemo(() => {
+    const edited = Object.values(productEdits).filter(
+      (product) => product.storeId === data.storeId,
+    );
+    if (!edit && !addOns && edited.length === 0) return data;
+    const today = toIsoDay(new Date());
+    const products = [
+      ...edited.filter((product) => !data.products.some((item) => item.id === product.id)),
+      ...data.products.map((product) => productEdits[product.id] ?? product),
+    ].map((product) => ({ ...product, available: isOnSale(product, today) }));
+    return {
+      ...data,
+      products,
+      addOns: addOns ?? data.addOns,
+      delivery: applyDeliveryEdit(data.delivery, edit),
+    };
+  }, [data, edit, addOns, productEdits]);
   return <StorefrontContext value={live}>{children}</StorefrontContext>;
 }
 

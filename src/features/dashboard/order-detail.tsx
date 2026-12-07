@@ -1,7 +1,7 @@
 "use client";
 
-import { ArrowRight, Copy, MapPin, Printer, Store, Truck } from "lucide-react";
-import type { ReactNode } from "react";
+import { ArrowRight, Ban, Copy, MapPin, Pencil, Printer, Store, Truck } from "lucide-react";
+import { useState, type ReactNode } from "react";
 
 import {
   orderSourceLabel,
@@ -11,6 +11,7 @@ import {
   type Order,
   type OrderStatus,
 } from "@/data/schemas/order";
+import { Alert } from "@/design-system/components/alert";
 import { Badge } from "@/design-system/components/badge";
 import { Button, buttonVariants } from "@/design-system/components/button";
 import { Dialog, SheetContent } from "@/design-system/components/dialog";
@@ -31,6 +32,7 @@ import { Deadline } from "./deadline";
 import { messageLabel, momentFor, orderMessage, orderMoments } from "./messages";
 import { advanceLabelFor } from "./metrics";
 import { useAdvanceOrder } from "./order-actions";
+import { CancelOrder, EditOrder } from "./order-change";
 import { CardSheet } from "./print-sheets";
 import { StatusBadge } from "./status-badge";
 import { useMessageTemplates } from "./use-messages";
@@ -67,6 +69,8 @@ function Body({ order }: { order: Order }) {
   const pickup = order.fulfillment === "pickup";
   const Way = pickup ? Store : Truck;
   const moment = momentFor(order.status);
+  const reopenOrder = useDashboardStore((state) => state.reopenOrder);
+  const [change, setChange] = useState<"edit" | "cancel" | null>(null);
 
   const reached: Partial<Record<OrderStatus, string>> = Object.fromEntries(
     Object.entries(times ?? {}).map(([status, time]) => [status, formatTime(time)]),
@@ -75,10 +79,30 @@ function Body({ order }: { order: Order }) {
 
   return (
     <div className="flex flex-col gap-6">
+      {order.cancelled ? (
+        <Alert tone="danger" title={`Cancelado às ${formatTime(order.cancelled.at)}`}>
+          <p>{order.cancelled.reason}</p>
+          <Button
+            variant="secondary"
+            size="sm"
+            className="mt-2"
+            onClick={() => {
+              reopenOrder(order.id);
+              toast(`Pedido Nº ${order.number} reaberto`);
+            }}
+          >
+            Reabrir o pedido
+          </Button>
+        </Alert>
+      ) : null}
       <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 text-body-sm">
         <p className="flex flex-wrap items-center gap-2">
-          {now ? <Deadline order={order} now={now} /> : null}
-          <StatusBadge status={order.status} />
+          {now && !order.cancelled ? <Deadline order={order} now={now} /> : null}
+          {order.cancelled ? (
+            <Badge tone="danger">Cancelado</Badge>
+          ) : (
+            <StatusBadge status={order.status} />
+          )}
           {order.paid === false ? <Badge tone="warning">A pagar</Badge> : null}
         </p>
         <p className="font-semibold">
@@ -230,29 +254,47 @@ function Body({ order }: { order: Order }) {
         )}
       </Block>
 
-      <Block title="Andamento">
-        <div className="pt-1">
-          <OrderTimeline status={order.status} times={reached} />
-        </div>
-        <Field label="Corrigir a etapa">
-          {(control) => (
-            <Select
-              {...control}
-              value={order.status}
-              onChange={(event) => {
-                const status = orderStatuses.find((item) => item === event.target.value);
-                if (status) setOrderStatus(order.id, status);
-              }}
-            >
-              {orderStatuses.map((status) => (
-                <option key={status} value={status}>
-                  {orderStatusLabel[status]}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
-      </Block>
+      {order.cancelled ? null : (
+        <>
+          <Block title="Andamento">
+            <div className="pt-1">
+              <OrderTimeline status={order.status} times={reached} />
+            </div>
+            <Field label="Corrigir a etapa">
+              {(control) => (
+                <Select
+                  {...control}
+                  value={order.status}
+                  onChange={(event) => {
+                    const status = orderStatuses.find((item) => item === event.target.value);
+                    if (status) setOrderStatus(order.id, status);
+                  }}
+                >
+                  {orderStatuses.map((status) => (
+                    <option key={status} value={status}>
+                      {orderStatusLabel[status]}
+                    </option>
+                  ))}
+                </Select>
+              )}
+            </Field>
+          </Block>
+          <Block title="Mudou alguma coisa?">
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Button variant="secondary" size="sm" onClick={() => setChange("edit")}>
+                <Pencil aria-hidden />
+                Editar o pedido
+              </Button>
+              <Button variant="secondary" size="sm" onClick={() => setChange("cancel")}>
+                <Ban aria-hidden />
+                Cancelar o pedido
+              </Button>
+            </div>
+          </Block>
+          <EditOrder order={order} open={change === "edit"} onClose={() => setChange(null)} />
+          <CancelOrder order={order} open={change === "cancel"} onClose={() => setChange(null)} />
+        </>
+      )}
     </div>
   );
 }
@@ -262,7 +304,7 @@ type OrderDetailProps = { order: Order | null; onClose: () => void };
 /** Everything about one order, in a side panel so the list stays in view. */
 export function OrderDetail({ order, onClose }: OrderDetailProps) {
   const advance = useAdvanceOrder();
-  const label = order ? advanceLabelFor(order) : null;
+  const label = order && !order.cancelled ? advanceLabelFor(order) : null;
 
   return (
     <Dialog open={order !== null} onOpenChange={(open) => (open ? undefined : onClose())}>

@@ -102,5 +102,36 @@ export const orderSchema = z.object({
   fulfillment: z.enum(fulfillments).optional(),
   /** Missing on older orders, which all came from the storefront. */
   source: z.enum(orderSources).optional(),
+  /** Set when the order was called off. A cancelled order leaves every queue. */
+  cancelled: z.object({ at: z.iso.datetime(), reason: z.string() }).optional(),
 });
 export type Order = z.infer<typeof orderSchema>;
+
+/** Why an order is called off, as the shop picks it. */
+export const cancelReasons = [
+  "Cliente desistiu",
+  "Pagamento não veio",
+  "Faltou flor ou produto",
+  "Fora da área de entrega",
+  "Pedido repetido ou de teste",
+  "Outro motivo",
+] as const;
+
+/** What the shop may correct on an order after it came in. */
+export type OrderEdit = Partial<
+  Pick<
+    Order,
+    | "recipientName"
+    | "recipientPhone"
+    | "address"
+    | "neighborhood"
+    | "deliveryDate"
+    | "deliveryWindow"
+    | "deliveryFee"
+    | "fulfillment"
+    | "cardMessage"
+    | "anonymous"
+    | "items"
+    | "total"
+  >
+>;

@@ -103,6 +103,13 @@ export const productSchema = z.object({
   takesAddOns: z.boolean().optional(),
   sameDayDelivery: z.boolean(),
   available: z.boolean(),
+  /** The day the product ran out, as YYYY-MM-DD. It is back on sale the day after. */
+  soldOutOn: z.iso.date().optional(),
 });
 
 export type Product = z.infer<typeof productSchema>;
+
+/** True when the product can be bought on a given day. */
+export function isOnSale(product: Pick<Product, "available" | "soldOutOn">, today: string) {
+  return product.available && product.soldOutOn !== today;
+}

@@ -129,12 +129,14 @@ type ProductDetailProps = {
  * and by the product page.
  */
 export function ProductDetail({
-  product,
+  product: loaded,
   heading: Heading = "h2",
   onAdded,
   className,
 }: ProductDetailProps) {
   const { storeId, products, addOns, delivery, content } = useStorefront();
+  // The catalogue in the page knows what the shop changed, such as a product that ran out.
+  const product = products.find((item) => item.id === loaded.id) ?? loaded;
   const add = useCartStore((state) => state.add);
   const setCartOpen = useStorefrontUi((state) => state.setCartOpen);
   const now = useNow();

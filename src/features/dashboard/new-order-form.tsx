@@ -1,7 +1,7 @@
 "use client";
 
-import { Store, Trash2, Truck } from "lucide-react";
-import { useState } from "react";
+import { Plus, Store, Trash2, Truck } from "lucide-react";
+import { useRef, useState } from "react";
 
 import type { Customer } from "@/data/schemas/customer";
 import {
@@ -14,6 +14,7 @@ import {
   type OrderSource,
   type PaymentMethod,
 } from "@/data/schemas/order";
+import { isOnSale } from "@/data/schemas/product";
 import { Button } from "@/design-system/components/button";
 import { Checkbox } from "@/design-system/components/checkbox";
 import { Dialog, SheetContent } from "@/design-system/components/dialog";
@@ -24,7 +25,9 @@ import { Segmented } from "@/design-system/components/segmented";
 import { Select } from "@/design-system/components/select";
 import { toast } from "@/design-system/components/toast";
 import { useOrdersStore } from "@/features/orders/orders-store";
-import { formatPrice } from "@/lib/format";
+import { cepDigits, formatCep, lookupCep } from "@/lib/cep";
+import { findArea, placeLabel } from "@/lib/delivery-area";
+import { formatPrice, parsePrice } from "@/lib/format";
 import { parseWindow } from "@/lib/order-deadline";
 
 import { useDashboard } from "./dashboard-provider";
@@ -45,7 +48,10 @@ function Form({ start, onDone }: FormProps) {
   const { store, products, addOns, customers, delivery, today } = useDashboard();
   const place = useOrdersStore((state) => state.place);
   const addCustomer = useDashboardStore((state) => state.addCustomer);
-  const choices = saleChoices(products, addOns);
+  const choices = saleChoices(
+    products.map((product) => ({ ...product, available: isOnSale(product, today) })),
+    addOns,
+  );
   const slots = delivery?.slots.filter((slot) => slot.available) ?? [];
   const areas = delivery?.neighborhoods.filter((area) => !area.pickup) ?? [];
   // The window that is running now, or the next one: what a walk-in customer means by "today".
@@ -74,6 +80,12 @@ function Form({ start, onDone }: FormProps) {
   const [payment, setPayment] = useState<PaymentMethod>("pix");
   const [paid, setPaid] = useState(true);
   const [tried, setTried] = useState(false);
+  const [customName, setCustomName] = useState("");
+  const [customPrice, setCustomPrice] = useState("");
+  const [discountText, setDiscountText] = useState("");
+  const [cep, setCep] = useState("");
+  const [cepNote, setCepNote] = useState<string | null>(null);
+  const cepRequest = useRef<AbortController | null>(null);
 
   const known = customers.find((customer) => customer.name === name && customer.phone === phone);
   const query = name.trim().toLowerCase();
@@ -92,6 +104,55 @@ function Form({ start, onDone }: FormProps) {
   const day = which === "today" ? today : which === "tomorrow" ? shiftDay(today, 1) : otherDay;
   const subtotal = lines.reduce((sum, line) => sum + line.choice.item.unitPrice * line.quantity, 0);
   const fee = fulfillment === "delivery" ? (area?.fee ?? 0) : 0;
+  const discount = discountText.trim() === "" ? 0 : parsePrice(discountText);
+  const total = Math.max(0, subtotal + fee - (discount ?? 0));
+  const customValue = parsePrice(customPrice);
+  const customReady = customName.trim().length >= 2 && customValue !== null && customValue > 0;
+
+  const addCustom = () => {
+    if (!customReady || customValue === null) return;
+    const id = `custom-${crypto.randomUUID()}`;
+    const label = customName.trim();
+    setLines((current) => [
+      ...current,
+      {
+        choice: { value: id, label, item: { productId: id, name: label, unitPrice: customValue } },
+        quantity: 1,
+      },
+    ]);
+    setCustomName("");
+    setCustomPrice("");
+  };
+
+  // The postcode picks the area and starts the address, as on the storefront.
+  const changeCep = async (value: string) => {
+    const next = formatCep(value);
+    setCep(next);
+    setCepNote(null);
+    cepRequest.current?.abort();
+    if (cepDigits(next).length !== 8) return;
+    const controller = new AbortController();
+    cepRequest.current = controller;
+    setCepNote("Procurando o endereço…");
+    const result = await lookupCep(next, controller.signal);
+    if (controller.signal.aborted) return;
+    if (result.status !== "found") {
+      setCepNote(
+        result.status === "unknown"
+          ? "Não achamos esse CEP. Escolha a região na lista."
+          : "Não deu para consultar o CEP agora. Escolha a região na lista.",
+      );
+      return;
+    }
+    const match = findArea(areas, result.place);
+    setAreaId(match?.id ?? "");
+    if (result.place.street && address.trim() === "") setAddress(`${result.place.street}, `);
+    setCepNote(
+      match
+        ? `${placeLabel(result.place)} entra em ${match.name}.`
+        : `${placeLabel(result.place)} está fora das suas regiões. Escolha a mais próxima se for entregar.`,
+    );
+  };
 
   const errors = {
     lines: lines.length === 0 ? "Escolha pelo menos um produto." : undefined,
@@ -102,6 +163,12 @@ function Form({ start, onDone }: FormProps) {
       fulfillment === "delivery" && address.trim().length < 4
         ? "Diga o endereço da entrega."
         : undefined,
+    discount:
+      discount === null
+        ? "Informe o desconto em reais, como 10,00."
+        : discount > subtotal
+          ? "O desconto não pode passar do valor dos produtos."
+          : undefined,
   };
   const show = <Key extends keyof typeof errors>(key: Key) => (tried ? errors[key] : undefined);
 
@@ -133,9 +200,9 @@ function Form({ start, onDone }: FormProps) {
       deliveryDate: day,
       deliveryWindow: slot.window,
       items: lines.map((line) => ({ ...line.choice.item, quantity: line.quantity })),
-      total: subtotal + fee,
+      total,
       deliveryFee: fee,
-      discount: 0,
+      discount: discount ?? 0,
       cardMessage: card.trim() || undefined,
       anonymous: false,
       paymentMethod: payment,
@@ -165,7 +232,7 @@ function Form({ start, onDone }: FormProps) {
         <>
           <span className="mr-auto flex flex-col text-body-sm">
             <span className="text-text-muted">Total</span>
-            <strong className="text-heading tabular-nums">{formatPrice(subtotal + fee)}</strong>
+            <strong className="text-heading tabular-nums">{formatPrice(total)}</strong>
           </span>
           <Button variant="ghost" onClick={() => onDone(null)}>
             Cancelar
@@ -237,6 +304,36 @@ function Form({ start, onDone }: FormProps) {
               {errors.lines}
             </p>
           ) : null}
+          <div className="flex items-start gap-2">
+            <div className="min-w-0 flex-1">
+              <Input
+                aria-label="Nome do item avulso"
+                placeholder="Item avulso, como arranjo sob medida"
+                value={customName}
+                onChange={(event) => setCustomName(event.target.value)}
+                autoComplete="off"
+              />
+            </div>
+            <div className="w-24">
+              <Input
+                aria-label="Preço do item avulso, em reais"
+                placeholder="0,00"
+                inputMode="decimal"
+                className="text-right tabular-nums"
+                value={customPrice}
+                onChange={(event) => setCustomPrice(event.target.value)}
+              />
+            </div>
+            <Button
+              variant="secondary"
+              className="w-(--c-control-height-md) shrink-0 px-0"
+              aria-label="Adicionar o item avulso"
+              disabled={!customReady}
+              onClick={addCustom}
+            >
+              <Plus aria-hidden />
+            </Button>
+          </div>
         </fieldset>
 
         <div className="flex flex-col gap-2">
@@ -351,6 +448,23 @@ function Form({ start, onDone }: FormProps) {
           ) : null}
           {fulfillment === "delivery" ? (
             <>
+              <Field
+                label="CEP"
+                optional
+                hint={cepNote ?? "Com o CEP, a região e a rua entram sozinhas."}
+              >
+                {(field) => (
+                  <Input
+                    {...field}
+                    value={cep}
+                    onChange={(event) => void changeCep(event.target.value)}
+                    inputMode="numeric"
+                    placeholder="00000-000"
+                    autoComplete="off"
+                    className="max-w-40 tabular-nums"
+                  />
+                )}
+              </Field>
               <Field label="Região" error={show("area")}>
                 {(field) => (
                   <Select
@@ -409,6 +523,18 @@ function Form({ start, onDone }: FormProps) {
               label: paymentMethodLabel[value],
             }))}
           />
+          <Field label="Desconto (R$)" optional error={show("discount")}>
+            {(field) => (
+              <Input
+                {...field}
+                value={discountText}
+                onChange={(event) => setDiscountText(event.target.value)}
+                inputMode="decimal"
+                placeholder="0,00"
+                className="max-w-40 tabular-nums"
+              />
+            )}
+          </Field>
           <Checkbox
             label="Já está pago"
             description="Desmarque se o cliente paga depois ou na entrega."

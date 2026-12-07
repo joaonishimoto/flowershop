@@ -1,9 +1,18 @@
 "use client";
 
-import { Copy, Ellipsis, ExternalLink, Flower2, Pencil, Plus, TriangleAlert } from "lucide-react";
+import {
+  CalendarOff,
+  Copy,
+  Ellipsis,
+  ExternalLink,
+  Flower2,
+  Pencil,
+  Plus,
+  TriangleAlert,
+} from "lucide-react";
 import { useState } from "react";
 
-import { productTypeLabel, productTypes, type Product } from "@/data/schemas/product";
+import { isOnSale, productTypeLabel, productTypes, type Product } from "@/data/schemas/product";
 import { Button } from "@/design-system/components/button";
 import { Chip } from "@/design-system/components/chip";
 import {
@@ -57,25 +66,46 @@ function sizesOf(product: Product): string {
 
 type RowProps = {
   product: Product;
+  today: string;
   storeSlug: string;
   onEdit: () => void;
   onDuplicate: () => void;
 };
 
-function ProductRow({ product, storeSlug, onEdit, onDuplicate }: RowProps) {
+function ProductRow({ product, today, storeSlug, onEdit, onDuplicate }: RowProps) {
   const saveProduct = useDashboardStore((state) => state.saveProduct);
   const warnings = warningsOf(product);
   const sizes = sizesOf(product);
 
+  const onSale = isOnSale(product, today);
+  const outToday = product.available && !onSale;
+
+  const sellOutToday = () => {
+    saveProduct({ ...product, soldOutOn: today });
+    toast(
+      `${product.name} está esgotado só por hoje`,
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={() => {
+          saveProduct(product);
+          dismissToasts();
+        }}
+      >
+        Desfazer
+      </Button>,
+    );
+  };
+
   const setAvailable = (available: boolean) => {
-    saveProduct({ ...product, available });
+    saveProduct({ ...product, available, soldOutOn: undefined });
     toast(
       available ? `${product.name} voltou à venda` : `${product.name} está esgotado`,
       <Button
         variant="secondary"
         size="sm"
         onClick={() => {
-          saveProduct({ ...product, available: !available });
+          saveProduct(product);
           dismissToasts();
         }}
       >
@@ -111,13 +141,9 @@ function ProductRow({ product, storeSlug, onEdit, onDuplicate }: RowProps) {
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <span className="text-body-sm text-text-muted max-sm:hidden" aria-hidden>
-          {product.available ? "À venda" : "Esgotado"}
+          {onSale ? "À venda" : outToday ? "Volta amanhã" : "Esgotado"}
         </span>
-        <Switch
-          label={`${product.name} à venda`}
-          checked={product.available}
-          onCheckedChange={setAvailable}
-        />
+        <Switch label={`${product.name} à venda`} checked={onSale} onCheckedChange={setAvailable} />
       </div>
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -131,6 +157,12 @@ function ProductRow({ product, storeSlug, onEdit, onDuplicate }: RowProps) {
             <Pencil aria-hidden />
             Editar
           </DropdownMenuItem>
+          {onSale ? (
+            <DropdownMenuItem onSelect={sellOutToday}>
+              <CalendarOff aria-hidden />
+              Esgotar só hoje
+            </DropdownMenuItem>
+          ) : null}
           <DropdownMenuItem onSelect={onDuplicate}>
             <Copy aria-hidden />
             Duplicar
@@ -150,7 +182,7 @@ function ProductRow({ product, storeSlug, onEdit, onDuplicate }: RowProps) {
 }
 
 export function ProductsScreen() {
-  const { store, products, addOns } = useDashboard();
+  const { store, products, addOns, today } = useDashboard();
   const saveProduct = useDashboardStore((state) => state.saveProduct);
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
@@ -158,12 +190,12 @@ export function ProductsScreen() {
   const [editing, setEditing] = useState<Editing>(null);
 
   const attention = products.filter((product) => warningsOf(product).length > 0).length;
-  const soldOut = products.filter((product) => !product.available).length;
+  const soldOut = products.filter((product) => !isOnSale(product, today)).length;
   const found = products.filter(
     (product) =>
       (type === "all" || product.type === type) &&
       (show !== "attention" || warningsOf(product).length > 0) &&
-      (show !== "soldOut" || !product.available) &&
+      (show !== "soldOut" || !isOnSale(product, today)) &&
       product.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
   const filtering = query.trim() !== "" || type !== "all" || show !== "all";
@@ -276,6 +308,7 @@ export function ProductsScreen() {
                     <ProductRow
                       key={product.id}
                       product={product}
+                      today={today}
                       storeSlug={store.slug}
                       onEdit={() => setEditing({ product })}
                       onDuplicate={() => duplicate(product)}

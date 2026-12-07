@@ -11,12 +11,14 @@ import { BrandForm } from "./settings-brand";
 import { DeliveryForm } from "./settings-delivery";
 import { StorefrontLink } from "./settings-link";
 import { MessagesForm } from "./settings-messages";
+import { OffersForm } from "./settings-offers";
 import { SiteForm } from "./settings-site";
 import { StoreForm } from "./settings-store";
 
 const sections = [
   ["loja", "Loja"],
   ["entrega", "Entrega"],
+  ["ofertas", "Ofertas"],
   ["marca", "Marca"],
   ["vitrine", "Vitrine"],
   ["mensagens", "Mensagens"],
@@ -25,7 +27,7 @@ const sections = [
 type SectionId = (typeof sections)[number][0];
 
 export function SettingsScreen() {
-  const { store, delivery } = useDashboard();
+  const { store, delivery, addOns } = useDashboard();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -52,6 +54,11 @@ export function SettingsScreen() {
         <TabsContent value="entrega">
           {delivery ? <DeliveryForm key={store.id} store={store} delivery={delivery} /> : null}
         </TabsContent>
+        <TabsContent value="ofertas">
+          {delivery ? (
+            <OffersForm key={store.id} store={store} delivery={delivery} addOns={addOns} />
+          ) : null}
+        </TabsContent>
         <TabsContent value="marca">
           <BrandForm key={store.id} store={store} />
         </TabsContent>
@@ -67,8 +74,8 @@ export function SettingsScreen() {
       </Tabs>
       {section === "link" || section === "vitrine" ? null : (
         <Alert tone="info" title="Fica salvo neste navegador">
-          {section === "entrega"
-            ? "Nesta versão de demonstração a entrega vale para o painel e para a vitrine aberta neste navegador. Ela chega aos clientes quando o sistema tiver servidor."
+          {section === "entrega" || section === "ofertas"
+            ? "Nesta versão de demonstração isto vale para o painel e para a vitrine aberta neste navegador. Chega aos clientes quando o sistema tiver servidor."
             : "Nesta versão de demonstração as mudanças valem para o painel. Elas chegam à vitrine quando o sistema tiver servidor."}
         </Alert>
       )}

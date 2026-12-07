@@ -5,9 +5,9 @@ import { persist } from "zustand/middleware";
 
 import type { CashEntry } from "@/data/schemas/cash";
 import type { Customer } from "@/data/schemas/customer";
-import type { OrderStatus } from "@/data/schemas/order";
+import type { Order, OrderEdit, OrderStatus } from "@/data/schemas/order";
 import type { Product } from "@/data/schemas/product";
-import type { DeliveryConfig } from "@/data/schemas/store-config";
+import type { AddOn, Coupon, DeliveryConfig } from "@/data/schemas/store-config";
 import type { StoreTheme } from "@/design-system/themes";
 
 export type ThemeDraft = Pick<
@@ -23,6 +23,10 @@ export type DeliveryEdit = {
   areas?: { id: string; name: string; fee: number; city?: string; districts?: string[] }[];
   /** Delivery windows the shop is not using, by slot id. */
   slotsOff?: string[];
+  /** The shop's own discount codes, when it changed them. */
+  coupons?: Coupon[];
+  /** The shop's own free delivery offer. Null when it switched the offer off. */
+  freeDelivery?: DeliveryConfig["freeDelivery"] | null;
 };
 /** The delivery rules of a shop with what it changed in the settings on top. */
 export function applyDeliveryEdit(
@@ -38,6 +42,9 @@ export function applyDeliveryEdit(
       ...slot,
       available: slot.available && !edit.slotsOff?.includes(slot.id),
     })),
+    coupons: edit.coupons ?? delivery.coupons,
+    freeDelivery:
+      edit.freeDelivery === undefined ? delivery.freeDelivery : (edit.freeDelivery ?? undefined),
     neighborhoods: edit.areas
       ? [...delivery.neighborhoods.filter((item) => item.pickup), ...edit.areas]
       : delivery.neighborhoods.map((item) => ({
@@ -62,6 +69,10 @@ type DashboardState = {
   paidOverrides: Record<string, boolean>;
   /** When each order reached each step here, as ISO date-times, by order id. */
   stepTimes: Record<string, Partial<Record<OrderStatus, string>>>;
+  /** Orders called off here, by order id. */
+  cancellations: Record<string, NonNullable<Order["cancelled"]>>;
+  /** Corrections the shop made to an order, by order id. */
+  orderEdits: Record<string, OrderEdit>;
   /** Customers written down while taking an order by hand. */
   addedCustomers: Customer[];
   /** Products edited or created here, keyed by product id. */
@@ -72,6 +83,8 @@ type DashboardState = {
   closings: Record<string, Closing>;
   themeDrafts: Record<string, ThemeDraft>;
   deliveryEdits: Record<string, DeliveryEdit>;
+  /** The extras each shop sells, when it changed the list, by store id. */
+  addOnEdits: Record<string, AddOn[]>;
   storeEdits: Record<string, StoreEdit>;
   /** Plays a short sound when an order comes in. */
   newOrderSound: boolean;
@@ -86,6 +99,11 @@ type DashboardState = {
   setOrderStatus: (orderId: string, status: OrderStatus) => void;
   markOrderPaid: (orderId: string) => void;
   recordStep: (orderId: string, status: OrderStatus) => void;
+  cancelOrder: (orderId: string, reason: string) => void;
+  /** Puts a cancelled order back in the queue. */
+  reopenOrder: (orderId: string) => void;
+  /** Null drops every correction, which is how an edit is undone. */
+  saveOrderEdit: (orderId: string, edit: OrderEdit | null) => void;
   addCustomer: (customer: Customer) => void;
   saveProduct: (product: Product) => void;
   /** Returns the id of the new entry, so it can be undone. */
@@ -99,6 +117,7 @@ type DashboardState = {
   resetThemeDraft: (storeId: string) => void;
   saveDeliveryEdit: (storeId: string, edit: DeliveryEdit) => void;
   saveStoreEdit: (storeId: string, edit: StoreEdit) => void;
+  saveAddOns: (storeId: string, addOns: AddOn[]) => void;
 };
 
 /**
@@ -112,6 +131,8 @@ export const useDashboardStore = create<DashboardState>()(
       statusOverrides: {},
       paidOverrides: {},
       stepTimes: {},
+      cancellations: {},
+      orderEdits: {},
       addedCustomers: [],
       productEdits: {},
       cashEntries: [],
@@ -119,6 +140,7 @@ export const useDashboardStore = create<DashboardState>()(
       closings: {},
       themeDrafts: {},
       deliveryEdits: {},
+      addOnEdits: {},
       storeEdits: {},
       newOrderSound: false,
       firstSteps: {},
@@ -149,6 +171,27 @@ export const useDashboardStore = create<DashboardState>()(
             ...state.stepTimes,
             [orderId]: { ...state.stepTimes[orderId], [status]: new Date().toISOString() },
           },
+        })),
+      cancelOrder: (orderId, reason) =>
+        set((state) => ({
+          cancellations: {
+            ...state.cancellations,
+            [orderId]: { at: new Date().toISOString(), reason },
+          },
+        })),
+      reopenOrder: (orderId) =>
+        set((state) => ({
+          cancellations: Object.fromEntries(
+            Object.entries(state.cancellations).filter(([key]) => key !== orderId),
+          ),
+        })),
+      saveOrderEdit: (orderId, edit) =>
+        set((state) => ({
+          orderEdits: edit
+            ? { ...state.orderEdits, [orderId]: edit }
+            : Object.fromEntries(
+                Object.entries(state.orderEdits).filter(([key]) => key !== orderId),
+              ),
         })),
       addCustomer: (customer) =>
         set((state) => ({ addedCustomers: [customer, ...state.addedCustomers] })),
@@ -193,6 +236,8 @@ export const useDashboardStore = create<DashboardState>()(
         })),
       saveDeliveryEdit: (storeId, edit) =>
         set((state) => ({ deliveryEdits: { ...state.deliveryEdits, [storeId]: edit } })),
+      saveAddOns: (storeId, addOns) =>
+        set((state) => ({ addOnEdits: { ...state.addOnEdits, [storeId]: addOns } })),
       saveStoreEdit: (storeId, edit) =>
         set((state) => ({ storeEdits: { ...state.storeEdits, [storeId]: edit } })),
     }),
