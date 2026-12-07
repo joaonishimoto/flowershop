@@ -1,3 +1,5 @@
+"use client";
+
 import Image from "next/image";
 
 import type { StorefrontContent, StorefrontReview } from "@/data/schemas/storefront";
@@ -6,6 +8,8 @@ import { cn } from "@/lib/cn";
 import { formatCount } from "@/lib/format";
 
 import { Reveal } from "./reveal";
+import { useSiteVariant } from "./site-store";
+import { useStorefront } from "./storefront-provider";
 
 const wordmark = [
   ["G", "text-review-blue"],
@@ -78,8 +82,135 @@ function ReviewCard({ review, index }: { review: StorefrontReview; index: number
   );
 }
 
+type Props = { content: StorefrontContent; storeName: string };
+
+function Score({ content }: { content: StorefrontContent }) {
+  const summary = content.reviewsSummary;
+  return (
+    <p className="flex items-center gap-3">
+      <strong className="font-heading text-section tabular-nums">
+        <span className="sr-only">Nota </span>
+        {formatScore(summary.score)}
+      </strong>
+      <span className="flex flex-col gap-1 text-body-sm text-text-muted">
+        <Stars value={summary.score} className="text-review-yellow [&_svg]:size-4" />
+        {formatCount(summary.count, "avaliação", "avaliações")} no Google
+      </span>
+    </p>
+  );
+}
+
+function SampleNote({ content }: { content: StorefrontContent }) {
+  return content.sample ? (
+    <p className="mt-5 text-caption text-text-muted">
+      Avaliações e notas de exemplo. Na loja real, entram as avaliações do Google da própria loja.
+    </p>
+  ) : null;
+}
+
+const tapes = ["bg-accent-subtle", "bg-brand-subtle", "bg-info-subtle", "bg-warning-subtle"];
+const tilts = ["-rotate-1", "rotate-1", "rotate-0", "-rotate-1"];
+const NOTES = 8;
+
+/** Reviews as notes held with tape, like the cards that come back to the shop. */
+function NoteReviews({ content }: Props) {
+  return (
+    <section aria-labelledby="avaliacoes" className="bg-surface-sunken py-14 lg:py-20">
+      <div className="mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8">
+        <Reveal className="flex flex-wrap items-end justify-between gap-4">
+          <h2 id="avaliacoes" className="font-heading text-section text-balance">
+            Bilhetes de quem já recebeu
+          </h2>
+          <Score content={content} />
+        </Reveal>
+        <ul className="mt-8 grid gap-x-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+          {content.reviews.slice(0, NOTES).map((review, index) => (
+            <li
+              key={review.id}
+              className={cn(
+                "relative flex flex-col gap-3 bg-surface-raised p-5 pt-7 shadow-md",
+                tilts[index % tilts.length],
+              )}
+            >
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute -top-2 left-1/2 h-5 w-16 -translate-x-1/2 -rotate-2",
+                  tapes[index % tapes.length],
+                )}
+              />
+              <p className="font-heading text-subheading italic">{review.text}</p>
+              <p className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-border-strong pt-3 text-body-sm">
+                <strong className="truncate font-semibold">{review.author}</strong>
+                <Stars value={review.stars} className="text-review-yellow" />
+                <span className="sr-only">{review.stars} de 5 estrelas</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+        <SampleNote content={content} />
+      </div>
+    </section>
+  );
+}
+
+/** One review, large, standing for all the others. */
+function QuoteReview({ content }: Props) {
+  // The longest five-star review with a photo tells the most; without photos, the longest.
+  const best = [...content.reviews].sort(
+    (a, b) =>
+      b.stars - a.stars ||
+      Number(Boolean(b.photos?.length)) - Number(Boolean(a.photos?.length)) ||
+      b.text.length - a.text.length,
+  )[0];
+  const photo = best.photos?.[0];
+
+  return (
+    <section aria-labelledby="avaliacoes" className="py-14 lg:py-20">
+      <div className="mx-auto w-full max-w-content px-4 sm:px-6 lg:px-8">
+        <h2 id="avaliacoes" className="sr-only">
+          Avaliações de clientes
+        </h2>
+        <Reveal className="grid items-center gap-6 lg:grid-cols-7 lg:gap-12">
+          {photo ? (
+            <span className="relative block aspect-4/3 overflow-hidden rounded-lg lg:col-span-3 lg:aspect-square">
+              <Image
+                src={photo.src}
+                alt={photo.alt}
+                fill
+                sizes="(max-width: 1024px) 100vw, 480px"
+                className="object-cover"
+              />
+            </span>
+          ) : null}
+          <figure className={photo ? "lg:col-span-4" : "mx-auto max-w-prose lg:col-span-7"}>
+            <blockquote className="font-heading text-title text-balance">“{best.text}”</blockquote>
+            <figcaption className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-border-strong pt-4">
+              <span className="text-body-sm">
+                <strong className="font-semibold">{best.author}</strong>
+                <span className="text-text-muted"> · {best.when}</span>
+              </span>
+              <Score content={content} />
+            </figcaption>
+          </figure>
+        </Reveal>
+        <SampleNote content={content} />
+      </div>
+    </section>
+  );
+}
+
+/** What customers say, in the look the shop chose. */
+export function Reviews(props: Props) {
+  const { storeId } = useStorefront();
+  const variant = useSiteVariant(storeId, "reviews");
+  if (props.content.reviews.length === 0) return null;
+  if (variant === "notes") return <NoteReviews {...props} />;
+  return variant === "quote" ? <QuoteReview {...props} /> : <GoogleReviews {...props} />;
+}
+
 /** Review score with its distribution and a slow, continuous row of reviews. */
-export function Reviews({ content, storeName }: { content: StorefrontContent; storeName: string }) {
+function GoogleReviews({ content, storeName }: { content: StorefrontContent; storeName: string }) {
   const { reviewsSummary: summary, reviews, contact } = content;
   if (reviews.length === 0) return null;
   const link = mapsSearch(`${storeName} ${contact.street} ${contact.district}`);
