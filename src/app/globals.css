@@ -50,3 +50,13 @@
     font-family: var(--s-font-body);
   }
 }
+
+/*
+ * A patch of paper on screen: black on white in both themes, for what a
+ * camera has to read, such as a QR code.
+ */
+@utility paper {
+  color-scheme: light;
+  background: Canvas;
+  color: CanvasText;
+}

@@ -65,7 +65,13 @@ export function useDashboard(): DashboardData {
 type ProviderProps = { stores: readonly Store[]; children: ReactNode };
 
 /** Loads the current store's data once and shares it with every dashboard screen. */
-export function DashboardProvider({ stores, children }: ProviderProps) {
+export function DashboardProvider({ stores: listed, children }: ProviderProps) {
+  const storeEdits = useDashboardStore((state) => state.storeEdits);
+  // What each shop changed about itself in the settings goes on top of the listing.
+  const stores = useMemo(
+    () => listed.map((store) => ({ ...store, ...storeEdits[store.id] })),
+    [listed, storeEdits],
+  );
   const storeId = useDashboardStore((state) => state.storeId);
   const statusOverrides = useDashboardStore((state) => state.statusOverrides);
   const paidOverrides = useDashboardStore((state) => state.paidOverrides);
@@ -176,10 +182,16 @@ export function DashboardProvider({ stores, children }: ProviderProps) {
           ...loaded.delivery,
           sameDayCutoffHour: edit.sameDayCutoffHour,
           closedWeekdays: edit.closedWeekdays,
-          neighborhoods: loaded.delivery.neighborhoods.map((item) => ({
-            ...item,
-            fee: edit.fees[item.id] ?? item.fee,
+          slots: loaded.delivery.slots.map((slot) => ({
+            ...slot,
+            available: slot.available && !edit.slotsOff?.includes(slot.id),
           })),
+          neighborhoods: edit.areas
+            ? [...loaded.delivery.neighborhoods.filter((item) => item.pickup), ...edit.areas]
+            : loaded.delivery.neighborhoods.map((item) => ({
+                ...item,
+                fee: edit.fees[item.id] ?? item.fee,
+              })),
         }
       : loaded.delivery;
 
