@@ -14,27 +14,17 @@ import Link from "next/link";
 
 import type { Order } from "@/data/schemas/order";
 import { Button, buttonVariants } from "@/design-system/components/button";
-import { WhatsAppIcon } from "@/design-system/components/icons";
 import { Progress } from "@/design-system/components/progress";
 import { toast } from "@/design-system/components/toast";
 import { cn } from "@/lib/cn";
-import { upcomingCommemorativeDates } from "@/lib/commemorative-dates";
-import { formatCount, formatDayMonth, formatLongDate, formatPrice } from "@/lib/format";
+import { formatCount, formatLongDate, formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { useNow } from "@/lib/use-now";
-import { whatsappLink, whatsappNumber } from "@/lib/whatsapp";
 
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { Deadline } from "./deadline";
-import { reminderMessage } from "./messages";
-import {
-  advanceLabelFor,
-  changePercent,
-  compareSales,
-  upcomingCustomerDates,
-  type SalesComparison,
-} from "./metrics";
+import { advanceLabelFor, changePercent, compareSales, type SalesComparison } from "./metrics";
 import { chime } from "./new-order-alert";
 import { useAdvanceOrder } from "./order-actions";
 import { countQueues, loadByWindow, mostUrgent, queueLabel, queues } from "./order-queue";
@@ -169,76 +159,6 @@ function Today({ orders, today }: { orders: Order[]; today: string }) {
         </li>
       ))}
     </ol>
-  );
-}
-
-const daysLeftLabel = (days: number) =>
-  days === 0 ? "Hoje" : days === 1 ? "Amanhã" : `Em ${days} dias`;
-
-/** Customers' dates in the next two weeks, each one message away from a sale. */
-function SellAgain({ today }: { today: string }) {
-  const { customers, store } = useDashboard();
-  const dates = upcomingCustomerDates(customers, today, 14);
-  const trade = upcomingCommemorativeDates(today, 2).filter((item) => item.daysLeft <= 30);
-
-  if (dates.length === 0 && trade.length === 0) {
-    return (
-      <p className="rounded-lg border border-dashed border-border-strong px-4 py-6 text-center text-body-sm text-text-muted">
-        Nenhuma data de cliente nos próximos 14 dias. Anote as datas na tela de{" "}
-        <Link href={routes.dashboardCustomers} className="font-semibold text-text underline">
-          Clientes
-        </Link>{" "}
-        para ser lembrado aqui.
-      </p>
-    );
-  }
-
-  return (
-    <ul className={listClassName}>
-      {dates.map((item) => (
-        <li
-          key={`${item.customer.id}-${item.label}`}
-          className="flex items-center gap-3 px-4 py-2.5 text-body-sm"
-        >
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate font-semibold">{item.label}</span>
-            <span className="text-text-muted">
-              {item.customer.name} · {formatDayMonth(item.date)} ·{" "}
-              {daysLeftLabel(item.daysLeft).toLowerCase()}
-            </span>
-          </span>
-          <a
-            href={whatsappLink(
-              whatsappNumber(item.customer.phone),
-              reminderMessage(item.customer, store.name, item),
-            )}
-            target="_blank"
-            rel="noreferrer"
-            className={cn(buttonVariants({ variant: "whatsapp", size: "sm" }), "shrink-0")}
-            aria-label={`Chamar ${item.customer.name} no WhatsApp`}
-          >
-            <WhatsAppIcon aria-hidden />
-            Chamar
-          </a>
-        </li>
-      ))}
-      {trade.map((item) => (
-        <li key={item.name} className="flex items-center gap-3 px-4 py-2.5 text-body-sm">
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="truncate font-semibold">{item.name}</span>
-            <span className="truncate text-text-muted">
-              {formatDayMonth(item.date)} · {daysLeftLabel(item.daysLeft).toLowerCase()}
-            </span>
-          </span>
-          <Link
-            href={routes.dashboardProducts}
-            className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "shrink-0")}
-          >
-            Preparar a vitrine
-          </Link>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -482,20 +402,6 @@ export function Overview() {
 
       <Section title="Hoje">
         <Today orders={orders} today={today} />
-      </Section>
-
-      <Section
-        title="Vender de novo"
-        action={
-          <Link
-            href={`${routes.dashboardCustomers}?filtro=inactive`}
-            className="rounded-sm text-body-sm font-semibold underline underline-offset-4 focus-ring"
-          >
-            Clientes para chamar de volta
-          </Link>
-        }
-      >
-        <SellAgain today={today} />
       </Section>
 
       {orders.length > 0 ? (
