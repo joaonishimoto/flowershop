@@ -15,6 +15,7 @@ import { EmptyState } from "@/design-system/components/empty-state";
 import { Field } from "@/design-system/components/field";
 import { Input } from "@/design-system/components/input";
 import { Skeleton } from "@/design-system/components/skeleton";
+import { toast } from "@/design-system/components/toast";
 import { useOrdersStore } from "@/features/orders/orders-store";
 import { LinkButton } from "@/features/shell/link-button";
 import { placeKey } from "@/lib/delivery-area";
@@ -29,6 +30,7 @@ import { DeliverySlotPicker } from "./delivery-slot-picker";
 import { OrderSummary } from "./order-summary";
 import { useStorefront } from "./storefront-provider";
 import { usePricedCart, type StorefrontData } from "./use-priced-cart";
+import { useSlotIsFull } from "./use-slot-load";
 
 const phone = z
   .string()
@@ -168,6 +170,9 @@ function CheckoutFields({
     setValue("neighborhoodId", areaId, { shouldValidate: submitCount > 0 });
   }, [areaId, setValue, submitCount]);
 
+  const isFull = useSlotIsFull();
+  const chosenDay = useWatch({ control, name: "delivery" }).date;
+
   const errorCount = Object.keys(errors).length;
   const pickup = pickupIds.includes(useWatch({ control, name: "neighborhoodId" }));
 
@@ -175,6 +180,10 @@ function CheckoutFields({
     const neighborhood = delivery.neighborhoods.find((item) => item.id === values.neighborhoodId);
     const slot = delivery.slots.find((item) => item.id === values.delivery.slotId);
     if (!neighborhood || !slot || !values.delivery.date) return;
+    if (isFull(values.delivery.date, slot.window)) {
+      toast("Esse horário esgotou neste dia. Escolha outro horário ou outro dia.");
+      return;
+    }
 
     onPlacing();
     const order = placeOrder({
@@ -305,7 +314,10 @@ function CheckoutFields({
             render={({ field }) => (
               <DeliverySlotPicker
                 days={days}
-                slots={delivery.slots}
+                slots={delivery.slots.map((slot) => ({
+                  ...slot,
+                  available: slot.available && !isFull(chosenDay, slot.window),
+                }))}
                 value={field.value}
                 onChange={field.onChange}
               />

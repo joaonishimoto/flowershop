@@ -14,6 +14,7 @@ import { useNow } from "@/lib/use-now";
 import { useCartStore, useOrderDraft } from "./cart-store";
 import { DeliveryLocator } from "./delivery-locator";
 import { useStorefront } from "./storefront-provider";
+import { useSlotIsFull } from "./use-slot-load";
 
 const CARD_MAX_LENGTH = 240;
 
@@ -54,6 +55,7 @@ export function OrderDraftForm() {
   const neighborhoodId = useCartStore((state) => state.neighborhoodIds[storeId]) ?? "";
   const saveDraft = useCartStore((state) => state.saveDraft);
   const now = useNow();
+  const isFull = useSlotIsFull();
   const [pickingOther, setPickingOther] = useState(false);
 
   // The days depend on the clock, which only exists once the page is live.
@@ -70,7 +72,9 @@ export function OrderDraftForm() {
         ? "today"
         : "tomorrow";
   const slots = delivery.slots.filter((slot) => slot.available);
-  const slotId = slots.find((slot) => slot.id === draft.slotId)?.id ?? slots[0]?.id ?? "";
+  const open = slots.filter((slot) => !isFull(date, slot.window));
+  const slotId =
+    open.find((slot) => slot.id === draft.slotId)?.id ?? open[0]?.id ?? slots[0]?.id ?? "";
   const pickup = delivery.neighborhoods.find((item) => item.id === neighborhoodId)?.pickup;
 
   const chooseMode = (value: string) => {
@@ -143,8 +147,8 @@ export function OrderDraftForm() {
               onChange={(event) => save({ slotId: event.target.value })}
             >
               {slots.map((slot) => (
-                <option key={slot.id} value={slot.id}>
-                  {slot.label} ({slot.window})
+                <option key={slot.id} value={slot.id} disabled={!open.includes(slot)}>
+                  {slot.label} ({open.includes(slot) ? slot.window : "esgotado"})
                 </option>
               ))}
             </Select>

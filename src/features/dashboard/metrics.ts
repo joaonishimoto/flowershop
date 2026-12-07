@@ -168,3 +168,94 @@ export function advanceLabelFor(order: Step): string | null {
   if (order.fulfillment === "pickup" && order.status === "ready") return "Entregar ao cliente";
   return advanceLabel[order.status];
 }
+
+export type MonthSummary = {
+  count: number;
+  /** Paid orders, in cents. */
+  total: number;
+  /** Still to be paid, in cents. */
+  pending: number;
+  byMethod: Record<"pix" | "card" | "cash", number>;
+  deliveryFees: number;
+  discounts: number;
+};
+
+/** The month before a month written as YYYY-MM. */
+export function previousMonth(month: string): string {
+  const [year, number] = month.split("-").map(Number);
+  const date = new Date(Date.UTC(year ?? 0, (number ?? 1) - 2, 1));
+  return date.toISOString().slice(0, 7);
+}
+
+/** Orders placed in a month (YYYY-MM), oldest first. */
+export function ordersOfMonth(orders: readonly Order[], month: string): Order[] {
+  return orders
+    .filter((order) => placedOn(order).startsWith(month))
+    .sort((a, b) => placedOn(a).localeCompare(placedOn(b)) || a.number - b.number);
+}
+
+/** What a month sold: how much came in, how, and what is still owed. */
+export function summarizeMonth(orders: readonly Order[], month: string): MonthSummary {
+  const summary: MonthSummary = {
+    count: 0,
+    total: 0,
+    pending: 0,
+    byMethod: { pix: 0, card: 0, cash: 0 },
+    deliveryFees: 0,
+    discounts: 0,
+  };
+  for (const order of ordersOfMonth(orders, month)) {
+    summary.count += 1;
+    summary.deliveryFees += order.deliveryFee ?? 0;
+    summary.discounts += order.discount ?? 0;
+    if (order.paid === false) {
+      summary.pending += order.total;
+    } else {
+      summary.total += order.total;
+      summary.byMethod[order.paymentMethod ?? "pix"] += order.total;
+    }
+  }
+  return summary;
+}
+
+const csvCell = (value: string) => `"${value.replace(/"/g, '""')}"`;
+const csvMoney = (cents: number) => (cents / 100).toFixed(2).replace(".", ",");
+
+/**
+ * The orders as a sheet, one per line. Semicolons and decimal commas are what
+ * spreadsheet programs set to Brazilian Portuguese open without questions.
+ */
+export function ordersCsv(orders: readonly Order[]): string {
+  const methods = { pix: "Pix", card: "Cartão", cash: "Dinheiro" } as const;
+  const header = [
+    "Pedido",
+    "Data",
+    "Cliente",
+    "Itens",
+    "Entrega ou retirada",
+    "Região",
+    "Forma de pagamento",
+    "Pago",
+    "Taxa de entrega",
+    "Desconto",
+    "Total",
+  ];
+  const lines = orders.map((order) =>
+    [
+      String(order.number),
+      placedOn(order).split("-").reverse().join("/"),
+      order.buyerName,
+      order.items.map((item) => `${item.quantity}x ${item.name}`).join(", "),
+      order.fulfillment === "pickup" ? "Retirada" : "Entrega",
+      order.neighborhood,
+      order.paymentMethod ? methods[order.paymentMethod] : "",
+      order.paid === false ? "Não" : "Sim",
+      csvMoney(order.deliveryFee ?? 0),
+      csvMoney(order.discount ?? 0),
+      csvMoney(order.total),
+    ]
+      .map(csvCell)
+      .join(";"),
+  );
+  return [header.map(csvCell).join(";"), ...lines].join("\r\n");
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { RotateCcw, Users } from "lucide-react";
+import { Plus, RotateCcw, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -11,7 +11,9 @@ import { Chip } from "@/design-system/components/chip";
 import { Dialog, SheetContent } from "@/design-system/components/dialog";
 import { EmptyState } from "@/design-system/components/empty-state";
 import { WhatsAppIcon } from "@/design-system/components/icons";
-import { Input } from "@/design-system/components/input";
+import { Input, Textarea } from "@/design-system/components/input";
+import { Select } from "@/design-system/components/select";
+import { toast } from "@/design-system/components/toast";
 import { cn } from "@/lib/cn";
 import { formatCount, formatDayMonth, formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
@@ -27,12 +29,28 @@ import {
   type CustomerSegment,
 } from "./customer-segments";
 import { useDashboard } from "./dashboard-provider";
+import { useDashboardStore } from "./dashboard-store";
 import { comebackMessage, reminderMessage } from "./messages";
 import { placedOn } from "./metrics";
 import { NewOrderForm, type OrderStart } from "./new-order-form";
 import { Screen, Section } from "./screen";
 import { StatusBadge } from "./status-badge";
 import { useMessageTemplates } from "./use-messages";
+
+const months = [
+  "Janeiro",
+  "Fevereiro",
+  "Março",
+  "Abril",
+  "Maio",
+  "Junho",
+  "Julho",
+  "Agosto",
+  "Setembro",
+  "Outubro",
+  "Novembro",
+  "Dezembro",
+];
 
 /** What each group is for: the next step, in one line. */
 const segmentHint: Record<CustomerSegment, string> = {
@@ -73,6 +91,12 @@ type ProfileProps = { row: CustomerRow; whatsapp: string; onRepeat: () => void }
 function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
   const { today } = useDashboard();
   const { customer, stats } = row;
+  const saveCustomerEdit = useDashboardStore((state) => state.saveCustomerEdit);
+  const [dateLabel, setDateLabel] = useState("");
+  const [dateDay, setDateDay] = useState("");
+  const [dateMonth, setDateMonth] = useState("1");
+  const dayNumber = Number(dateDay);
+  const dateReady = dateLabel.trim().length >= 2 && dayNumber >= 1 && dayNumber <= 31;
 
   return (
     <SheetContent
@@ -119,16 +143,105 @@ function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
             </p>
           ) : (
             <ul className="divide-y divide-border rounded-lg border border-border">
-              {customer.importantDates.map((item) => (
-                <li key={item.label} className="flex justify-between gap-3 px-3 py-2 text-body-sm">
-                  <span>{item.label}</span>
+              {customer.importantDates.map((item, index) => (
+                <li
+                  key={`${item.label}-${item.month}-${item.day}`}
+                  className="flex items-center gap-3 py-1 pr-1 pl-3 text-body-sm"
+                >
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
                   <span className="text-text-muted tabular-nums">
                     {`${String(item.day).padStart(2, "0")}/${String(item.month).padStart(2, "0")}`}
                   </span>
+                  <Button
+                    variant="ghost"
+                    className="w-(--c-control-height-md) shrink-0 px-0"
+                    aria-label={`Tirar a data ${item.label}`}
+                    onClick={() =>
+                      saveCustomerEdit(customer.id, {
+                        importantDates: customer.importantDates.filter((_, at) => at !== index),
+                      })
+                    }
+                  >
+                    <Trash2 aria-hidden />
+                  </Button>
                 </li>
               ))}
             </ul>
           )}
+          <form
+            noValidate
+            className="flex flex-wrap items-start gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!dateReady) return;
+              saveCustomerEdit(customer.id, {
+                importantDates: [
+                  ...customer.importantDates,
+                  { label: dateLabel.trim(), day: Number(dateDay), month: Number(dateMonth) },
+                ],
+              });
+              setDateLabel("");
+              setDateDay("");
+              toast("Data anotada");
+            }}
+          >
+            <div className="min-w-0 basis-full">
+              <Input
+                aria-label="O que é a data"
+                placeholder="Aniversário da mãe"
+                value={dateLabel}
+                onChange={(event) => setDateLabel(event.target.value)}
+                autoComplete="off"
+              />
+            </div>
+            <div className="w-16">
+              <Input
+                aria-label="Dia"
+                placeholder="Dia"
+                inputMode="numeric"
+                className="text-center tabular-nums"
+                value={dateDay}
+                onChange={(event) => setDateDay(event.target.value.replace(/\D/g, "").slice(0, 2))}
+              />
+            </div>
+            <div className="min-w-0 flex-1">
+              <Select
+                aria-label="Mês"
+                value={dateMonth}
+                onChange={(event) => setDateMonth(event.target.value)}
+              >
+                {months.map((name, index) => (
+                  <option key={name} value={index + 1}>
+                    {name}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <Button
+              type="submit"
+              variant="secondary"
+              className="w-(--c-control-height-md) shrink-0 px-0"
+              aria-label="Anotar a data"
+              disabled={!dateReady}
+            >
+              <Plus aria-hidden />
+            </Button>
+          </form>
+        </Section>
+
+        <Section title="Observações">
+          <Textarea
+            key={customer.notes ?? ""}
+            aria-label={`Observações sobre ${customer.name}`}
+            placeholder="Gostos, alergias, como prefere o cartão"
+            defaultValue={customer.notes ?? ""}
+            onBlur={(event) => {
+              const notes = event.target.value.trim();
+              if (notes === (customer.notes ?? "")) return;
+              saveCustomerEdit(customer.id, { notes });
+              toast("Observação salva");
+            }}
+          />
         </Section>
 
         <Section title="Histórico">

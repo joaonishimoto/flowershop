@@ -80,6 +80,7 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
   const addedCustomers = useDashboardStore((state) => state.addedCustomers);
   const productEdits = useDashboardStore((state) => state.productEdits);
   const deliveryEdits = useDashboardStore((state) => state.deliveryEdits);
+  const customerEdits = useDashboardStore((state) => state.customerEdits);
   const addOnEdits = useDashboardStore((state) => state.addOnEdits);
   const cancellations = useDashboardStore((state) => state.cancellations);
   const orderEdits = useDashboardStore((state) => state.orderEdits);
@@ -202,7 +203,7 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
       customers: [
         ...addedCustomers.filter((customer) => customer.storeId === store.id),
         ...loaded.customers,
-      ],
+      ].map((customer) => ({ ...customer, ...customerEdits[customer.id] })),
       addOns: addOnEdits[store.id] ?? loaded.addOns,
       delivery,
     };
@@ -221,6 +222,7 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
     cancellations,
     orderEdits,
     addOnEdits,
+    customerEdits,
     productEdits,
     deliveryEdits,
   ]);

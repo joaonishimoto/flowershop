@@ -17,5 +17,7 @@ export const customerSchema = z.object({
   phone: z.string().min(1),
   neighborhood: z.string().min(1),
   importantDates: z.array(importantDateSchema),
+  /** What the shop wants to remember: tastes, allergies, how they like the card. */
+  notes: z.string().optional(),
 });
 export type Customer = z.infer<typeof customerSchema>;
