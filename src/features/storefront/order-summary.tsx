@@ -44,7 +44,7 @@ export function OrderSummary({ lines, totals, feeKnown, couponCode, children }: 
         <div className="flex justify-between gap-4">
           <dt className="text-text-muted">Entrega</dt>
           <dd className={feeKnown ? "whitespace-nowrap tabular-nums" : "text-text-muted"}>
-            {feeKnown ? formatPrice(totals.deliveryFee) : "Escolha o bairro"}
+            {feeKnown ? formatPrice(totals.deliveryFee) : "Informe o CEP"}
           </dd>
         </div>
         <div className="flex items-baseline justify-between gap-4 border-t border-border pt-3">

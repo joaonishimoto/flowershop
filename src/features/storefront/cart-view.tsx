@@ -10,7 +10,6 @@ import { EmptyState } from "@/design-system/components/empty-state";
 import { Field } from "@/design-system/components/field";
 import { Input } from "@/design-system/components/input";
 import { QuantityStepper } from "@/design-system/components/quantity-stepper";
-import { Select } from "@/design-system/components/select";
 import { Skeleton } from "@/design-system/components/skeleton";
 import { LinkButton } from "@/features/shell/link-button";
 import { formatPrice } from "@/lib/format";
@@ -18,7 +17,9 @@ import { routes } from "@/lib/routes";
 
 import { useCartStore } from "./cart-store";
 import { FlowerArt } from "./flower-art";
+import { DeliveryLocator } from "./delivery-locator";
 import { OrderSummary } from "./order-summary";
+import { useStorefront } from "./storefront-provider";
 import { usePricedCart, type StorefrontData } from "./use-priced-cart";
 
 function CouponForm({ data, applied }: { data: StorefrontData; applied: string | undefined }) {
@@ -78,12 +79,14 @@ function CouponForm({ data, applied }: { data: StorefrontData; applied: string |
   );
 }
 
-export function CartView(data: StorefrontData) {
-  const { storeId, slug, delivery } = data;
+export function CartView(loaded: StorefrontData) {
+  // The delivery rules come from the page's provider, which knows what the shop changed.
+  const { delivery } = useStorefront();
+  const data = { ...loaded, delivery };
+  const { storeId, slug } = data;
   const cart = usePricedCart(data);
   const setQuantity = useCartStore((state) => state.setQuantity);
   const remove = useCartStore((state) => state.remove);
-  const setNeighborhood = useCartStore((state) => state.setNeighborhood);
 
   if (!cart.hydrated) {
     return (
@@ -171,24 +174,7 @@ export function CartView(data: StorefrontData) {
           feeKnown={cart.neighborhood !== null}
           couponCode={cart.coupon?.code}
         >
-          <Field label="Bairro ou retirada" hint="A taxa de entrega depende do bairro.">
-            {(control) => (
-              <Select
-                {...control}
-                value={cart.neighborhood?.id ?? ""}
-                onChange={(event) => setNeighborhood(storeId, event.target.value)}
-              >
-                <option value="" disabled>
-                  Selecione
-                </option>
-                {delivery.neighborhoods.map((item) => (
-                  <option key={item.id} value={item.id}>
-                    {item.name} · {item.fee === 0 ? "grátis" : formatPrice(item.fee)}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
+          <DeliveryLocator />
           <CouponForm data={data} applied={cart.coupon?.code} />
           <LinkButton href={routes.checkout(slug)} size="lg">
             Continuar para a entrega

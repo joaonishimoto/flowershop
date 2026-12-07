@@ -7,6 +7,7 @@ import type { CashEntry } from "@/data/schemas/cash";
 import type { Customer } from "@/data/schemas/customer";
 import type { OrderStatus } from "@/data/schemas/order";
 import type { Product } from "@/data/schemas/product";
+import type { DeliveryConfig } from "@/data/schemas/store-config";
 import type { StoreTheme } from "@/design-system/themes";
 
 export type ThemeDraft = Pick<
@@ -19,10 +20,32 @@ export type DeliveryEdit = {
   /** Delivery fee in cents, by neighbourhood id. */
   fees: Record<string, number>;
   /** The areas the shop delivers to, when it added, renamed or removed one. */
-  areas?: { id: string; name: string; fee: number }[];
+  areas?: { id: string; name: string; fee: number; city?: string; districts?: string[] }[];
   /** Delivery windows the shop is not using, by slot id. */
   slotsOff?: string[];
 };
+/** The delivery rules of a shop with what it changed in the settings on top. */
+export function applyDeliveryEdit(
+  delivery: DeliveryConfig,
+  edit: DeliveryEdit | undefined,
+): DeliveryConfig {
+  if (!edit) return delivery;
+  return {
+    ...delivery,
+    sameDayCutoffHour: edit.sameDayCutoffHour,
+    closedWeekdays: edit.closedWeekdays,
+    slots: delivery.slots.map((slot) => ({
+      ...slot,
+      available: slot.available && !edit.slotsOff?.includes(slot.id),
+    })),
+    neighborhoods: edit.areas
+      ? [...delivery.neighborhoods.filter((item) => item.pickup), ...edit.areas]
+      : delivery.neighborhoods.map((item) => ({
+          ...item,
+          fee: edit.fees[item.id] ?? item.fee,
+        })),
+  };
+}
 /** What the shop says about itself, changed in the settings. */
 export type StoreEdit = { name: string; tagline: string; city: string; whatsapp: string };
 export type FirstSteps = { storefrontOpened?: boolean; linkShared?: boolean };

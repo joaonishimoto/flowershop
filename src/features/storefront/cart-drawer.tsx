@@ -220,7 +220,7 @@ function Totals({ cart }: { cart: Cart }) {
         <dt>Entrega</dt>
         <dd className="tabular-nums">
           {neighborhood === null
-            ? "Escolha a região"
+            ? "Informe o CEP"
             : totals.deliveryFee === 0
               ? "Grátis"
               : formatPriceShort(totals.deliveryFee)}

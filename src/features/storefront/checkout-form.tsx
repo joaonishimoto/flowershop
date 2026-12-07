@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { CreditCard, Lock, QrCode, ShoppingBag } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { RadioGroup } from "radix-ui";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -14,18 +14,20 @@ import { Button } from "@/design-system/components/button";
 import { EmptyState } from "@/design-system/components/empty-state";
 import { Field } from "@/design-system/components/field";
 import { Input } from "@/design-system/components/input";
-import { Select } from "@/design-system/components/select";
 import { Skeleton } from "@/design-system/components/skeleton";
 import { useOrdersStore } from "@/features/orders/orders-store";
 import { LinkButton } from "@/features/shell/link-button";
+import { placeKey } from "@/lib/delivery-area";
 import { buildDeliveryDays, pickDeliveryDate } from "@/lib/delivery-days";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 import { CardMessageField } from "./card-message-field";
 import { useCartReady, useCartStore, useOrderDraft } from "./cart-store";
+import { DeliveryLocator } from "./delivery-locator";
 import { DeliverySlotPicker } from "./delivery-slot-picker";
 import { OrderSummary } from "./order-summary";
+import { useStorefront } from "./storefront-provider";
 import { usePricedCart, type StorefrontData } from "./use-priced-cart";
 
 const phone = z
@@ -40,7 +42,7 @@ const checkoutFields = z.object({
   recipientPhone: phone,
   street: z.string().trim(),
   complement: z.string().trim(),
-  neighborhoodId: z.string().min(1, "Escolha o bairro"),
+  neighborhoodId: z.string().min(1, "Informe o CEP ou escolha a região"),
   delivery: z
     .object({ date: z.string().nullable(), slotId: z.string().nullable() })
     .refine(
@@ -82,7 +84,10 @@ const paymentOptions = [
 ] as const;
 
 /** Waits for the saved cart, so the form opens with what the customer already answered. */
-export function CheckoutForm(data: StorefrontData) {
+export function CheckoutForm(loaded: StorefrontData) {
+  // The delivery rules come from the page's provider, which knows what the shop changed.
+  const { delivery } = useStorefront();
+  const data = { ...loaded, delivery };
   const cart = usePricedCart(data);
   const ready = useCartReady();
   const [placing, setPlacing] = useState(false);
@@ -123,7 +128,7 @@ function CheckoutFields({
   const router = useRouter();
   const cart = usePricedCart(data);
   const draft = useOrderDraft(storeId);
-  const setNeighborhood = useCartStore((state) => state.setNeighborhood);
+  const place = useCartStore((state) => state.places[storeId]);
   const clearCart = useCartStore((state) => state.clear);
   const placeOrder = useOrdersStore((state) => state.place);
   // Read once, when the form opens, so the list does not shift while the customer types.
@@ -135,6 +140,8 @@ function CheckoutFields({
     register,
     control,
     handleSubmit,
+    setValue,
+    getValues,
     formState: { errors, submitCount },
   } = useForm<CheckoutValues>({
     resolver: zodResolver(checkoutSchema(pickupIds)),
@@ -155,6 +162,12 @@ function CheckoutFields({
     },
   });
 
+  // The area is found from the postcode, outside the form, and copied in here.
+  const areaId = cart.neighborhood?.id ?? "";
+  useEffect(() => {
+    setValue("neighborhoodId", areaId, { shouldValidate: submitCount > 0 });
+  }, [areaId, setValue, submitCount]);
+
   const errorCount = Object.keys(errors).length;
   const pickup = pickupIds.includes(useWatch({ control, name: "neighborhoodId" }));
 
@@ -172,7 +185,16 @@ function CheckoutFields({
       recipientPhone: values.recipientPhone,
       address: neighborhood.pickup
         ? undefined
-        : [values.street, values.complement].filter(Boolean).join(", "),
+        : [
+            values.street.trim().replace(/,$/, ""),
+            values.complement,
+            // The district the postcode gave, when the customer did not write it.
+            place && !placeKey(values.street).includes(placeKey(place.district))
+              ? place.district
+              : "",
+          ]
+            .filter(Boolean)
+            .join(", "),
       neighborhood: neighborhood.name,
       deliveryDate: values.delivery.date,
       deliveryWindow: slot.window,
@@ -253,6 +275,16 @@ function CheckoutFields({
                 />
               )}
             </Field>
+            <div className="sm:col-span-2">
+              <DeliveryLocator
+                error={errors.neighborhoodId?.message}
+                onFound={(place) => {
+                  if (place.street && getValues("street").trim() === "") {
+                    setValue("street", `${place.street}, `);
+                  }
+                }}
+              />
+            </div>
             {pickup ? null : (
               <>
                 <Field label="Rua e número" error={errors.street?.message}>
@@ -263,23 +295,6 @@ function CheckoutFields({
                 </Field>
               </>
             )}
-            <Field label="Bairro ou retirada" error={errors.neighborhoodId?.message}>
-              {(field) => (
-                <Select
-                  {...field}
-                  {...register("neighborhoodId", {
-                    onChange: (event) => setNeighborhood(storeId, event.target.value),
-                  })}
-                >
-                  <option value="">Selecione</option>
-                  {delivery.neighborhoods.map((item) => (
-                    <option key={item.id} value={item.id}>
-                      {item.name} · {item.fee === 0 ? "grátis" : formatPrice(item.fee)}
-                    </option>
-                  ))}
-                </Select>
-              )}
-            </Field>
           </div>
         </Step>
 

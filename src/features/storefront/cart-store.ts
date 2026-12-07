@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
+import type { Place } from "@/lib/delivery-area";
 import { lineKey, type CartLine } from "@/lib/pricing";
 
 /** What the customer already told us in the cart, carried into the checkout. */
@@ -37,6 +38,8 @@ type CartState = {
   carts: Record<string, CartLine[]>;
   couponCodes: Record<string, string>;
   neighborhoodIds: Record<string, string>;
+  /** Where each order goes, as found from the postcode the customer typed. */
+  places: Record<string, Place>;
   drafts: Record<string, OrderDraft>;
   /** Adds an extra to a line that is already in the cart. */
   addAddOn: (storeId: string, key: string, addOnId: string) => void;
@@ -46,6 +49,7 @@ type CartState = {
   remove: (storeId: string, key: string) => void;
   setCoupon: (storeId: string, code: string | null) => void;
   setNeighborhood: (storeId: string, neighborhoodId: string) => void;
+  setPlace: (storeId: string, place: Place | null) => void;
   clear: (storeId: string) => void;
 };
 
@@ -61,6 +65,7 @@ export const useCartStore = create<CartState>()(
       carts: {},
       couponCodes: {},
       neighborhoodIds: {},
+      places: {},
       drafts: {},
       addAddOn: (storeId, key, addOnId) =>
         set((state) => {
@@ -124,6 +129,10 @@ export const useCartStore = create<CartState>()(
       setNeighborhood: (storeId, neighborhoodId) =>
         set((state) => ({
           neighborhoodIds: { ...state.neighborhoodIds, [storeId]: neighborhoodId },
+        })),
+      setPlace: (storeId, place) =>
+        set((state) => ({
+          places: place ? { ...state.places, [storeId]: place } : without(state.places, storeId),
         })),
       clear: (storeId) =>
         set((state) => ({

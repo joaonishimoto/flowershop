@@ -1,6 +1,8 @@
 "use client";
 
-import { createContext, use, type ReactNode } from "react";
+import { createContext, use, useMemo, type ReactNode } from "react";
+
+import { applyDeliveryEdit, useDashboardStore } from "@/features/dashboard/dashboard-store";
 
 import type { StorefrontData } from "./use-priced-cart";
 
@@ -14,7 +16,13 @@ export function StorefrontProvider({
   data: StorefrontData;
   children: ReactNode;
 }) {
-  return <StorefrontContext value={data}>{children}</StorefrontContext>;
+  // The delivery rules the shop saved in its panel replace the sample ones.
+  const edit = useDashboardStore((state) => state.deliveryEdits[data.storeId]);
+  const live = useMemo(
+    () => (edit ? { ...data, delivery: applyDeliveryEdit(data.delivery, edit) } : data),
+    [data, edit],
+  );
+  return <StorefrontContext value={live}>{children}</StorefrontContext>;
 }
 
 export function useStorefront(): StorefrontData {

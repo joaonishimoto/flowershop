@@ -8,10 +8,11 @@ import { Field } from "@/design-system/components/field";
 import { Input, Textarea } from "@/design-system/components/input";
 import { Select } from "@/design-system/components/select";
 import { buildDeliveryDays, pickDeliveryDate } from "@/lib/delivery-days";
-import { formatDayMonth, formatLongDate, formatPriceShort, formatWeekday } from "@/lib/format";
+import { formatDayMonth, formatLongDate, formatWeekday } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 
 import { useCartStore, useOrderDraft } from "./cart-store";
+import { DeliveryLocator } from "./delivery-locator";
 import { useStorefront } from "./storefront-provider";
 
 const CARD_MAX_LENGTH = 240;
@@ -52,7 +53,6 @@ export function OrderDraftForm() {
   const draft = useOrderDraft(storeId);
   const neighborhoodId = useCartStore((state) => state.neighborhoodIds[storeId]) ?? "";
   const saveDraft = useCartStore((state) => state.saveDraft);
-  const setNeighborhood = useCartStore((state) => state.setNeighborhood);
   const now = useNow();
   const [pickingOther, setPickingOther] = useState(false);
 
@@ -150,22 +150,7 @@ export function OrderDraftForm() {
             </Select>
           )}
         </Field>
-        <Field label="Região">
-          {(control) => (
-            <Select
-              {...control}
-              value={neighborhoodId}
-              onChange={(event) => setNeighborhood(storeId, event.target.value)}
-            >
-              <option value="">Escolha a região</option>
-              {delivery.neighborhoods.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} · {item.fee === 0 ? "grátis" : formatPriceShort(item.fee)}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <DeliveryLocator />
         {pickup ? null : (
           <Field label="Endereço de entrega">
             {(control) => (
@@ -174,7 +159,7 @@ export function OrderDraftForm() {
                 value={draft.street}
                 onChange={(event) => save({ street: event.target.value })}
                 autoComplete="street-address"
-                placeholder="Rua, número, bairro, apto"
+                placeholder="Rua, número, apto"
               />
             )}
           </Field>

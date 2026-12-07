@@ -67,8 +67,9 @@ export function SettingsScreen() {
       </Tabs>
       {section === "link" || section === "vitrine" ? null : (
         <Alert tone="info" title="Fica salvo neste navegador">
-          Nesta versão de demonstração as mudanças valem para o painel. Elas chegam à vitrine quando
-          o sistema tiver servidor.
+          {section === "entrega"
+            ? "Nesta versão de demonstração a entrega vale para o painel e para a vitrine aberta neste navegador. Ela chega aos clientes quando o sistema tiver servidor."
+            : "Nesta versão de demonstração as mudanças valem para o painel. Elas chegam à vitrine quando o sistema tiver servidor."}
         </Alert>
       )}
     </Screen>

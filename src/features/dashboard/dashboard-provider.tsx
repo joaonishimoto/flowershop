@@ -23,7 +23,7 @@ import { useOrdersStore } from "@/features/orders/orders-store";
 import { useCartStore } from "@/features/storefront/cart-store";
 import { toIsoDay } from "@/lib/delivery-days";
 
-import { useDashboardStore } from "./dashboard-store";
+import { applyDeliveryEdit, useDashboardStore } from "./dashboard-store";
 
 type Loaded = {
   storeId: string;
@@ -176,24 +176,7 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
       ...loaded.products.map((product) => productEdits[product.id] ?? product),
     ];
 
-    const edit = deliveryEdits[store.id];
-    const delivery: DeliveryConfig = edit
-      ? {
-          ...loaded.delivery,
-          sameDayCutoffHour: edit.sameDayCutoffHour,
-          closedWeekdays: edit.closedWeekdays,
-          slots: loaded.delivery.slots.map((slot) => ({
-            ...slot,
-            available: slot.available && !edit.slotsOff?.includes(slot.id),
-          })),
-          neighborhoods: edit.areas
-            ? [...loaded.delivery.neighborhoods.filter((item) => item.pickup), ...edit.areas]
-            : loaded.delivery.neighborhoods.map((item) => ({
-                ...item,
-                fee: edit.fees[item.id] ?? item.fee,
-              })),
-        }
-      : loaded.delivery;
+    const delivery = applyDeliveryEdit(loaded.delivery, deliveryEdits[store.id]);
 
     return {
       ...base,
