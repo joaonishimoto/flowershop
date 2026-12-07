@@ -32,14 +32,14 @@ function Queues({ orders, now, today }: { orders: Order[]; now: Date; today: str
             <Link
               href={`${routes.dashboardOrders}?${queue === "atrasados" || queue === "a-pagar" ? "filtro" : "fila"}=${queue}`}
               className={cn(
-                // Coloured cards without the strong border: the fill alone marks what is urgent.
+                // Solid like the sidebar badge (same colour and contrast), without a border.
                 "flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg p-3 focus-ring transition-colors duration-fast",
                 count === 0 && "bg-surface text-text-muted hover:bg-surface-sunken",
                 count > 0 &&
                   (queue === "atrasados"
-                    ? "bg-danger-subtle text-danger"
+                    ? "bg-danger text-text-inverse hover:opacity-90"
                     : queue === "novos"
-                      ? "bg-accent-subtle text-accent-text"
+                      ? "bg-accent-solid text-on-accent-solid hover:opacity-90"
                       : "bg-surface text-text hover:bg-surface-sunken"),
               )}
             >
