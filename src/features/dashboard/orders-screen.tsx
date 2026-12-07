@@ -120,7 +120,7 @@ export function OrdersScreen() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="Buscar pedido"
-              aria-label="Buscar pedidos por número, nome ou bairro"
+              aria-label="Buscar pedidos por número, nome ou região"
               className="pl-9"
             />
           </div>

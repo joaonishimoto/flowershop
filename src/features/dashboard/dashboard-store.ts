@@ -18,7 +18,13 @@ export type DeliveryEdit = {
   closedWeekdays: number[];
   /** Delivery fee in cents, by neighbourhood id. */
   fees: Record<string, number>;
+  /** The areas the shop delivers to, when it added, renamed or removed one. */
+  areas?: { id: string; name: string; fee: number }[];
+  /** Delivery windows the shop is not using, by slot id. */
+  slotsOff?: string[];
 };
+/** What the shop says about itself, changed in the settings. */
+export type StoreEdit = { name: string; tagline: string; city: string; whatsapp: string };
 export type FirstSteps = { storefrontOpened?: boolean; linkShared?: boolean };
 type Register = { openedAt: string; openingAmount: number } | null;
 /** How the last day ended: what the drawer should hold against what was counted. */
@@ -43,6 +49,7 @@ type DashboardState = {
   closings: Record<string, Closing>;
   themeDrafts: Record<string, ThemeDraft>;
   deliveryEdits: Record<string, DeliveryEdit>;
+  storeEdits: Record<string, StoreEdit>;
   /** Plays a short sound when an order comes in. */
   newOrderSound: boolean;
   /** First steps a new store has taken that leave no other trace, by store id. */
@@ -68,6 +75,7 @@ type DashboardState = {
   saveThemeDraft: (storeId: string, draft: ThemeDraft) => void;
   resetThemeDraft: (storeId: string) => void;
   saveDeliveryEdit: (storeId: string, edit: DeliveryEdit) => void;
+  saveStoreEdit: (storeId: string, edit: StoreEdit) => void;
 };
 
 /**
@@ -88,6 +96,7 @@ export const useDashboardStore = create<DashboardState>()(
       closings: {},
       themeDrafts: {},
       deliveryEdits: {},
+      storeEdits: {},
       newOrderSound: false,
       firstSteps: {},
       messageTemplates: {},
@@ -161,6 +170,8 @@ export const useDashboardStore = create<DashboardState>()(
         })),
       saveDeliveryEdit: (storeId, edit) =>
         set((state) => ({ deliveryEdits: { ...state.deliveryEdits, [storeId]: edit } })),
+      saveStoreEdit: (storeId, edit) =>
+        set((state) => ({ storeEdits: { ...state.storeEdits, [storeId]: edit } })),
     }),
     { name: "flowershop:dashboard", skipHydration: true },
   ),

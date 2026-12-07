@@ -11,6 +11,8 @@ export const storeSchema = z.object({
   name: z.string().min(1),
   tagline: z.string(),
   city: z.string(),
+  /** The shop's own WhatsApp, with area code. Customers write to it from the storefront. */
+  whatsapp: z.string().optional(),
   themeId: z.string().min(1),
   plan: z.enum(storePlans),
   status: z.enum(storeStatuses),

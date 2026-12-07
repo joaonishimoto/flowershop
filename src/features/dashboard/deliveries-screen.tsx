@@ -160,7 +160,7 @@ export function DeliveriesScreen() {
         <EmptyState
           icon={Truck}
           title="Nenhuma entrega neste dia"
-          description="As entregas e retiradas marcadas aparecem aqui, separadas por horário e por bairro."
+          description="As entregas e retiradas marcadas aparecem aqui, separadas por horário e por região."
         />
       ) : (
         windows.map((window) => {

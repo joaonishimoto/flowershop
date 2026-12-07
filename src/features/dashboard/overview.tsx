@@ -346,7 +346,7 @@ function FirstSteps() {
       detail: "Taxas por região, horário limite e dias sem entrega.",
       action: (
         <Link
-          href={routes.dashboardSettings}
+          href={`${routes.dashboardSettings}?aba=entrega`}
           className={buttonVariants({ variant: "secondary", size: "sm" })}
         >
           Definir entrega
@@ -359,7 +359,7 @@ function FirstSteps() {
       detail: "Cores e fonte da vitrine com a cara da loja.",
       action: (
         <Link
-          href={routes.dashboardSettings}
+          href={`${routes.dashboardSettings}?aba=marca`}
           className={buttonVariants({ variant: "secondary", size: "sm" })}
         >
           Ajustar marca
@@ -477,7 +477,17 @@ export function Overview() {
         <Today orders={orders} today={today} />
       </Section>
 
-      <Section title="Vender de novo">
+      <Section
+        title="Vender de novo"
+        action={
+          <Link
+            href={`${routes.dashboardCustomers}?filtro=inactive`}
+            className="rounded-sm text-body-sm font-semibold underline underline-offset-4 focus-ring"
+          >
+            Clientes para chamar de volta
+          </Link>
+        }
+      >
         <SellAgain today={today} />
       </Section>
 
