@@ -7,13 +7,14 @@ const firstName = (name: string) => name.split(" ")[0];
 /** The moments the shop writes to a customer about an order. */
 export const orderMoments = ["confirmed", "out", "delivered"] as const;
 export type OrderMoment = (typeof orderMoments)[number];
-export type MessageKey = OrderMoment | "reminder";
+export type MessageKey = OrderMoment | "reminder" | "comeback";
 
 export const messageLabel: Record<MessageKey, string> = {
   confirmed: "Pedido confirmado",
   out: "Saiu para entrega",
   delivered: "Entregue",
   reminder: "Data chegando",
+  comeback: "Faz tempo que não compra",
 };
 
 /** Words in braces are filled in for each customer and order. */
@@ -25,6 +26,8 @@ export const defaultMessages: Record<MessageKey, string> = {
     "Oi, {nome}! O pedido Nº {pedido} foi entregue a {para}. Obrigado por comprar com a {loja}!",
   reminder:
     "Oi, {nome}! Aqui é da {loja}. Vi que o {data} está chegando, dia {dia}. Quer que eu já deixe as flores reservadas?",
+  comeback:
+    "Oi, {nome}! Aqui é da {loja}. Faz um tempo que você não passa por aqui. Chegaram flores novas esta semana, quer que eu te mostre?",
 };
 
 export const messagePlaceholders: Record<MessageKey, string[]> = {
@@ -32,6 +35,7 @@ export const messagePlaceholders: Record<MessageKey, string[]> = {
   out: ["nome", "pedido", "saiu"],
   delivered: ["nome", "pedido", "para", "loja"],
   reminder: ["nome", "loja", "data", "dia"],
+  comeback: ["nome", "loja"],
 };
 
 export function fillMessage(template: string, values: Record<string, string>): string {
@@ -75,6 +79,18 @@ export function reminderMessage(
     loja: storeName,
     data: date.label.charAt(0).toLowerCase() + date.label.slice(1),
     dia: formatDayMonth(date.date),
+  });
+}
+
+/** What the shop writes to a customer who has not bought for a while, or just to say hello. */
+export function comebackMessage(
+  customer: Pick<Customer, "name">,
+  storeName: string,
+  templates: Templates = {},
+): string {
+  return fillMessage(templates.comeback ?? defaultMessages.comeback, {
+    nome: firstName(customer.name),
+    loja: storeName,
   });
 }
 

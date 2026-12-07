@@ -21,6 +21,13 @@ const dayOffsets = [
   -7, -7, -6, -6, -5, -5, -4, -4, -4, -3, -3, -2, -2, -2, -1, -1, -1, -1, 0, 0, 0, 0, 0, 0, 1, 1, 1,
   2, 2, 3,
 ];
+/**
+ * Older single orders, in days before today, from customers who have not come
+ * back: the ones the shop wants to call again.
+ */
+const oldOffsets = [-200, -131, -96, -72, -64];
+/** How many customers keep buying. The others only show up in the old orders. */
+const REGULARS = 11;
 /** Steps of today's orders, by where the clock is against their delivery window. */
 const duringWindow: OrderStatus[] = ["out_for_delivery", "ready", "in_production", "in_production"];
 const beforeWindow: OrderStatus[] = ["in_production", "new", "new"];
@@ -63,15 +70,24 @@ export function buildMockOrders(storeId: string, now: Date): Order[] {
   if (mockStores.find((store) => store.id === storeId)?.status === "trial") return [];
 
   const todayTurns = new Map<string, number>();
+  const regulars = customers.slice(0, REGULARS);
+  const gone = customers.slice(REGULARS);
 
-  return dayOffsets.map((offset, index) => {
-    const product = products[(index * 5 + 1) % products.length];
-    const extra = products[(index * 3 + 2) % products.length];
-    const customer = customers[(index * 4 + 3) % customers.length];
-    const size = product.sizes[index % 3];
-    const withExtra = index % 4 === 0;
-    const slot = config.slots[index % 2];
-    const hood = config.neighborhoods[index % config.neighborhoods.length];
+  return [...oldOffsets.slice(0, gone.length + 1), ...dayOffsets].map((offset, position, all) => {
+    // The recent orders keep the same numbers and contents with or without the old ones.
+    const index = position - (all.length - dayOffsets.length);
+    const old = index < 0;
+    const turn = old ? position : index;
+    const product = products[(turn * 5 + 1) % products.length];
+    const extra = products[(turn * 3 + 2) % products.length];
+    // The first of the lapsed customers bought twice, the others once.
+    const customer = old
+      ? gone[Math.max(position - 1, 0) % gone.length]
+      : regulars[(index * 4 + 3) % regulars.length];
+    const size = product.sizes[turn % 3];
+    const withExtra = !old && index % 4 === 0;
+    const slot = config.slots[turn % 2];
+    const hood = config.neighborhoods[turn % config.neighborhoods.length];
     const day = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
 
     const items = [
@@ -103,34 +119,34 @@ export function buildMockOrders(storeId: string, now: Date): Order[] {
           ? "new"
           : todayStatus(now, slot.window, todayTurns.get(slot.window) ?? 0);
     if (offset === 0) todayTurns.set(slot.window, (todayTurns.get(slot.window) ?? 0) + 1);
-    const pickup = index % 7 === 5;
+    const pickup = !old && index % 7 === 5;
     const fee = pickup ? 0 : hood.fee;
 
     return orderSchema.parse({
-      id: `${storeId}-order-${index + 1}`,
+      id: old ? `${storeId}-order-old-${position + 1}` : `${storeId}-order-${index + 1}`,
       storeId,
       number: 1043 - dayOffsets.length + index,
       // An order collected at the shop waits ready: it never goes out on the road.
       status: pickup && status === "out_for_delivery" ? "ready" : status,
       buyerName: customer.name,
       buyerPhone: customer.phone,
-      recipientName: `${recipients[index % recipients.length]} ${customer.name.split(" ")[1]}`,
+      recipientName: `${recipients[turn % recipients.length]} ${customer.name.split(" ")[1]}`,
       neighborhood: pickup ? "Retirada na loja" : hood.name,
-      address: pickup ? undefined : `Rua das Acácias, ${120 + index * 7}`,
+      address: pickup ? undefined : `Rua das Acácias, ${120 + turn * 7}`,
       fulfillment: pickup ? "pickup" : "delivery",
-      source: index % 5 === 4 ? "whatsapp" : "storefront",
+      source: turn % 5 === 4 ? "whatsapp" : "storefront",
       deliveryDate: toIsoDay(day),
       deliveryWindow: slot.window,
       items,
       total: subtotal + fee,
       deliveryFee: fee,
       discount: 0,
-      cardMessage: messages[index % messages.length],
-      anonymous: index % 9 === 0,
-      paymentMethod: index % 3 === 0 ? "card" : "pix",
+      cardMessage: messages[turn % messages.length],
+      anonymous: !old && index % 9 === 0,
+      paymentMethod: turn % 3 === 0 ? "card" : "pix",
       // Some orders for the next days still wait for the Pix.
       paid: !(offset > 0 && index % 3 === 2),
-      createdAt: createdAt(now, offset, index).toISOString(),
+      createdAt: createdAt(now, offset, turn).toISOString(),
     });
   });
 }

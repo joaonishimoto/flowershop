@@ -1,7 +1,8 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Package, Plus, Trash2 } from "lucide-react";
+import { ImagePlus, Package, Plus, Trash2 } from "lucide-react";
+import { useRef, useState, type ReactNode } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
@@ -22,8 +23,10 @@ import { toast } from "@/design-system/components/toast";
 import type { AddOn } from "@/data/schemas/store-config";
 import { bundleChoices, bundleChoiceValue, parseBundleChoice } from "@/lib/bundles";
 import { formatPrice, formatPriceInput, parsePrice } from "@/lib/format";
+import { readPhoto } from "@/lib/read-photo";
 
 import { useDashboardStore } from "./dashboard-store";
+import { ProductThumb } from "./product-thumb";
 
 const price = (message: string) =>
   z.string().refine((value) => parsePrice(value) !== null, message);
@@ -97,6 +100,16 @@ const toValues = (product: Product | null): FormValues => ({
 
 const emptyItem = { choice: "", quantity: "1" };
 
+/** One short block of the form, so the essentials read first and the rest can wait. */
+function Block({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4 border-t border-border pt-5 first:border-t-0 first:pt-0">
+      <h3 className="text-body-sm font-semibold text-text-muted">{title}</h3>
+      {children}
+    </section>
+  );
+}
+
 type FormProps = {
   storeId: string;
   product: Product | null;
@@ -115,6 +128,10 @@ function Form({ storeId, product, products, addOns, onDone }: FormProps) {
     setValue,
     formState: { errors },
   } = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues: toValues(product) });
+  const [photo, setPhoto] = useState(product?.image?.src ?? null);
+  const [photoError, setPhotoError] = useState(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const name = useWatch({ control, name: "name" });
   const sizes = useFieldArray({ control, name: "sizes" });
   const items = useFieldArray({ control, name: "bundleItems" });
   const isBundle = useWatch({ control, name: "isBundle" });
@@ -137,6 +154,7 @@ function Form({ storeId, product, products, addOns, onDone }: FormProps) {
       name: values.name,
       description: values.description,
       type: values.type,
+      image: photo ? { src: photo, alt: values.name } : undefined,
       price: parsePrice(values.price) ?? 0,
       // A package is sold as it is: its items already say which size goes in.
       sizes: values.isBundle
@@ -177,13 +195,75 @@ function Form({ storeId, product, products, addOns, onDone }: FormProps) {
       }
     >
       <form id="product-form" onSubmit={submit} noValidate className="flex flex-col gap-5">
-        <Field label="Nome" error={errors.name?.message}>
-          {(field) => <Input {...field} {...register("name")} />}
-        </Field>
-        <Field label="Descrição" optional>
-          {(field) => <Textarea {...field} {...register("description")} />}
-        </Field>
-        <div className="grid grid-cols-2 gap-3">
+        <Block title="O essencial">
+          <div className="flex items-center gap-3">
+            <ProductThumb image={photo ? { src: photo, alt: "" } : undefined} size="lg" />
+            <div className="flex min-w-0 flex-col items-start gap-1.5">
+              <input
+                ref={fileInput}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = "";
+                  if (!file) return;
+                  readPhoto(file).then(
+                    (src) => {
+                      setPhoto(src);
+                      setPhotoError(false);
+                    },
+                    () => setPhotoError(true),
+                  );
+                }}
+              />
+              <div className="flex flex-wrap gap-2">
+                <Button variant="secondary" size="sm" onClick={() => fileInput.current?.click()}>
+                  <ImagePlus aria-hidden />
+                  {photo ? "Trocar a foto" : "Escolher uma foto"}
+                </Button>
+                {photo ? (
+                  <Button variant="ghost" size="sm" onClick={() => setPhoto(null)}>
+                    Tirar a foto
+                  </Button>
+                ) : null}
+              </div>
+              <p role={photoError ? "alert" : undefined} className="text-body-sm text-text-muted">
+                {photoError
+                  ? "Não deu para abrir esta foto. Tente outra."
+                  : photo
+                    ? `Foto de ${name || "produto"} na vitrine.`
+                    : "Produto com foto vende mais. Pode ser tirada no celular."}
+              </p>
+            </div>
+          </div>
+          <Field label="Nome" error={errors.name?.message}>
+            {(field) => <Input {...field} {...register("name")} />}
+          </Field>
+          <Field
+            label={isBundle ? "Preço do pacote (R$)" : "Preço (R$)"}
+            error={errors.price?.message}
+          >
+            {(field) => <Input {...field} inputMode="decimal" {...register("price")} />}
+          </Field>
+          <Controller
+            control={control}
+            name="available"
+            render={({ field }) => (
+              <Checkbox
+                label="À venda na vitrine"
+                description="Desmarque quando acabar. O produto aparece como esgotado."
+                checked={field.value}
+                onCheckedChange={(checked) => field.onChange(checked === true)}
+              />
+            )}
+          />
+        </Block>
+
+        <Block title="Detalhes">
+          <Field label="Descrição" optional>
+            {(field) => <Textarea {...field} {...register("description")} />}
+          </Field>
           <Field label="Tipo">
             {(field) => (
               <Select {...field} {...register("type")}>
@@ -195,225 +275,221 @@ function Form({ storeId, product, products, addOns, onDone }: FormProps) {
               </Select>
             )}
           </Field>
-          <Field
-            label={isBundle ? "Preço do pacote (R$)" : "Preço (R$)"}
-            error={errors.price?.message}
-          >
-            {(field) => <Input {...field} inputMode="decimal" {...register("price")} />}
-          </Field>
-        </div>
 
-        <Controller
-          control={control}
-          name="isBundle"
-          render={({ field }) => (
-            <Checkbox
-              label="É um pacote de produtos"
-              description="Junta produtos e adicionais que você já vende, por um preço só."
-              checked={field.value}
-              onCheckedChange={(checked) => {
-                field.onChange(checked === true);
-                if (checked === true && items.fields.length === 0) {
-                  items.replace([emptyItem, emptyItem]);
-                }
-              }}
-            />
-          )}
-        />
+          <Controller
+            control={control}
+            name="isBundle"
+            render={({ field }) => (
+              <Checkbox
+                label="É um pacote de produtos"
+                description="Junta produtos e adicionais que você já vende, por um preço só."
+                checked={field.value}
+                onCheckedChange={(checked) => {
+                  field.onChange(checked === true);
+                  if (checked === true && items.fields.length === 0) {
+                    items.replace([emptyItem, emptyItem]);
+                  }
+                }}
+              />
+            )}
+          />
 
-        {isBundle ? (
-          <fieldset className="flex min-w-0 flex-col gap-2">
-            <legend className="mb-1.5 flex items-center gap-2 text-body-sm font-semibold">
-              <Package className="size-4 text-text-muted" aria-hidden />
-              Itens do pacote
-            </legend>
-            {items.fields.map((item, index) => (
-              <div key={item.id} className="flex items-start gap-2">
-                <div className="min-w-0 flex-1">
-                  <Select
-                    aria-label={`Item ${index + 1} do pacote`}
-                    aria-invalid={
-                      errors.bundleItems && chosen[index]?.choice === "" ? true : undefined
-                    }
-                    {...register(`bundleItems.${index}.choice`)}
+          {isBundle ? (
+            <fieldset className="flex min-w-0 flex-col gap-2">
+              <legend className="mb-1.5 flex items-center gap-2 text-body-sm font-semibold">
+                <Package className="size-4 text-text-muted" aria-hidden />
+                Itens do pacote
+              </legend>
+              {items.fields.map((item, index) => (
+                <div key={item.id} className="flex items-start gap-2">
+                  <div className="min-w-0 flex-1">
+                    <Select
+                      aria-label={`Item ${index + 1} do pacote`}
+                      aria-invalid={
+                        errors.bundleItems && chosen[index]?.choice === "" ? true : undefined
+                      }
+                      {...register(`bundleItems.${index}.choice`)}
+                    >
+                      <option value="">Escolha um produto</option>
+                      {choices.map((choice) => (
+                        <option key={choice.value} value={choice.value}>
+                          {`${choice.label} · ${formatPrice(choice.price)}`}
+                        </option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="w-16">
+                    <Input
+                      aria-label={`Quantidade do item ${index + 1}`}
+                      inputMode="numeric"
+                      className="text-center"
+                      {...register(`bundleItems.${index}.quantity`)}
+                    />
+                  </div>
+                  <Button
+                    variant="ghost"
+                    className="w-(--c-control-height-md) shrink-0 px-0"
+                    aria-label={`Remover o item ${index + 1} do pacote`}
+                    onClick={() => items.remove(index)}
                   >
-                    <option value="">Escolha um produto</option>
-                    {choices.map((choice) => (
-                      <option key={choice.value} value={choice.value}>
-                        {`${choice.label} · ${formatPrice(choice.price)}`}
-                      </option>
-                    ))}
-                  </Select>
+                    <Trash2 aria-hidden />
+                  </Button>
                 </div>
-                <div className="w-16">
+              ))}
+              {errors.bundleItems ? (
+                <p role="alert" className="text-body-sm text-danger">
+                  {errors.bundleItems.message ?? errors.bundleItems.root?.message}
+                </p>
+              ) : null}
+              <Button
+                variant="secondary"
+                size="sm"
+                className="self-start"
+                onClick={() => items.append(emptyItem)}
+              >
+                <Plus aria-hidden />
+                Adicionar item
+              </Button>
+
+              <div
+                aria-live="polite"
+                className="mt-1 flex flex-col gap-1 rounded-md bg-surface-sunken p-3 text-body-sm"
+              >
+                <p className="flex items-center justify-between gap-3">
+                  <span className="text-text-muted">Soma dos itens</span>
+                  <strong className="tabular-nums">{formatPrice(sum)}</strong>
+                </p>
+                {sum > 0 && bundlePrice !== null ? (
+                  <p className="flex items-center justify-between gap-3">
+                    <span className="text-text-muted">
+                      {saving > 0
+                        ? `Desconto do pacote (${Math.round((saving / sum) * 100)}%)`
+                        : saving < 0
+                          ? "O pacote está mais caro que os itens separados"
+                          : "Sem desconto no pacote"}
+                    </span>
+                    {saving !== 0 ? (
+                      <strong className="tabular-nums">{formatPrice(Math.abs(saving))}</strong>
+                    ) : null}
+                  </p>
+                ) : null}
+                {sum > 0 && bundlePrice !== sum ? (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="self-start"
+                    onClick={() =>
+                      setValue("price", formatPriceInput(sum), { shouldValidate: true })
+                    }
+                  >
+                    Usar a soma como preço
+                  </Button>
+                ) : null}
+              </div>
+            </fieldset>
+          ) : null}
+
+          <fieldset className={isBundle ? "hidden" : "flex flex-col gap-2"}>
+            <legend className="mb-1.5 text-body-sm font-semibold">
+              Tamanhos <span className="font-normal text-text-muted">(opcional)</span>
+            </legend>
+            {sizes.fields.map((size, index) => (
+              <div key={size.id} className="flex items-start gap-2">
+                <div className="min-w-0 flex-1">
                   <Input
-                    aria-label={`Quantidade do item ${index + 1}`}
-                    inputMode="numeric"
-                    className="text-center"
-                    {...register(`bundleItems.${index}.quantity`)}
+                    aria-label={`Nome do tamanho ${index + 1}`}
+                    placeholder="Grande"
+                    aria-invalid={errors.sizes?.[index]?.label ? true : undefined}
+                    {...register(`sizes.${index}.label`)}
+                  />
+                </div>
+                <div className="w-28">
+                  <Input
+                    aria-label={`Acréscimo do tamanho ${index + 1}, em reais`}
+                    placeholder="+ 40,00"
+                    inputMode="decimal"
+                    aria-invalid={errors.sizes?.[index]?.priceDelta ? true : undefined}
+                    {...register(`sizes.${index}.priceDelta`)}
                   />
                 </div>
                 <Button
                   variant="ghost"
                   className="w-(--c-control-height-md) shrink-0 px-0"
-                  aria-label={`Remover o item ${index + 1} do pacote`}
-                  onClick={() => items.remove(index)}
+                  aria-label={`Remover o tamanho ${index + 1}`}
+                  onClick={() => sizes.remove(index)}
                 >
                   <Trash2 aria-hidden />
                 </Button>
               </div>
             ))}
-            {errors.bundleItems ? (
+            {errors.sizes ? (
               <p role="alert" className="text-body-sm text-danger">
-                {errors.bundleItems.message ?? errors.bundleItems.root?.message}
+                Preencha o nome e o acréscimo de cada tamanho, como 40,00.
               </p>
             ) : null}
             <Button
               variant="secondary"
               size="sm"
               className="self-start"
-              onClick={() => items.append(emptyItem)}
+              onClick={() =>
+                sizes.append({ id: `size-${crypto.randomUUID()}`, label: "", priceDelta: "0,00" })
+              }
             >
               <Plus aria-hidden />
-              Adicionar item
+              Adicionar tamanho
             </Button>
-
-            <div
-              aria-live="polite"
-              className="mt-1 flex flex-col gap-1 rounded-md bg-surface-sunken p-3 text-body-sm"
-            >
-              <p className="flex items-center justify-between gap-3">
-                <span className="text-text-muted">Soma dos itens</span>
-                <strong className="tabular-nums">{formatPrice(sum)}</strong>
-              </p>
-              {sum > 0 && bundlePrice !== null ? (
-                <p className="flex items-center justify-between gap-3">
-                  <span className="text-text-muted">
-                    {saving > 0
-                      ? `Desconto do pacote (${Math.round((saving / sum) * 100)}%)`
-                      : saving < 0
-                        ? "O pacote está mais caro que os itens separados"
-                        : "Sem desconto no pacote"}
-                  </span>
-                  {saving !== 0 ? (
-                    <strong className="tabular-nums">{formatPrice(Math.abs(saving))}</strong>
-                  ) : null}
-                </p>
-              ) : null}
-              {sum > 0 && bundlePrice !== sum ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  className="self-start"
-                  onClick={() => setValue("price", formatPriceInput(sum), { shouldValidate: true })}
-                >
-                  Usar a soma como preço
-                </Button>
-              ) : null}
-            </div>
           </fieldset>
-        ) : null}
+        </Block>
 
-        <fieldset className={isBundle ? "hidden" : "flex flex-col gap-2"}>
-          <legend className="mb-1.5 text-body-sm font-semibold">
-            Tamanhos <span className="font-normal text-text-muted">(opcional)</span>
-          </legend>
-          {sizes.fields.map((size, index) => (
-            <div key={size.id} className="flex items-start gap-2">
-              <div className="min-w-0 flex-1">
-                <Input
-                  aria-label={`Nome do tamanho ${index + 1}`}
-                  placeholder="Grande"
-                  aria-invalid={errors.sizes?.[index]?.label ? true : undefined}
-                  {...register(`sizes.${index}.label`)}
-                />
-              </div>
-              <div className="w-28">
-                <Input
-                  aria-label={`Acréscimo do tamanho ${index + 1}, em reais`}
-                  placeholder="+ 40,00"
-                  inputMode="decimal"
-                  aria-invalid={errors.sizes?.[index]?.priceDelta ? true : undefined}
-                  {...register(`sizes.${index}.priceDelta`)}
-                />
-              </div>
-              <Button
-                variant="ghost"
-                className="w-(--c-control-height-md) shrink-0 px-0"
-                aria-label={`Remover o tamanho ${index + 1}`}
-                onClick={() => sizes.remove(index)}
-              >
-                <Trash2 aria-hidden />
-              </Button>
-            </div>
-          ))}
-          {errors.sizes ? (
-            <p role="alert" className="text-body-sm text-danger">
-              Preencha o nome e o acréscimo de cada tamanho, como 40,00.
-            </p>
-          ) : null}
-          <Button
-            variant="secondary"
-            size="sm"
-            className="self-start"
-            onClick={() =>
-              sizes.append({ id: `size-${crypto.randomUUID()}`, label: "", priceDelta: "0,00" })
-            }
-          >
-            <Plus aria-hidden />
-            Adicionar tamanho
-          </Button>
-        </fieldset>
-
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-body-sm font-semibold">Ocasiões</legend>
-          <Controller
-            control={control}
-            name="occasions"
-            render={({ field }) => (
-              <div className="grid grid-cols-2 gap-2">
-                {occasions.map((occasion) => (
-                  <Checkbox
-                    key={occasion}
-                    label={occasionLabel[occasion]}
-                    checked={field.value.includes(occasion)}
-                    onCheckedChange={(checked) =>
-                      field.onChange(
-                        checked === true
-                          ? [...field.value, occasion]
-                          : field.value.filter((item) => item !== occasion),
-                      )
-                    }
-                  />
-                ))}
-              </div>
-            )}
-          />
-        </fieldset>
-
-        <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-body-sm font-semibold">Na vitrine</legend>
-          {(
-            [
-              ["available", "Disponível para venda"],
-              ["sameDayDelivery", "Entrega no mesmo dia"],
-              ["bestSeller", "Destacar como mais vendido"],
-            ] as const
-          ).map(([name, label]) => (
+        <Block title="Na vitrine">
+          <fieldset className="flex flex-col gap-2">
+            <legend className="mb-1.5 text-body-sm font-semibold">Ocasiões</legend>
             <Controller
-              key={name}
               control={control}
-              name={name}
+              name="occasions"
               render={({ field }) => (
-                <Checkbox
-                  label={label}
-                  checked={field.value}
-                  onCheckedChange={(checked) => field.onChange(checked === true)}
-                />
+                <div className="grid grid-cols-2 gap-2">
+                  {occasions.map((occasion) => (
+                    <Checkbox
+                      key={occasion}
+                      label={occasionLabel[occasion]}
+                      checked={field.value.includes(occasion)}
+                      onCheckedChange={(checked) =>
+                        field.onChange(
+                          checked === true
+                            ? [...field.value, occasion]
+                            : field.value.filter((item) => item !== occasion),
+                        )
+                      }
+                    />
+                  ))}
+                </div>
               )}
             />
-          ))}
-        </fieldset>
+          </fieldset>
+
+          <div className="flex flex-col gap-2">
+            {(
+              [
+                ["sameDayDelivery", "Entrega no mesmo dia"],
+                ["bestSeller", "Destacar como mais vendido"],
+              ] as const
+            ).map(([name, label]) => (
+              <Controller
+                key={name}
+                control={control}
+                name={name}
+                render={({ field }) => (
+                  <Checkbox
+                    label={label}
+                    checked={field.value}
+                    onCheckedChange={(checked) => field.onChange(checked === true)}
+                  />
+                )}
+              />
+            ))}
+          </div>
+        </Block>
       </form>
     </SheetContent>
   );
