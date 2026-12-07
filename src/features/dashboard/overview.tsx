@@ -14,54 +14,10 @@ import { useNow } from "@/lib/use-now";
 
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
-import { Deadline } from "./deadline";
-import { advanceLabelFor, changePercent, compareSales, type SalesComparison } from "./metrics";
+import { changePercent, compareSales, type SalesComparison } from "./metrics";
 import { chime } from "./new-order-alert";
-import { useAdvanceOrder } from "./order-actions";
-import { countQueues, mostUrgent, queueLabel, queues } from "./order-queue";
+import { countQueues, queueLabel, queues } from "./order-queue";
 import { Screen, Section } from "./screen";
-
-/** The order with the closest deadline, with the button that moves it on. */
-function UrgentOrder({ order, now }: { order: Order; now: Date }) {
-  const advance = useAdvanceOrder();
-  const label = advanceLabelFor(order);
-
-  return (
-    <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-caption font-semibold text-text-muted">Mais urgente</span>
-          <Deadline order={order} now={now} />
-        </p>
-        <p className="truncate font-semibold">
-          <span className="font-mono text-body-sm font-normal text-text-muted">
-            Nº {order.number}{" "}
-          </span>
-          {order.items[0].name}
-          {order.items.length > 1 ? (
-            <span className="font-normal text-text-muted"> +{order.items.length - 1}</span>
-          ) : null}
-        </p>
-        <p className="truncate text-body-sm text-text-muted">
-          {order.recipientName} · {order.neighborhood}
-        </p>
-      </div>
-      <div className="flex shrink-0 gap-2">
-        <Link
-          href={`${routes.dashboardOrders}?pedido=${order.id}`}
-          className={cn(buttonVariants({ variant: "secondary" }), "flex-1 sm:flex-none")}
-        >
-          Abrir
-        </Link>
-        {label ? (
-          <Button className="flex-1 sm:flex-none" onClick={() => advance(order)}>
-            {label}
-          </Button>
-        ) : null}
-      </div>
-    </div>
-  );
-}
 
 /** What asks for action, each count a door to the list already filtered. */
 function Queues({ orders, now, today }: { orders: Order[]; now: Date; today: string }) {
@@ -292,19 +248,24 @@ function SoundToggle() {
   const setOn = useDashboardStore((state) => state.setNewOrderSound);
   const Icon = on ? Bell : BellOff;
 
+  const label = on ? "Som de pedido novo: ligado" : "Som de pedido novo: desligado";
+
   return (
     <Button
       variant="ghost"
-      size="sm"
+      // Only the bell: the words stay in the hint and for screen readers.
+      className={cn("w-(--c-control-height-md) px-0", on ? "text-brand-text" : "text-text-muted")}
       aria-pressed={on}
+      aria-label={label}
+      title={label}
       onClick={() => {
         setOn(!on);
         // Playing it once shows what it sounds like and lets the browser play it later.
         if (!on) chime();
+        toast(on ? "Som de pedido novo desligado" : "Som de pedido novo ligado");
       }}
     >
       <Icon aria-hidden />
-      {on ? "Som de pedido novo: ligado" : "Som de pedido novo: desligado"}
     </Button>
   );
 }
@@ -314,7 +275,6 @@ export function Overview() {
   const now = useNow();
   if (loading || !today || !now) return <Screen title="Início">{null}</Screen>;
 
-  const urgent = mostUrgent(orders);
   const open = orders.filter((order) => order.status !== "delivered").length;
 
   return (
@@ -322,16 +282,14 @@ export function Overview() {
       {orders.length === 0 ? <FirstSteps /> : null}
 
       <Section title="Agora">
-        {urgent ? (
-          <UrgentOrder order={urgent} now={now} />
-        ) : (
+        {open === 0 ? (
           <p className="flex items-center gap-2 rounded-lg border border-border bg-surface px-4 py-3 text-body-sm">
             <Check className="size-4 text-success" aria-hidden />
             {orders.length === 0
               ? "Nenhum pedido ainda. Os pedidos da vitrine aparecem aqui na hora."
               : "Tudo em dia: nenhum pedido aberto."}
           </p>
-        )}
+        ) : null}
         {open > 0 ? <Queues orders={orders} now={now} today={today} /> : null}
       </Section>
 
