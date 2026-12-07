@@ -80,9 +80,9 @@ function CouponForm({ data, applied }: { data: StorefrontData; applied: string |
 }
 
 export function CartView(loaded: StorefrontData) {
-  // The delivery rules come from the page's provider, which knows what the shop changed.
-  const { delivery } = useStorefront();
-  const data = { ...loaded, delivery };
+  // Delivery, products and extras come from the page's provider, which knows what the shop changed.
+  const { delivery, products, addOns } = useStorefront();
+  const data = { ...loaded, delivery, products, addOns };
   const { storeId, slug } = data;
   const cart = usePricedCart(data);
   const setQuantity = useCartStore((state) => state.setQuantity);
@@ -180,9 +180,11 @@ export function CartView(loaded: StorefrontData) {
             Continuar para a entrega
           </LinkButton>
         </OrderSummary>
-        <p className="text-center text-body-sm text-text-muted">
-          Cupom de exemplo: {delivery.coupons[0]?.code}
-        </p>
+        {delivery.coupons[0] ? (
+          <p className="text-center text-body-sm text-text-muted">
+            Cupom de exemplo: {delivery.coupons[0].code}
+          </p>
+        ) : null}
       </div>
     </div>
   );

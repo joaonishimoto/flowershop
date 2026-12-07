@@ -85,9 +85,9 @@ const paymentOptions = [
 
 /** Waits for the saved cart, so the form opens with what the customer already answered. */
 export function CheckoutForm(loaded: StorefrontData) {
-  // The delivery rules come from the page's provider, which knows what the shop changed.
-  const { delivery } = useStorefront();
-  const data = { ...loaded, delivery };
+  // Delivery, products and extras come from the page's provider, which knows what the shop changed.
+  const { delivery, products, addOns } = useStorefront();
+  const data = { ...loaded, delivery, products, addOns };
   const cart = usePricedCart(data);
   const ready = useCartReady();
   const [placing, setPlacing] = useState(false);

@@ -59,7 +59,7 @@ export function DialogContent({
       <DialogPrimitive.Overlay className="fixed inset-0 z-modal grid animate-fade-in place-items-center overflow-y-auto bg-overlay p-4">
         <DialogPrimitive.Content
           className={cn(
-            "relative flex w-full max-w-(--c-dialog-width) animate-pop-in flex-col gap-4 rounded-lg bg-surface-raised p-6 shadow-lg focus-ring",
+            "relative flex w-full max-w-(--c-dialog-width) min-w-0 animate-pop-in flex-col gap-4 rounded-lg bg-surface-raised p-6 shadow-lg focus-ring",
             className,
           )}
           {...props}

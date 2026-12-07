@@ -255,6 +255,8 @@ export function DeliveryForm({ store, delivery }: { store: Store; delivery: Deli
         setTried(true);
         if (problem) return;
         saveDeliveryEdit(store.id, {
+          // Offers saved in their own tab stay as they are.
+          ...saved,
           sameDayCutoffHour: cutoff,
           closedWeekdays: closed,
           fees: {},

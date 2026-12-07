@@ -45,7 +45,9 @@ type DashboardData = {
   retry: () => void;
   /** Today as YYYY-MM-DD, in the browser's time zone. */
   today: string;
+  /** Orders still standing. Cancelled ones are kept apart, out of every queue and total. */
   orders: Order[];
+  cancelledOrders: Order[];
   products: Product[];
   customers: Customer[];
   addOns: AddOn[];
@@ -78,6 +80,9 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
   const addedCustomers = useDashboardStore((state) => state.addedCustomers);
   const productEdits = useDashboardStore((state) => state.productEdits);
   const deliveryEdits = useDashboardStore((state) => state.deliveryEdits);
+  const addOnEdits = useDashboardStore((state) => state.addOnEdits);
+  const cancellations = useDashboardStore((state) => state.cancellations);
+  const orderEdits = useDashboardStore((state) => state.orderEdits);
   const placedOrders = useOrdersStore((state) => state.orders);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [hydrated, setHydrated] = useState(false);
@@ -155,6 +160,7 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
         failed,
         today: "",
         orders: [],
+        cancelledOrders: [],
         products: [],
         customers: [],
         addOns: [],
@@ -162,13 +168,20 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
       };
     }
 
-    const orders = [...placedOrders.filter((order) => order.storeId === store.id), ...loaded.orders]
+    const allOrders = [
+      ...placedOrders.filter((order) => order.storeId === store.id),
+      ...loaded.orders,
+    ]
       .map((order) => ({
         ...order,
+        ...orderEdits[order.id],
         status: statusOverrides[order.id] ?? order.status,
         paid: paidOverrides[order.id] ?? order.paid,
+        cancelled: cancellations[order.id],
       }))
       .sort((a, b) => b.number - a.number);
+    const orders = allOrders.filter((order) => !order.cancelled);
+    const cancelledOrders = allOrders.filter((order) => order.cancelled);
 
     const edited = Object.values(productEdits).filter((product) => product.storeId === store.id);
     const products = [
@@ -184,12 +197,13 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
       failed: false,
       today: loaded.today,
       orders,
+      cancelledOrders,
       products,
       customers: [
         ...addedCustomers.filter((customer) => customer.storeId === store.id),
         ...loaded.customers,
       ],
-      addOns: loaded.addOns,
+      addOns: addOnEdits[store.id] ?? loaded.addOns,
       delivery,
     };
   }, [
@@ -204,6 +218,9 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
     paidOverrides,
     addedCustomers,
     statusOverrides,
+    cancellations,
+    orderEdits,
+    addOnEdits,
     productEdits,
     deliveryEdits,
   ]);

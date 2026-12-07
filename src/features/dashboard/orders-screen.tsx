@@ -10,6 +10,7 @@ import { Chip } from "@/design-system/components/chip";
 import { EmptyState } from "@/design-system/components/empty-state";
 import { Input } from "@/design-system/components/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system/components/tabs";
+import { formatPrice } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 
 import { useDashboard } from "./dashboard-provider";
@@ -38,7 +39,7 @@ const matches = (order: Order, query: string) =>
     .includes(query.trim().toLowerCase());
 
 export function OrdersScreen() {
-  const { orders, today } = useDashboard();
+  const { orders, cancelledOrders, today } = useDashboard();
   const now = useNow();
   const router = useRouter();
   const pathname = usePathname();
@@ -71,7 +72,8 @@ export function OrdersScreen() {
   const atWork = found.filter(
     (order) => order.status !== "delivered" || order.deliveryDate >= today,
   );
-  const open = orders.find((order) => order.id === openId) ?? null;
+  const called = cancelledOrders.filter((order) => matches(order, query));
+  const open = [...orders, ...cancelledOrders].find((order) => order.id === openId) ?? null;
   const narrowed = query !== "" || queue !== null || filters.length > 0;
 
   const nothingFound = (
@@ -157,6 +159,9 @@ export function OrdersScreen() {
         <TabsList aria-label="Modo de ver">
           <TabsTrigger value="steps">Por etapa</TabsTrigger>
           <TabsTrigger value="list">Lista</TabsTrigger>
+          {cancelledOrders.length > 0 ? (
+            <TabsTrigger value="cancelled">Cancelados · {cancelledOrders.length}</TabsTrigger>
+          ) : null}
         </TabsList>
         <TabsContent value="steps">
           {atWork.length === 0 ? (
@@ -177,6 +182,28 @@ export function OrdersScreen() {
             nothingFound
           ) : (
             <OrdersList orders={found} now={now} onOpen={show} />
+          )}
+        </TabsContent>
+        <TabsContent value="cancelled">
+          {called.length === 0 ? (
+            nothingFound
+          ) : (
+            <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
+              {called.map((order) => (
+                <li key={order.id}>
+                  <button
+                    type="button"
+                    onClick={() => show(order)}
+                    className="flex w-full flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-3 text-left text-body-sm focus-ring transition-colors duration-fast hover:bg-surface-sunken"
+                  >
+                    <span className="font-semibold">Nº {order.number}</span>
+                    <span className="min-w-0 flex-1 truncate">{order.buyerName}</span>
+                    <span className="tabular-nums">{formatPrice(order.total)}</span>
+                    <span className="w-full text-text-muted">{order.cancelled?.reason}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </TabsContent>
       </Tabs>

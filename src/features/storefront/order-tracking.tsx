@@ -10,6 +10,7 @@ import { EmptyState } from "@/design-system/components/empty-state";
 import { Skeleton } from "@/design-system/components/skeleton";
 import { toast } from "@/design-system/components/toast";
 import { OrderTimeline } from "@/features/orders/order-timeline";
+import { useDashboardStore } from "@/features/dashboard/dashboard-store";
 import { useOrdersStore } from "@/features/orders/orders-store";
 import { LinkButton } from "@/features/shell/link-button";
 import { formatLongDate, formatPrice } from "@/lib/format";
@@ -26,6 +27,8 @@ export function OrderTracking({ storeId, slug }: { storeId: string; slug: string
     state.orders.find((item) => item.id === id && item.storeId === storeId),
   );
   const markPaid = useOrdersStore((state) => state.markPaid);
+  // The shop cancels in its panel, kept in this same browser until there is a backend.
+  const cancelled = useDashboardStore((state) => state.cancellations[id]);
 
   if (!hydrated) {
     return (
@@ -42,6 +45,17 @@ export function OrderTracking({ storeId, slug }: { storeId: string; slug: string
         icon={PackageSearch}
         title="Pedido não encontrado"
         description="Nesta demonstração, os pedidos ficam salvos só no navegador em que foram feitos."
+        action={<LinkButton href={routes.catalog(slug)}>Ver catálogo</LinkButton>}
+      />
+    );
+  }
+
+  if (cancelled) {
+    return (
+      <EmptyState
+        icon={PackageSearch}
+        title={`O pedido Nº ${order.number} foi cancelado`}
+        description="A loja cancelou este pedido. Se tiver dúvida ou já tiver pago, fale com a loja pelo WhatsApp."
         action={<LinkButton href={routes.catalog(slug)}>Ver catálogo</LinkButton>}
       />
     );
