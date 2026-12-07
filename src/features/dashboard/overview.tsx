@@ -86,26 +86,20 @@ function Queues({ orders, now, today }: { orders: Order[]; now: Date; today: str
           <li key={queue} className="flex last:col-span-2 sm:last:col-span-1">
             <Link
               href={`${routes.dashboardOrders}?${queue === "atrasados" || queue === "a-pagar" ? "filtro" : "fila"}=${queue}`}
-              className="flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg bg-surface p-3 focus-ring transition-colors duration-fast hover:bg-surface-sunken"
+              className={cn(
+                // Coloured cards without the strong border: the fill alone marks what is urgent.
+                "flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg p-3 focus-ring transition-colors duration-fast",
+                count === 0 && "bg-surface text-text-muted hover:bg-surface-sunken",
+                count > 0 &&
+                  (queue === "atrasados"
+                    ? "bg-danger-subtle text-danger"
+                    : queue === "novos"
+                      ? "bg-accent-subtle text-accent-text"
+                      : "bg-surface text-text hover:bg-surface-sunken"),
+              )}
             >
-              {/* Soft cards: no border, and only the number carries the colour. */}
-              <span
-                className={cn(
-                  "text-title font-semibold tabular-nums",
-                  count === 0
-                    ? "text-text-muted"
-                    : queue === "atrasados"
-                      ? "text-danger"
-                      : queue === "novos"
-                        ? "text-accent-text"
-                        : "text-text",
-                )}
-              >
-                {count}
-              </span>
-              <span className={cn("text-body-sm", count === 0 ? "text-text-muted" : "text-text")}>
-                {queueLabel[queue]}
-              </span>
+              <span className="text-title font-semibold tabular-nums">{count}</span>
+              <span className="text-body-sm">{queueLabel[queue]}</span>
             </Link>
           </li>
         );
