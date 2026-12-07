@@ -23,6 +23,10 @@ export const neighborhoodSchema = z.object({
   fee: z.number().int().nonnegative(),
   /** True for collecting at the shop: no address is needed. */
   pickup: z.boolean().optional(),
+  /** The city this area is in, as "Belo Horizonte". Without it, the name alone is compared. */
+  city: z.string().optional(),
+  /** The districts the area covers. Empty means the rest of the city. */
+  districts: z.array(z.string().min(1)).optional(),
 });
 export type Neighborhood = z.infer<typeof neighborhoodSchema>;
 
