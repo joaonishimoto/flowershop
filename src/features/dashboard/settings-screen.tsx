@@ -11,12 +11,14 @@ import { BrandForm } from "./settings-brand";
 import { DeliveryForm } from "./settings-delivery";
 import { StorefrontLink } from "./settings-link";
 import { MessagesForm } from "./settings-messages";
+import { SiteForm } from "./settings-site";
 import { StoreForm } from "./settings-store";
 
 const sections = [
   ["loja", "Loja"],
   ["entrega", "Entrega"],
   ["marca", "Marca"],
+  ["vitrine", "Vitrine"],
   ["mensagens", "Mensagens"],
   ["link", "Link da vitrine"],
 ] as const;
@@ -53,6 +55,9 @@ export function SettingsScreen() {
         <TabsContent value="marca">
           <BrandForm key={store.id} store={store} />
         </TabsContent>
+        <TabsContent value="vitrine">
+          <SiteForm key={store.id} store={store} />
+        </TabsContent>
         <TabsContent value="mensagens">
           <MessagesForm key={store.id} store={store} />
         </TabsContent>
@@ -60,7 +65,7 @@ export function SettingsScreen() {
           <StorefrontLink key={store.id} store={store} />
         </TabsContent>
       </Tabs>
-      {section === "link" ? null : (
+      {section === "link" || section === "vitrine" ? null : (
         <Alert tone="info" title="Fica salvo neste navegador">
           Nesta versão de demonstração as mudanças valem para o painel. Elas chegam à vitrine quando
           o sistema tiver servidor.
