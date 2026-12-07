@@ -190,6 +190,7 @@ export function OrderDraftForm() {
                 value={draft.recipientName}
                 onChange={(event) => save({ recipientName: event.target.value })}
                 autoComplete="off"
+                placeholder="Maria Silva"
               />
             )}
           </Field>
@@ -257,6 +258,7 @@ export function OrderDraftForm() {
                 value={draft.buyerName}
                 onChange={(event) => save({ buyerName: event.target.value })}
                 autoComplete="name"
+                placeholder="Seu nome e sobrenome"
               />
             )}
           </Field>
