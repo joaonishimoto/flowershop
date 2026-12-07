@@ -29,6 +29,12 @@ const weekdays = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "
 const hours = Array.from({ length: 13 }, (_, index) => index + 8);
 
 type Area = { id: string; name: string; fee: string; city: string; districts: string[] };
+type SpecialRow = { key: string; date: string; closed: boolean; limit: string };
+/** A whole number from 1 up, or null for anything else. Blank is "no limit". */
+const countOf = (text: string) => {
+  const value = Number(text);
+  return text.trim() !== "" && Number.isInteger(value) && value >= 1 ? value : null;
+};
 type Check = "idle" | "loading" | "unknown" | "offline";
 
 const NEW_AREA = "new";
@@ -183,6 +189,15 @@ export function DeliveryForm({ store, delivery }: { store: Store; delivery: Deli
   const [slotsOff, setSlotsOff] = useState<string[]>(saved?.slotsOff ?? []);
   const [cutoff, setCutoff] = useState(delivery.sameDayCutoffHour);
   const [closed, setClosed] = useState<number[]>(delivery.closedWeekdays);
+  const [limit, setLimit] = useState(delivery.slotLimit ? String(delivery.slotLimit) : "");
+  const [special, setSpecial] = useState<SpecialRow[]>(() =>
+    (delivery.specialDays ?? []).map((item) => ({
+      key: item.date,
+      date: item.date,
+      closed: item.closed,
+      limit: item.slotLimit ? String(item.slotLimit) : "",
+    })),
+  );
   const [tried, setTried] = useState(false);
   // Windows the platform has switched off are not the shop's to turn on.
   const slots = delivery.slots.filter((slot) => slot.available || slotsOff.includes(slot.id));
@@ -241,11 +256,20 @@ export function DeliveryForm({ store, delivery }: { store: Store; delivery: Deli
       ? "Deixe pelo menos uma região de entrega."
       : areas.some(invalid)
         ? "Dê um nome a cada região e informe a taxa em reais, como 12,00."
-        : repeated
-          ? `${repeated} está em duas regiões da mesma cidade. Deixe em uma só.`
-          : slots.every((slot) => slotsOff.includes(slot.id))
-            ? "Deixe pelo menos um horário de entrega ligado."
-            : null;
+        : limit.trim() !== "" && countOf(limit) === null
+          ? "O limite por horário é um número de pedidos, como 12. Em branco, não há limite."
+          : special.some(
+                (item) =>
+                  !item.date || (!item.closed && item.limit.trim() !== "" && !countOf(item.limit)),
+              )
+            ? "Cada data especial precisa do dia. O limite, quando houver, é um número de pedidos."
+            : new Set(special.map((item) => item.date)).size !== special.length
+              ? "A mesma data especial aparece duas vezes."
+              : repeated
+                ? `${repeated} está em duas regiões da mesma cidade. Deixe em uma só.`
+                : slots.every((slot) => slotsOff.includes(slot.id))
+                  ? "Deixe pelo menos um horário de entrega ligado."
+                  : null;
 
   return (
     <form
@@ -268,6 +292,12 @@ export function DeliveryForm({ store, delivery }: { store: Store; delivery: Deli
             ...(area.districts.length > 0 ? { districts: area.districts } : {}),
           })),
           slotsOff,
+          slotLimit: countOf(limit),
+          specialDays: special.map((item) => ({
+            date: item.date,
+            closed: item.closed,
+            ...(!item.closed && countOf(item.limit) ? { slotLimit: countOf(item.limit) ?? 1 } : {}),
+          })),
         });
         toast("Entrega salva");
       }}
@@ -381,6 +411,102 @@ export function DeliveryForm({ store, delivery }: { store: Store; delivery: Deli
             />
           ))}
         </div>
+      </Group>
+
+      <Group title="Limite por horário">
+        <Field
+          label="Máximo de pedidos por horário"
+          optional
+          hint="Em branco, não há limite. Quando o horário enche, aparece como esgotado no site."
+        >
+          {(field) => (
+            <Input
+              {...field}
+              inputMode="numeric"
+              className="max-w-40 tabular-nums"
+              value={limit}
+              onChange={(event) => setLimit(event.target.value)}
+            />
+          )}
+        </Field>
+      </Group>
+
+      <Group
+        title="Datas especiais"
+        hint="Feriados em que a loja fecha e datas fortes, como o Dia das Mães, com limite próprio."
+      >
+        {special.length > 0 ? (
+          <ul className="flex flex-col gap-2">
+            {special.map((item, index) => {
+              const patch = (next: Partial<SpecialRow>) =>
+                setSpecial((all) =>
+                  all.map((entry) => (entry.key === item.key ? { ...entry, ...next } : entry)),
+                );
+              return (
+                <li
+                  key={item.key}
+                  className="flex flex-wrap items-start gap-2 rounded-md border border-border bg-surface p-3"
+                >
+                  <div className="min-w-36 flex-1">
+                    <Input
+                      type="date"
+                      aria-label={`Dia da data especial ${index + 1}`}
+                      value={item.date}
+                      aria-invalid={tried && !item.date ? true : undefined}
+                      onChange={(event) => patch({ date: event.target.value })}
+                    />
+                  </div>
+                  <div className="min-w-36 flex-1">
+                    <Select
+                      aria-label={`Regra da data especial ${index + 1}`}
+                      value={item.closed ? "closed" : "open"}
+                      onChange={(event) => patch({ closed: event.target.value === "closed" })}
+                    >
+                      <option value="closed">Sem entrega</option>
+                      <option value="open">Entrega com limite próprio</option>
+                    </Select>
+                  </div>
+                  {item.closed ? null : (
+                    <div className="w-24">
+                      <Input
+                        aria-label={`Pedidos por horário na data especial ${index + 1}`}
+                        placeholder="Limite"
+                        inputMode="numeric"
+                        className="text-right tabular-nums"
+                        value={item.limit}
+                        onChange={(event) => patch({ limit: event.target.value })}
+                      />
+                    </div>
+                  )}
+                  <Button
+                    variant="ghost"
+                    className="w-(--c-control-height-md) shrink-0 px-0"
+                    aria-label={`Tirar a data especial ${index + 1}`}
+                    onClick={() =>
+                      setSpecial((all) => all.filter((entry) => entry.key !== item.key))
+                    }
+                  >
+                    <Trash2 aria-hidden />
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+        <Button
+          variant="secondary"
+          size="sm"
+          className="self-start"
+          onClick={() =>
+            setSpecial((all) => [
+              ...all,
+              { key: crypto.randomUUID(), date: "", closed: true, limit: "" },
+            ])
+          }
+        >
+          <Plus aria-hidden />
+          Adicionar data
+        </Button>
       </Group>
 
       <Group title="Entrega no mesmo dia">

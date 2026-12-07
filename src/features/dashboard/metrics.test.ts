@@ -5,7 +5,15 @@ import type { Order } from "@/data/schemas/order";
 import { daysBetween, nextYearly, upcomingCommemorativeDates } from "@/lib/commemorative-dates";
 import { formatPriceInput, parsePrice } from "@/lib/format";
 
-import { nextStatus, salesByDay, shiftDay, summarize } from "./metrics";
+import {
+  nextStatus,
+  ordersCsv,
+  previousMonth,
+  salesByDay,
+  shiftDay,
+  summarize,
+  summarizeMonth,
+} from "./metrics";
 
 const order = (over: Partial<Order>): Order => ({
   id: "o1",
@@ -93,5 +101,47 @@ describe("dates and prices", () => {
     expect(parsePrice("R$ 1.250")).toBe(125000);
     expect(parsePrice("abc")).toBeNull();
     expect(formatPriceInput(12990)).toBe("129,90");
+  });
+});
+
+describe("month summary", () => {
+  const orders = [
+    order({ id: "a", number: 1, deliveryDate: "2027-05-03", total: 10000, paymentMethod: "pix" }),
+    order({
+      id: "b",
+      number: 2,
+      deliveryDate: "2027-05-20",
+      total: 25000,
+      paymentMethod: "cash",
+      deliveryFee: 1500,
+      discount: 500,
+    }),
+    order({ id: "c", number: 3, deliveryDate: "2027-05-21", total: 8000, paid: false }),
+    order({ id: "d", number: 4, deliveryDate: "2027-04-30", total: 99900 }),
+  ];
+
+  it("adds what was received by payment method and leaves out other months", () => {
+    const summary = summarizeMonth(orders, "2027-05");
+    expect(summary.count).toBe(3);
+    expect(summary.total).toBe(35000);
+    expect(summary.byMethod).toEqual({ pix: 10000, card: 0, cash: 25000 });
+    expect(summary.pending).toBe(8000);
+    expect(summary.deliveryFees).toBe(1500);
+    expect(summary.discounts).toBe(500);
+  });
+
+  it("steps back a month across the year", () => {
+    expect(previousMonth("2027-01")).toBe("2026-12");
+    expect(previousMonth("2027-05")).toBe("2027-04");
+  });
+
+  it("writes a sheet with quoted cells and decimal commas", () => {
+    const [header, first] = ordersCsv([
+      order({ buyerName: 'Ana "Flor"', total: 12350, deliveryDate: "2027-05-03" }),
+    ]).split("\r\n");
+    expect(header).toContain('"Pedido";"Data";"Cliente"');
+    expect(first).toContain('"Ana ""Flor"""');
+    expect(first).toContain('"03/05/2027"');
+    expect(first?.endsWith('"123,50"')).toBe(true);
   });
 });

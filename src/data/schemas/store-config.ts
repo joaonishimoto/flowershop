@@ -37,6 +37,14 @@ export const couponSchema = z.object({
 });
 export type Coupon = z.infer<typeof couponSchema>;
 
+/** A date that does not follow the usual week: closed, or with its own limit per window. */
+export const specialDaySchema = z.object({
+  date: z.iso.date(),
+  closed: z.boolean(),
+  slotLimit: z.number().int().positive().optional(),
+});
+export type SpecialDay = z.infer<typeof specialDaySchema>;
+
 /** How a store delivers. Mirrors the future store settings. */
 export const deliveryConfigSchema = z.object({
   storeId: z.string().min(1),
@@ -49,6 +57,10 @@ export const deliveryConfigSchema = z.object({
   slots: z.array(deliverySlotSchema).min(1),
   neighborhoods: z.array(neighborhoodSchema).min(1),
   coupons: z.array(couponSchema),
+  /** Most orders the shop takes in one delivery window of a day. Left out, there is no limit. */
+  slotLimit: z.number().int().positive().optional(),
+  /** Dates with their own rule, such as Mother's Day or a holiday. */
+  specialDays: z.array(specialDaySchema).optional(),
   /** Free delivery from a products subtotal on, in the listed areas. */
   freeDelivery: z
     .object({

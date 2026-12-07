@@ -123,6 +123,16 @@ function Body({ order }: { order: Order }) {
             )}
           </span>
         </p>
+        {order.courier || order.receivedBy ? (
+          <p className="text-text-muted">
+            {[
+              order.courier ? `Entregador: ${order.courier}` : null,
+              order.receivedBy ? `Recebido por ${order.receivedBy}` : null,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </p>
+        ) : null}
         {pickup ? null : (
           <a
             href={mapLink(order, store.city)}

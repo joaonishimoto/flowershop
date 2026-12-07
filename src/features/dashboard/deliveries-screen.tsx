@@ -1,16 +1,18 @@
 "use client";
 
 import { Check, MapPin, Phone, Share2, Store, Truck } from "lucide-react";
-import { useState } from "react";
+import { useId, useState } from "react";
 
 import type { Order } from "@/data/schemas/order";
 import { Button, buttonVariants } from "@/design-system/components/button";
 import { EmptyState } from "@/design-system/components/empty-state";
 import { WhatsAppIcon } from "@/design-system/components/icons";
+import { Input } from "@/design-system/components/input";
 import { cn } from "@/lib/cn";
 import { formatCount, formatLongDate } from "@/lib/format";
 
 import { useDashboard } from "./dashboard-provider";
+import { useDashboardStore } from "./dashboard-store";
 import { DayToggle, type WhichDay } from "./day-toggle";
 import { advanceLabelFor, shiftDay } from "./metrics";
 import { useAdvanceOrder } from "./order-actions";
@@ -36,6 +38,7 @@ export function driverList(orders: Order[], day: string, windows: string[]): str
           `${index + 1}. ${order.recipientName} (Nº ${order.number})`,
           `   ${[order.address, order.neighborhood].filter(Boolean).join(", ")}`,
           order.recipientPhone ? `   Tel.: ${order.recipientPhone}` : null,
+          order.courier ? `   Entregador: ${order.courier}` : null,
         ]
           .filter(Boolean)
           .join("\n"),
@@ -50,73 +53,109 @@ const iconLinkClassName = cn(
   "w-(--c-control-height-md) px-0",
 );
 
-function DeliveryRow({ order, city }: { order: Order; city: string }) {
+type RowProps = { order: Order; city: string; couriersId: string };
+
+function DeliveryRow({ order, city, couriersId }: RowProps) {
+  const patchOrder = useDashboardStore((state) => state.patchOrder);
   const advance = useAdvanceOrder();
   const whatsapp = useOrderWhatsApp(order);
   const pickup = isPickup(order);
   const phone = order.recipientPhone ?? order.buyerPhone;
 
   return (
-    <li className="flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center">
-      <div className="flex min-w-0 flex-1 flex-col text-body-sm">
-        <p className="font-semibold">
-          {order.recipientName}
-          <span className="font-mono text-caption font-normal text-text-muted">
-            {" "}
-            Nº {order.number}
-          </span>
-        </p>
-        <p className="text-text-muted">
-          {pickup ? `Quem comprou: ${order.buyerName}` : (order.address ?? "Endereço a combinar")}
-        </p>
+    <li className="flex flex-col gap-3 px-4 py-3">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        <div className="flex min-w-0 flex-1 flex-col text-body-sm">
+          <p className="font-semibold">
+            {order.recipientName}
+            <span className="font-mono text-caption font-normal text-text-muted">
+              {" "}
+              Nº {order.number}
+            </span>
+          </p>
+          <p className="text-text-muted">
+            {pickup ? `Quem comprou: ${order.buyerName}` : (order.address ?? "Endereço a combinar")}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {pickup ? null : (
+            <a
+              href={mapLink(order, city)}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Abrir o endereço de ${order.recipientName} no mapa`}
+              className={iconLinkClassName}
+            >
+              <MapPin aria-hidden />
+            </a>
+          )}
+          {phone ? (
+            <a
+              href={`tel:${phone.replace(/\D/g, "")}`}
+              aria-label={`Ligar para ${order.recipientName}`}
+              className={iconLinkClassName}
+            >
+              <Phone aria-hidden />
+            </a>
+          ) : null}
+          {whatsapp ? (
+            <a
+              href={whatsapp}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Avisar ${order.buyerName} no WhatsApp`}
+              className={iconLinkClassName}
+            >
+              <WhatsAppIcon aria-hidden />
+            </a>
+          ) : null}
+          {order.status === "ready" || order.status === "out_for_delivery" ? (
+            <Button className="flex-1 sm:flex-none" onClick={() => advance(order)}>
+              {order.status === "ready" ? advanceLabelFor(order) : "Entregue"}
+            </Button>
+          ) : order.status === "delivered" ? (
+            <span className="flex flex-1 items-center justify-end gap-1 text-body-sm font-semibold text-success sm:flex-none">
+              <Check className="size-4" aria-hidden />
+              Entregue
+            </span>
+          ) : (
+            <span className="flex flex-1 justify-end sm:flex-none">
+              <StatusBadge status={order.status} />
+            </span>
+          )}
+        </div>
       </div>
-      <div className="flex shrink-0 items-center gap-2">
-        {pickup ? null : (
-          <a
-            href={mapLink(order, city)}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Abrir o endereço de ${order.recipientName} no mapa`}
-            className={iconLinkClassName}
-          >
-            <MapPin aria-hidden />
-          </a>
-        )}
-        {phone ? (
-          <a
-            href={`tel:${phone.replace(/\D/g, "")}`}
-            aria-label={`Ligar para ${order.recipientName}`}
-            className={iconLinkClassName}
-          >
-            <Phone aria-hidden />
-          </a>
-        ) : null}
-        {whatsapp ? (
-          <a
-            href={whatsapp}
-            target="_blank"
-            rel="noreferrer"
-            aria-label={`Avisar ${order.buyerName} no WhatsApp`}
-            className={iconLinkClassName}
-          >
-            <WhatsAppIcon aria-hidden />
-          </a>
-        ) : null}
-        {order.status === "ready" || order.status === "out_for_delivery" ? (
-          <Button className="flex-1 sm:flex-none" onClick={() => advance(order)}>
-            {order.status === "ready" ? advanceLabelFor(order) : "Entregue"}
-          </Button>
-        ) : order.status === "delivered" ? (
-          <span className="flex flex-1 items-center justify-end gap-1 text-body-sm font-semibold text-success sm:flex-none">
-            <Check className="size-4" aria-hidden />
-            Entregue
-          </span>
-        ) : (
-          <span className="flex flex-1 justify-end sm:flex-none">
-            <StatusBadge status={order.status} />
-          </span>
-        )}
-      </div>
+      {pickup ? null : (
+        <div className="grid gap-2 sm:grid-cols-2">
+          <Input
+            key={`courier-${order.courier ?? ""}`}
+            aria-label={`Entregador do pedido ${order.number}`}
+            placeholder="Entregador"
+            list={couriersId}
+            defaultValue={order.courier ?? ""}
+            autoComplete="off"
+            className="h-(--c-control-height-sm) text-body-sm"
+            onBlur={(event) => {
+              const courier = event.target.value.trim();
+              if (courier !== (order.courier ?? "")) patchOrder(order.id, { courier });
+            }}
+          />
+          {order.status === "delivered" ? (
+            <Input
+              key={`received-${order.receivedBy ?? ""}`}
+              aria-label={`Quem recebeu o pedido ${order.number}`}
+              placeholder="Quem recebeu"
+              defaultValue={order.receivedBy ?? ""}
+              autoComplete="off"
+              className="h-(--c-control-height-sm) text-body-sm"
+              onBlur={(event) => {
+                const receivedBy = event.target.value.trim();
+                if (receivedBy !== (order.receivedBy ?? "")) patchOrder(order.id, { receivedBy });
+              }}
+            />
+          ) : null}
+        </div>
+      )}
     </li>
   );
 }
@@ -133,6 +172,9 @@ export function DeliveriesScreen() {
       ...ofDay.map((order) => order.deliveryWindow),
     ]),
   ];
+  const couriersId = useId();
+  // Names already used, offered again so each driver is typed once.
+  const couriers = [...new Set(orders.flatMap((order) => (order.courier ? [order.courier] : [])))];
   const toDrive = ofDay.filter((order) => !isPickup(order) && order.status !== "delivered");
 
   return (
@@ -156,6 +198,11 @@ export function DeliveriesScreen() {
         </div>
       }
     >
+      <datalist id={couriersId}>
+        {couriers.map((name) => (
+          <option key={name} value={name} />
+        ))}
+      </datalist>
       {ofDay.length === 0 ? (
         <EmptyState
           icon={Truck}
@@ -190,7 +237,12 @@ export function DeliveriesScreen() {
                           .filter((order) => areaOf(order) === area)
                           .sort((a, b) => a.number - b.number)
                           .map((order) => (
-                            <DeliveryRow key={order.id} order={order} city={store.city} />
+                            <DeliveryRow
+                              key={order.id}
+                              order={order}
+                              city={store.city}
+                              couriersId={couriersId}
+                            />
                           ))}
                       </ul>
                     </div>

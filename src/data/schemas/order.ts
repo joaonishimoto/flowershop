@@ -102,6 +102,10 @@ export const orderSchema = z.object({
   fulfillment: z.enum(fulfillments).optional(),
   /** Missing on older orders, which all came from the storefront. */
   source: z.enum(orderSources).optional(),
+  /** Who takes the order to the address. */
+  courier: z.string().optional(),
+  /** Who was at the door when it arrived. */
+  receivedBy: z.string().optional(),
   /** Set when the order was called off. A cancelled order leaves every queue. */
   cancelled: z.object({ at: z.iso.datetime(), reason: z.string() }).optional(),
 });
@@ -133,5 +137,7 @@ export type OrderEdit = Partial<
     | "anonymous"
     | "items"
     | "total"
+    | "courier"
+    | "receivedBy"
   >
 >;

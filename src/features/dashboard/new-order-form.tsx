@@ -27,6 +27,7 @@ import { toast } from "@/design-system/components/toast";
 import { useOrdersStore } from "@/features/orders/orders-store";
 import { cepDigits, formatCep, lookupCep } from "@/lib/cep";
 import { findArea, placeLabel } from "@/lib/delivery-area";
+import { slotLimitOn, slotLoad } from "@/lib/delivery-days";
 import { formatPrice, parsePrice } from "@/lib/format";
 import { parseWindow } from "@/lib/order-deadline";
 
@@ -45,7 +46,7 @@ export type OrderStart = { customer?: Pick<Customer, "name" | "phone">; items?: 
 type FormProps = { start: OrderStart; onDone: (order: Order | null) => void };
 
 function Form({ start, onDone }: FormProps) {
-  const { store, products, addOns, customers, delivery, today } = useDashboard();
+  const { store, products, addOns, customers, delivery, today, orders } = useDashboard();
   const place = useOrdersStore((state) => state.place);
   const addCustomer = useDashboardStore((state) => state.addCustomer);
   const choices = saleChoices(
@@ -104,6 +105,8 @@ function Form({ start, onDone }: FormProps) {
   const day = which === "today" ? today : which === "tomorrow" ? shiftDay(today, 1) : otherDay;
   const subtotal = lines.reduce((sum, line) => sum + line.choice.item.unitPrice * line.quantity, 0);
   const fee = fulfillment === "delivery" ? (area?.fee ?? 0) : 0;
+  const limit = delivery && day ? slotLimitOn(delivery, day) : null;
+  const load = slot && day ? slotLoad(orders, day, slot.window) : 0;
   const discount = discountText.trim() === "" ? 0 : parsePrice(discountText);
   const total = Math.max(0, subtotal + fee - (discount ?? 0));
   const customValue = parsePrice(customPrice);
@@ -433,6 +436,12 @@ function Form({ start, onDone }: FormProps) {
               ))}
             </Select>
           </div>
+          {limit !== null && load >= limit ? (
+            <p role="status" className="text-body-sm font-semibold text-warning">
+              Este horário já tem {load} {load === 1 ? "pedido" : "pedidos"}, no limite de {limit}.
+              Você ainda pode criar o pedido.
+            </p>
+          ) : null}
           {which === "other" ? (
             <Field label="Dia" error={show("day")}>
               {(field) => (

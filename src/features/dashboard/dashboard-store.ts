@@ -4,10 +4,10 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
 import type { CashEntry } from "@/data/schemas/cash";
-import type { Customer } from "@/data/schemas/customer";
+import type { Customer, ImportantDate } from "@/data/schemas/customer";
 import type { Order, OrderEdit, OrderStatus } from "@/data/schemas/order";
 import type { Product } from "@/data/schemas/product";
-import type { AddOn, Coupon, DeliveryConfig } from "@/data/schemas/store-config";
+import type { AddOn, Coupon, DeliveryConfig, SpecialDay } from "@/data/schemas/store-config";
 import type { StoreTheme } from "@/design-system/themes";
 
 export type ThemeDraft = Pick<
@@ -23,6 +23,9 @@ export type DeliveryEdit = {
   areas?: { id: string; name: string; fee: number; city?: string; districts?: string[] }[];
   /** Delivery windows the shop is not using, by slot id. */
   slotsOff?: string[];
+  /** Most orders per delivery window. Null when the shop took the limit off. */
+  slotLimit?: number | null;
+  specialDays?: SpecialDay[];
   /** The shop's own discount codes, when it changed them. */
   coupons?: Coupon[];
   /** The shop's own free delivery offer. Null when it switched the offer off. */
@@ -42,6 +45,8 @@ export function applyDeliveryEdit(
       ...slot,
       available: slot.available && !edit.slotsOff?.includes(slot.id),
     })),
+    slotLimit: edit.slotLimit === undefined ? delivery.slotLimit : (edit.slotLimit ?? undefined),
+    specialDays: edit.specialDays ?? delivery.specialDays,
     coupons: edit.coupons ?? delivery.coupons,
     freeDelivery:
       edit.freeDelivery === undefined ? delivery.freeDelivery : (edit.freeDelivery ?? undefined),
@@ -53,6 +58,8 @@ export function applyDeliveryEdit(
         })),
   };
 }
+/** What the shop wrote down about a customer. */
+export type CustomerEdit = { importantDates?: ImportantDate[]; notes?: string };
 /** What the shop says about itself, changed in the settings. */
 export type StoreEdit = { name: string; tagline: string; city: string; whatsapp: string };
 export type FirstSteps = { storefrontOpened?: boolean; linkShared?: boolean };
@@ -73,6 +80,8 @@ type DashboardState = {
   cancellations: Record<string, NonNullable<Order["cancelled"]>>;
   /** Corrections the shop made to an order, by order id. */
   orderEdits: Record<string, OrderEdit>;
+  /** Dates and notes the shop keeps about each customer, by customer id. */
+  customerEdits: Record<string, CustomerEdit>;
   /** Customers written down while taking an order by hand. */
   addedCustomers: Customer[];
   /** Products edited or created here, keyed by product id. */
@@ -104,6 +113,9 @@ type DashboardState = {
   reopenOrder: (orderId: string) => void;
   /** Null drops every correction, which is how an edit is undone. */
   saveOrderEdit: (orderId: string, edit: OrderEdit | null) => void;
+  /** Changes a few fields of an order and keeps the other corrections. */
+  patchOrder: (orderId: string, patch: OrderEdit) => void;
+  saveCustomerEdit: (customerId: string, edit: CustomerEdit) => void;
   addCustomer: (customer: Customer) => void;
   saveProduct: (product: Product) => void;
   /** Returns the id of the new entry, so it can be undone. */
@@ -133,6 +145,7 @@ export const useDashboardStore = create<DashboardState>()(
       stepTimes: {},
       cancellations: {},
       orderEdits: {},
+      customerEdits: {},
       addedCustomers: [],
       productEdits: {},
       cashEntries: [],
@@ -192,6 +205,20 @@ export const useDashboardStore = create<DashboardState>()(
             : Object.fromEntries(
                 Object.entries(state.orderEdits).filter(([key]) => key !== orderId),
               ),
+        })),
+      patchOrder: (orderId, patch) =>
+        set((state) => ({
+          orderEdits: {
+            ...state.orderEdits,
+            [orderId]: { ...state.orderEdits[orderId], ...patch },
+          },
+        })),
+      saveCustomerEdit: (customerId, edit) =>
+        set((state) => ({
+          customerEdits: {
+            ...state.customerEdits,
+            [customerId]: { ...state.customerEdits[customerId], ...edit },
+          },
         })),
       addCustomer: (customer) =>
         set((state) => ({ addedCustomers: [customer, ...state.addedCustomers] })),

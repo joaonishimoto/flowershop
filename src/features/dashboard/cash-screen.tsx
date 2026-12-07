@@ -20,6 +20,7 @@ import {
   parsePrice,
 } from "@/lib/format";
 
+import { MonthSummary } from "./cash-month";
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore, type Closing } from "./dashboard-store";
 import { placedOn } from "./metrics";
@@ -490,6 +491,7 @@ export function CashScreen() {
           {lastClosing ? <LastClosing closing={lastClosing} /> : null}
         </>
       )}
+      <MonthSummary />
       <Dialog open={preset !== null} onOpenChange={(next) => (next ? undefined : setPreset(null))}>
         {preset ? (
           <QuickEntry
