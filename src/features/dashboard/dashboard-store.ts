@@ -97,6 +97,9 @@ type DashboardState = {
   storeEdits: Record<string, StoreEdit>;
   /** Plays a short sound when an order comes in. */
   newOrderSound: boolean;
+  /** How each shop likes its order cards on the board, by store id. */
+  orderCardStyles: Record<string, OrderCardStyle>;
+  setOrderCardStyle: (storeId: string, style: OrderCardStyle) => void;
   /** First steps a new store has taken that leave no other trace, by store id. */
   firstSteps: Record<string, FirstSteps>;
   /** The store's own wording of the ready-made WhatsApp messages, by store id. */
@@ -132,6 +135,11 @@ type DashboardState = {
   saveAddOns: (storeId: string, addOns: AddOn[]) => void;
 };
 
+/** Looks of the order card the shop can pick in Configurações. */
+export const orderCardStyles = ["tag", "petal"] as const;
+export type OrderCardStyle = (typeof orderCardStyles)[number];
+export const defaultOrderCardStyle: OrderCardStyle = "tag";
+
 /**
  * Everything the dashboard changes, kept in the browser until there is a
  * backend. Each action maps to one future database write.
@@ -156,6 +164,9 @@ export const useDashboardStore = create<DashboardState>()(
       addOnEdits: {},
       storeEdits: {},
       newOrderSound: false,
+      orderCardStyles: {},
+      setOrderCardStyle: (storeId, style) =>
+        set((state) => ({ orderCardStyles: { ...state.orderCardStyles, [storeId]: style } })),
       firstSteps: {},
       messageTemplates: {},
       saveMessageTemplate: (storeId, key, text) =>

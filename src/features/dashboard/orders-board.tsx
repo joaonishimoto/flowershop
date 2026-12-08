@@ -26,7 +26,7 @@ import { cn } from "@/lib/cn";
 import { formatCount } from "@/lib/format";
 
 import { useDashboard } from "./dashboard-provider";
-import { OrderCardBody, orderCardClassName } from "./order-card";
+import { OrderCardBody, orderCardClassName, useOrderCardStyle } from "./order-card";
 
 const isStatus = (value: unknown): value is OrderStatus =>
   orderStatuses.some((status) => status === value);
@@ -59,6 +59,7 @@ function DraggableCard(props: CardProps) {
   });
   // The whole card drags with mouse or touch. Keyboard dragging stays on the
   // handle, so Space and Enter on the card's own buttons keep their meaning.
+  const style = useOrderCardStyle();
   const pointerListeners = Object.fromEntries(
     Object.entries(listeners ?? {}).filter(([name]) => name !== "onKeyDown"),
   );
@@ -67,7 +68,7 @@ function DraggableCard(props: CardProps) {
     <li
       ref={setNodeRef}
       {...pointerListeners}
-      className={cn(orderCardClassName, "relative cursor-grab", isDragging && "opacity-40")}
+      className={cn(orderCardClassName(style), "relative cursor-grab", isDragging && "opacity-40")}
     >
       <OrderCardBody
         {...props}
@@ -135,6 +136,7 @@ type BoardProps = { orders: Order[]; now: Date; onOpen: CardProps["onOpen"] };
 export function OrdersBoard({ orders, now, onOpen }: BoardProps) {
   const { setOrderStatus } = useDashboard();
   const [draggingId, setDraggingId] = useState<string | null>(null);
+  const cardStyle = useOrderCardStyle();
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
@@ -193,7 +195,7 @@ export function OrdersBoard({ orders, now, onOpen }: BoardProps) {
       </div>
       <DragOverlay>
         {dragging ? (
-          <div className={cn(orderCardClassName, "cursor-grabbing shadow-lg")}>
+          <div className={cn(orderCardClassName(cardStyle), "cursor-grabbing shadow-lg")}>
             <OrderCardBody order={dragging} now={now} onOpen={onOpen} />
           </div>
         ) : null}
