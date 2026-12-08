@@ -7,6 +7,8 @@ type ItemPhotoProps = {
   image?: { src: string; alt: string };
   /** sm for lines of an order, md for lists, lg for forms. */
   size?: "sm" | "md" | "lg";
+  /** How wide the photo is drawn, for the image loader, when a class makes it bigger than its size. */
+  sizes?: string;
   className?: string;
 };
 
@@ -20,7 +22,7 @@ const widths = {
  * A small photo of something the store sells, in the same 4:5 shape as the
  * storefront's product card, so every list previews what the customer sees.
  */
-export function ItemPhoto({ image, size = "md", className }: ItemPhotoProps) {
+export function ItemPhoto({ image, size = "md", sizes = "80px", className }: ItemPhotoProps) {
   return (
     <span
       className={cn(
@@ -34,7 +36,7 @@ export function ItemPhoto({ image, size = "md", className }: ItemPhotoProps) {
           src={image.src}
           alt={image.alt}
           fill
-          sizes="80px"
+          sizes={sizes}
           // A photo just chosen on the device is still inside the page, not on a server.
           unoptimized={image.src.startsWith("data:")}
           className="object-cover"

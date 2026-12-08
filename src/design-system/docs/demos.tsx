@@ -50,6 +50,7 @@ import {
 import { Field } from "@/design-system/components/field";
 import { FormSection } from "@/design-system/components/form-section";
 import { Input } from "@/design-system/components/input";
+import { ItemPhoto } from "@/design-system/components/item-photo";
 import { Select } from "@/design-system/components/select";
 import { Switch } from "@/design-system/components/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system/components/tabs";
@@ -156,6 +157,34 @@ export function OverlaysDemo() {
             </>
           }
         />
+      </Dialog>
+
+      <Dialog>
+        <DialogTrigger asChild>
+          <Button variant="secondary">Abrir modal grande</Button>
+        </DialogTrigger>
+        <DialogContent
+          size="lg"
+          title="Editar produto"
+          description="Modal grande para um formulário inteiro, como o de produto: a foto fica em pé, no formato 4:5 do card, ao lado dos campos. O corpo rola e o rodapé fica fixo."
+          footer={
+            <DialogClose asChild>
+              <Button>Salvar</Button>
+            </DialogClose>
+          }
+        >
+          <div className="grid gap-6 md:grid-cols-[var(--c-product-form-photo-width)_minmax(0,1fr)]">
+            <ItemPhoto
+              image={photo("rose", "Buquê de rosas")}
+              sizes="240px"
+              className="w-(--c-product-form-photo-width-sm) rounded-lg md:w-full"
+            />
+            <p className="text-text-muted">
+              Use a gaveta para ler detalhes, como um pedido. Quando o conteúdo é uma foto em pé e
+              um formulário, o modal grande aproveita a largura e não corta a foto.
+            </p>
+          </div>
+        </DialogContent>
       </Dialog>
 
       <Dialog>
