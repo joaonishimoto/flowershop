@@ -27,7 +27,7 @@ const sections = [
 type SectionId = (typeof sections)[number][0];
 
 export function SettingsScreen() {
-  const { store, delivery, addOns } = useDashboard();
+  const { store, delivery } = useDashboard();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -55,9 +55,7 @@ export function SettingsScreen() {
           {delivery ? <DeliveryForm key={store.id} store={store} delivery={delivery} /> : null}
         </TabsContent>
         <TabsContent value="ofertas">
-          {delivery ? (
-            <OffersForm key={store.id} store={store} delivery={delivery} addOns={addOns} />
-          ) : null}
+          {delivery ? <OffersForm key={store.id} store={store} delivery={delivery} /> : null}
         </TabsContent>
         <TabsContent value="marca">
           <BrandForm key={store.id} store={store} />
