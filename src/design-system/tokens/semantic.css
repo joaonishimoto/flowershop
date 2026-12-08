@@ -75,6 +75,26 @@
     var(--s-color-surface)
   );
 
+  /* Money: what came in is green, what went out is pink, in every store */
+  --s-color-money-in: light-dark(var(--p-chart-green-600), var(--p-chart-green-400));
+  --s-color-money-out: light-dark(var(--p-chart-pink-500), var(--p-chart-pink-400));
+  --s-color-money-in-subtle: color-mix(
+    in oklab,
+    var(--s-color-money-in) 12%,
+    var(--s-color-surface)
+  );
+  --s-color-money-out-subtle: color-mix(
+    in oklab,
+    var(--s-color-money-out) 12%,
+    var(--s-color-surface)
+  );
+  /* Categories of a chart, in this fixed order (Pix, Cartão, Dinheiro) */
+  --s-color-chart-1: var(--s-color-money-in);
+  --s-color-chart-2: light-dark(var(--p-chart-violet-600), var(--p-chart-violet-400));
+  --s-color-chart-3: var(--s-color-money-out);
+  /* Hairlines of a chart: one step off the surface */
+  --s-color-chart-grid: var(--s-color-border);
+
   /* Review stars */
   --s-color-rating: light-dark(var(--p-gold-500), var(--p-gold-300));
 

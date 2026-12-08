@@ -155,8 +155,10 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
 
   const markOrderPaid = useCallback((orderId: string) => {
     const placed = useOrdersStore.getState().orders.some((order) => order.id === orderId);
-    if (placed) useOrdersStore.getState().markPaid(orderId);
-    else useDashboardStore.getState().markOrderPaid(orderId);
+    if (placed) {
+      useOrdersStore.getState().markPaid(orderId);
+      useDashboardStore.getState().notePaid(orderId);
+    } else useDashboardStore.getState().markOrderPaid(orderId);
   }, []);
 
   const value = useMemo<DashboardData>(() => {
