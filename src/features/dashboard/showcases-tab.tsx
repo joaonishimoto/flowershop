@@ -8,10 +8,9 @@ import {
   ExternalLink,
   MoreHorizontal,
   Pencil,
-  Plus,
   Trash2,
 } from "lucide-react";
-import { useState } from "react";
+import { useImperativeHandle, useState } from "react";
 
 import type { Product } from "@/data/schemas/product";
 import {
@@ -47,6 +46,7 @@ import {
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { ShowcaseForm, type ShowcaseTarget } from "./showcase-form";
+import type { TabHandleProps } from "./tab-handle";
 
 const stateBadge: Record<ShowcaseState, { label: string; tone: "success" | "info" | "neutral" }> = {
   live: { label: "No ar", tone: "success" },
@@ -117,7 +117,7 @@ const iconButton = "w-(--c-control-height-sm) px-0";
  * The storefront's showcases: the everyday one and the themed ones, which take
  * its place while they are on. The list order is the priority between them.
  */
-export function ShowcasesTab() {
+export function ShowcasesTab({ ref }: TabHandleProps) {
   const { store, products, today } = useDashboard();
   const set = useDashboardStore((state) => state.showcaseEdits[store.id]) ?? emptyShowcaseSet;
   const saveShowcases = useDashboardStore((state) => state.saveShowcases);
@@ -155,6 +155,10 @@ export function ShowcasesTab() {
     schedule: "dates",
     startsOn: today,
   });
+
+  useImperativeHandle(ref, () => ({
+    create: () => setTarget({ kind: "themed", isNew: true, showcase: blank() }),
+  }));
 
   const onSave = (saved: ShowcaseTarget) => {
     if (saved.kind === "main") {
@@ -204,18 +208,12 @@ export function ShowcasesTab() {
       : `${routes.storefront(store.slug)}#catalogo`;
 
   return (
-    <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <p className="max-w-prose text-body-sm text-text-muted">
-          A vitrine é o que aparece no catálogo da loja. Crie vitrines para datas e campanhas:
-          enquanto uma estiver no ar, ela entra no lugar da de sempre. Se duas estiverem no ar, vale
-          a de cima.
-        </p>
-        <Button onClick={() => setTarget({ kind: "themed", isNew: true, showcase: blank() })}>
-          <Plus aria-hidden />
-          Nova vitrine
-        </Button>
-      </div>
+    <div className="flex flex-col gap-4">
+      <p className="max-w-prose text-body-sm text-text-muted">
+        A vitrine é o que aparece no catálogo da loja. Crie vitrines para datas e campanhas:
+        enquanto uma estiver no ar, ela entra no lugar da de sempre. Se duas estiverem no ar, vale a
+        de cima.
+      </p>
 
       <ul
         aria-label="Vitrines"

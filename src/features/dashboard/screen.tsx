@@ -30,7 +30,7 @@ export function Screen({ title, description, actions, wide, children }: ScreenPr
         wide ? "" : "max-w-content",
       )}
     >
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex min-h-(--c-control-height-md) flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 flex-col">
           <h1 className="text-heading font-semibold">{title}</h1>
           {description ? <p className="text-body-sm text-text-muted">{description}</p> : null}

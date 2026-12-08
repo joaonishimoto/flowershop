@@ -41,7 +41,7 @@ export function TabsTrigger({
     <TabsPrimitive.Trigger
       className={cn(
         "-mb-px border-b-2 border-transparent px-3 py-2 text-body-sm font-semibold whitespace-nowrap text-text-muted",
-        "focus-ring transition-colors duration-fast hover:text-text",
+        "rounded-t-sm focus-ring outline-offset-(--c-tab-focus-offset) transition-colors duration-fast hover:text-text",
         "data-[state=active]:border-brand data-[state=active]:text-text",
         variant === "side" && [
           "flex items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0",
