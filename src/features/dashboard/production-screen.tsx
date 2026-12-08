@@ -28,14 +28,17 @@ const itemKey = (item: Order["items"][number]) =>
   item.variant ? `${item.name} · ${item.variant}` : item.name;
 
 /** What to cut and assemble for a set of orders, summed by product. */
-function tally(orders: Order[]): [name: string, quantity: number][] {
-  const sums = new Map<string, number>();
+function tally(orders: Order[]): [name: string, quantity: number, productId: string][] {
+  const sums = new Map<string, [quantity: number, productId: string]>();
   for (const order of orders) {
     for (const item of order.items) {
-      sums.set(itemKey(item), (sums.get(itemKey(item)) ?? 0) + item.quantity);
+      const key = itemKey(item);
+      sums.set(key, [(sums.get(key)?.[0] ?? 0) + item.quantity, item.productId]);
     }
   }
-  return [...sums].sort((a, b) => b[1] - a[1]);
+  return [...sums]
+    .map(([name, [quantity, productId]]): [string, number, string] => [name, quantity, productId])
+    .sort((a, b) => b[1] - a[1]);
 }
 
 function Items({ order, big }: { order: Order; big?: boolean }) {
@@ -174,6 +177,7 @@ function QueueRow({ order, now }: { order: Order; now: Date }) {
 /** The bench's screen: what to make now, what comes next and what the day adds up to. */
 export function ProductionScreen() {
   const { orders, today, delivery } = useDashboard();
+  const photoOf = useItemPhoto();
   const now = useNow();
   const [which, setWhich] = useState<WhichDay>("today");
   if (!now || !today) return <Screen title="Produção">{null}</Screen>;
@@ -250,9 +254,10 @@ export function ProductionScreen() {
                       className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4"
                     >
                       <h3 className="text-body-sm font-semibold text-text-muted">{window}</h3>
-                      <ul className="flex flex-col gap-1">
-                        {sums.map(([name, quantity]) => (
-                          <li key={name} className="flex gap-2">
+                      <ul className="flex flex-col gap-2">
+                        {sums.map(([name, quantity, productId]) => (
+                          <li key={name} className="flex items-center gap-2">
+                            <ItemPhoto image={photoOf(productId)} size="sm" />
                             <span className="w-8 shrink-0 font-semibold tabular-nums">
                               {quantity}×
                             </span>
