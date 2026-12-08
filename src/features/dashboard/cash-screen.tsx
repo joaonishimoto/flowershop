@@ -152,7 +152,7 @@ function QuickEntry({ storeId, preset, onDone }: QuickEntryProps) {
       title={preset.description ? preset.label : incoming ? "Nova entrada" : "Nova saída"}
       description={incoming ? "Dinheiro que entrou no caixa." : "Dinheiro que saiu do caixa."}
       icon={incoming ? <ArrowDownLeft /> : <ArrowUpRight />}
-      tone={incoming ? "brand" : "accent"}
+      tone={incoming ? "brand" : "danger"}
       footerNote={
         <span className="flex items-center gap-1.5 max-sm:hidden">
           <Kbd>↵</Kbd> registra
@@ -163,7 +163,7 @@ function QuickEntry({ storeId, preset, onDone }: QuickEntryProps) {
           <Button variant="ghost" onClick={onDone}>
             Cancelar
           </Button>
-          <Button type="submit" form="cash-entry-form" variant={incoming ? "primary" : "accent"}>
+          <Button type="submit" form="cash-entry-form" variant={incoming ? "primary" : "danger"}>
             {value !== null && value > 0 ? `Registrar ${formatPrice(value)}` : "Registrar"}
           </Button>
         </>
@@ -609,7 +609,7 @@ export function CashScreen() {
                 Entrada
                 <Kbd className="max-sm:hidden">E</Kbd>
               </Button>
-              <Button size="lg" variant="accent" onClick={() => setPreset(otherOut)}>
+              <Button size="lg" variant="danger" onClick={() => setPreset(otherOut)}>
                 <ArrowUpRight aria-hidden />
                 Saída
                 <Kbd className="max-sm:hidden">S</Kbd>
