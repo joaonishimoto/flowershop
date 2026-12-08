@@ -6,6 +6,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { orderCardStyles } from "@/features/dashboard/dashboard-store";
+import { OrderCardFace, orderCardClassName, type CardFace } from "@/features/dashboard/order-card";
 import type { DeliveryDay, DeliverySlot } from "@/data/schemas/order";
 import { Alert } from "@/design-system/components/alert";
 import { Button } from "@/design-system/components/button";
@@ -67,14 +69,24 @@ export function FormDemo() {
       className="flex max-w-prose flex-col gap-4"
     >
       <Field label="Quem vai receber" error={errors.name?.message}>
-        {(control) => <Input {...control} autoComplete="off" {...register("name")} />}
+        {(control) => (
+          <Input placeholder="Maria Souza" {...control} autoComplete="off" {...register("name")} />
+        )}
       </Field>
       <Field
         label="Telefone"
         hint="Só usamos se o entregador não encontrar o endereço."
         error={errors.phone?.message}
       >
-        {(control) => <Input {...control} type="tel" inputMode="tel" {...register("phone")} />}
+        {(control) => (
+          <Input
+            placeholder="(11) 91234-5678"
+            {...control}
+            type="tel"
+            inputMode="tel"
+            {...register("phone")}
+          />
+        )}
       </Field>
       <Field label="Bairro" error={errors.neighborhood?.message}>
         {(control) => (
@@ -279,6 +291,52 @@ export function FormSectionDemo() {
           {(field) => <Input {...field} inputMode="numeric" placeholder="00000-000" />}
         </Field>
       </FormSection>
+    </div>
+  );
+}
+
+/** The two looks of the board's order card, as picked in Configurações › Painel. */
+export function OrderCardStylesDemo() {
+  const faces: CardFace[] = [
+    {
+      when: "Atrasado há 2 h",
+      urgency: "late",
+      title: "Peônias da Estação",
+      extra: 0,
+      pickup: false,
+      who: "Sofia · Pinheiros",
+      price: "R$ 347,00",
+      unpaid: false,
+      hasCardMessage: true,
+      action: "Começar a produção",
+    },
+    {
+      when: "Hoje 13h às 18h",
+      urgency: "today",
+      title: "2× Buquê Primavera",
+      extra: 1,
+      pickup: false,
+      who: "Beatriz · Vila Madalena",
+      price: "R$ 512,00",
+      unpaid: true,
+      hasCardMessage: false,
+      action: "Começar a produção",
+    },
+  ];
+  return (
+    <div className="grid gap-4">
+      {orderCardStyles.map((style) => (
+        <div key={style} className="flex flex-col gap-2 rounded-lg bg-surface-sunken p-3">
+          <p className="text-caption font-semibold text-text-muted">
+            {style === "tag" ? "Etiqueta (padrão)" : "Pétala"}
+          </p>
+          {faces.map((face) => (
+            <div key={face.title} className={orderCardClassName(style)}>
+              <OrderCardFace style={style} face={face} />
+            </div>
+          ))}
+        </div>
+      ))}
     </div>
   );
 }

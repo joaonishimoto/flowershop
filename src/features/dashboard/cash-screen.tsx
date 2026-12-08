@@ -125,6 +125,7 @@ function QuickEntry({ storeId, preset, onDone }: QuickEntryProps) {
           <Field label="O que foi" error={descriptionError}>
             {(field) => (
               <Input
+                placeholder="Compra de fitas"
                 {...field}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
@@ -285,6 +286,7 @@ function OpenRegister({ storeId, suggested }: { storeId: string; suggested: numb
           >
             {(field) => (
               <Input
+                placeholder="0,00"
                 {...field}
                 inputMode="decimal"
                 value={opening}

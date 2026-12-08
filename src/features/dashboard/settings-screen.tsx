@@ -2,6 +2,7 @@
 
 import {
   Gift,
+  LayoutDashboard,
   Link2,
   MessageCircle,
   Palette,
@@ -21,6 +22,7 @@ import { BrandForm } from "./settings-brand";
 import { DeliveryForm } from "./settings-delivery";
 import { StorefrontLink } from "./settings-link";
 import { MessagesForm } from "./settings-messages";
+import { PanelForm } from "./settings-panel";
 import { OffersForm } from "./settings-offers";
 import { SiteForm } from "./settings-site";
 import { StoreForm } from "./settings-store";
@@ -32,12 +34,13 @@ const sections = [
   ["marca", "Marca", Palette, "Cores, fonte e cantos da vitrine."],
   ["vitrine", "Vitrine", PanelsTopLeft, "O que aparece na página da loja."],
   ["mensagens", "Mensagens", MessageCircle, "Textos prontos para falar com os clientes."],
+  ["painel", "Painel", LayoutDashboard, "Como os pedidos aparecem no quadro do painel."],
   ["link", "Link da vitrine", Link2, "Endereço e QR code para divulgar."],
 ] as const satisfies readonly (readonly [string, string, LucideIcon, string])[];
 type SectionId = (typeof sections)[number][0];
 
 export function SettingsScreen() {
-  const { store, delivery, addOns } = useDashboard();
+  const { store, delivery } = useDashboard();
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -74,9 +77,7 @@ export function SettingsScreen() {
             {delivery ? <DeliveryForm key={store.id} store={store} delivery={delivery} /> : null}
           </TabsContent>
           <TabsContent className="pt-0" value="ofertas">
-            {delivery ? (
-              <OffersForm key={store.id} store={store} delivery={delivery} addOns={addOns} />
-            ) : null}
+            {delivery ? <OffersForm key={store.id} store={store} delivery={delivery} /> : null}
           </TabsContent>
           <TabsContent className="pt-0" value="marca">
             <BrandForm key={store.id} store={store} />
@@ -87,10 +88,13 @@ export function SettingsScreen() {
           <TabsContent className="pt-0" value="mensagens">
             <MessagesForm key={store.id} store={store} />
           </TabsContent>
+          <TabsContent className="pt-0" value="painel">
+            <PanelForm key={store.id} store={store} />
+          </TabsContent>
           <TabsContent className="pt-0" value="link">
             <StorefrontLink key={store.id} store={store} />
           </TabsContent>
-          {section === "link" || section === "vitrine" ? null : (
+          {section === "link" || section === "vitrine" || section === "painel" ? null : (
             <Alert tone="info" title="Fica salvo neste navegador">
               {section === "entrega" || section === "ofertas"
                 ? "Nesta versão de demonstração isto vale para o painel e para a vitrine aberta neste navegador. Chega aos clientes quando o sistema tiver servidor."

@@ -1,9 +1,10 @@
 "use client";
 
-import { Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Plus, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useState } from "react";
 
-import type { AddOn, DeliveryConfig } from "@/data/schemas/store-config";
+import type { DeliveryConfig } from "@/data/schemas/store-config";
 import type { Store } from "@/data/schemas/store";
 import { Button } from "@/design-system/components/button";
 import { Checkbox } from "@/design-system/components/checkbox";
@@ -12,11 +13,11 @@ import { Input } from "@/design-system/components/input";
 import { Switch } from "@/design-system/components/switch";
 import { toast } from "@/design-system/components/toast";
 import { formatPriceInput, parsePrice } from "@/lib/format";
+import { routes } from "@/lib/routes";
 
 import { useDashboardStore } from "./dashboard-store";
 
 type CouponRow = { key: string; code: string; percent: string };
-type ExtraRow = { key: string; addOn: AddOn | null; name: string; price: string };
 
 function Group({
   title,
@@ -43,13 +44,12 @@ function inWords(names: string[], all: boolean): string {
   return `em ${names.slice(0, -1).join(", ")} e ${names[names.length - 1]}`;
 }
 
-type OffersFormProps = { store: Store; delivery: DeliveryConfig; addOns: AddOn[] };
+type OffersFormProps = { store: Store; delivery: DeliveryConfig };
 
-/** What the shop gives on top of the catalogue: discount codes, free delivery and extras. */
-export function OffersForm({ store, delivery, addOns }: OffersFormProps) {
+/** What the shop gives on top of the catalogue: discount codes and free delivery. */
+export function OffersForm({ store, delivery }: OffersFormProps) {
   const saved = useDashboardStore((state) => state.deliveryEdits[store.id]);
   const saveDeliveryEdit = useDashboardStore((state) => state.saveDeliveryEdit);
-  const saveAddOns = useDashboardStore((state) => state.saveAddOns);
   const areas = delivery.neighborhoods.filter((item) => !item.pickup);
 
   const [coupons, setCoupons] = useState<CouponRow[]>(() =>
@@ -65,14 +65,6 @@ export function OffersForm({ store, delivery, addOns }: OffersFormProps) {
   );
   const [freeAreas, setFreeAreas] = useState<string[]>(
     delivery.freeDelivery?.neighborhoodIds ?? areas.map((item) => item.id),
-  );
-  const [extras, setExtras] = useState<ExtraRow[]>(() =>
-    addOns.map((addOn) => ({
-      key: addOn.id,
-      addOn,
-      name: addOn.name,
-      price: formatPriceInput(addOn.price),
-    })),
   );
   const [tried, setTried] = useState(false);
 
@@ -92,9 +84,7 @@ export function OffersForm({ store, delivery, addOns }: OffersFormProps) {
         ? "Informe a partir de quanto a entrega é grátis, como 200,00."
         : freeOn && chosenAreas.length === 0
           ? "Escolha pelo menos uma região para a entrega grátis."
-          : extras.some((item) => item.name.trim().length < 2 || parsePrice(item.price) === null)
-            ? "Dê um nome a cada adicional e informe o preço em reais, como 39,00."
-            : null;
+          : null;
 
   return (
     <form
@@ -124,18 +114,6 @@ export function OffersForm({ store, delivery, addOns }: OffersFormProps) {
               }
             : null,
         });
-        saveAddOns(
-          store.id,
-          extras.map((item) => ({
-            ...item.addOn,
-            id: item.addOn?.id ?? item.key,
-            storeId: store.id,
-            name: item.name.trim(),
-            // The short name was written for the old name: the new name stands in.
-            shortName: item.addOn?.name === item.name.trim() ? item.addOn.shortName : undefined,
-            price: parsePrice(item.price) ?? 0,
-          })),
-        );
         toast("Ofertas salvas");
       }}
       className="flex max-w-prose flex-col gap-5"
@@ -165,6 +143,7 @@ export function OffersForm({ store, delivery, addOns }: OffersFormProps) {
                 </div>
                 <div className="relative w-24">
                   <Input
+                    placeholder="10"
                     aria-label={`Desconto do cupom ${item.code || index + 1}, em por cento`}
                     inputMode="numeric"
                     className="pr-8 text-right tabular-nums"
@@ -224,6 +203,7 @@ export function OffersForm({ store, delivery, addOns }: OffersFormProps) {
             <Field label="A partir de (R$)" hint="Vale sobre o valor dos produtos.">
               {(field) => (
                 <Input
+                  placeholder="200,00"
                   {...field}
                   inputMode="decimal"
                   className="max-w-40 tabular-nums"
@@ -254,74 +234,14 @@ export function OffersForm({ store, delivery, addOns }: OffersFormProps) {
         ) : null}
       </Group>
 
-      <Group
-        title="Adicionais"
-        hint="O que o cliente pode somar a qualquer produto, como bombons e pelúcia."
-      >
-        {extras.length > 0 ? (
-          <ul className="flex flex-col gap-2">
-            {extras.map((item, index) => (
-              <li key={item.key} className="flex items-start gap-2">
-                <div className="min-w-0 flex-1">
-                  <Input
-                    aria-label={`Nome do adicional ${index + 1}`}
-                    placeholder="Nome, como Caixa de bombons"
-                    value={item.name}
-                    autoComplete="off"
-                    aria-invalid={tried && item.name.trim().length < 2 ? true : undefined}
-                    onChange={(event) =>
-                      setExtras((all) =>
-                        all.map((entry) =>
-                          entry.key === item.key ? { ...entry, name: event.target.value } : entry,
-                        ),
-                      )
-                    }
-                  />
-                </div>
-                <div className="w-24">
-                  <Input
-                    aria-label={`Preço de ${item.name || `adicional ${index + 1}`}, em reais`}
-                    inputMode="decimal"
-                    className="text-right tabular-nums"
-                    value={item.price}
-                    aria-invalid={tried && parsePrice(item.price) === null ? true : undefined}
-                    onChange={(event) =>
-                      setExtras((all) =>
-                        all.map((entry) =>
-                          entry.key === item.key ? { ...entry, price: event.target.value } : entry,
-                        ),
-                      )
-                    }
-                  />
-                </div>
-                <Button
-                  variant="ghost"
-                  className="w-(--c-control-height-md) shrink-0 px-0"
-                  aria-label={`Tirar ${item.name || `o adicional ${index + 1}`}`}
-                  onClick={() => setExtras((all) => all.filter((entry) => entry.key !== item.key))}
-                >
-                  <Trash2 aria-hidden />
-                </Button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="text-body-sm text-text-muted">Nenhum adicional à venda.</p>
-        )}
-        <Button
-          variant="secondary"
-          size="sm"
-          className="self-start"
-          onClick={() =>
-            setExtras((all) => [
-              ...all,
-              { key: `addon-${crypto.randomUUID()}`, addOn: null, name: "", price: "0,00" },
-            ])
-          }
+      <Group title="Adicionais">
+        <Link
+          href={`${routes.dashboardProducts}#adicionais`}
+          className="inline-flex items-center gap-1 self-start rounded-sm text-body-sm font-semibold text-brand-text underline-offset-4 focus-ring hover:underline"
         >
-          <Plus aria-hidden />
-          Adicionar adicional
-        </Button>
+          Editar os adicionais em Produtos
+          <ArrowRight className="size-4" aria-hidden />
+        </Link>
       </Group>
 
       {tried && problem ? (
