@@ -20,6 +20,12 @@
   --c-focus-ring-offset: var(--p-border-2);
 
   --c-dialog-width: calc(var(--p-space-unit) * 120);
+  /* Round icon that opens a modal and says what kind of moment it is. */
+  --c-dialog-icon-size: calc(var(--p-space-unit) * 11);
+  /* Coloured strip on top of a modal, in the tone of its icon. */
+  --c-dialog-accent-height: calc(var(--p-space-unit) * 1);
+  /* Money typed in big, as the one thing a modal asks for. */
+  --c-money-input-height: calc(var(--p-space-unit) * 16);
   --c-sheet-width: calc(var(--p-space-unit) * 105);
   /* Roomier drawer for work that is filled in, such as a new order. */
   --c-sheet-width-lg: calc(var(--p-space-unit) * 135);

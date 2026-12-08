@@ -20,6 +20,8 @@ export const buttonVariants = cva(
         /** Outlined in the brand colour, for the second action beside a primary one. */
         outline:
           "border border-brand-text text-brand-text hover:border-brand hover:bg-brand hover:text-on-brand",
+        /** Confirms something that removes or cancels, such as cancelling an order. */
+        danger: "bg-danger text-text-inverse hover:opacity-90",
         /** Opens a conversation with the shop. */
         whatsapp: "bg-whatsapp text-on-whatsapp hover:bg-whatsapp-hover",
       },

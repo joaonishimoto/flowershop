@@ -1,17 +1,17 @@
 "use client";
 
-import { Trash2 } from "lucide-react";
+import { Ban, Pencil, Store, Trash2, Truck } from "lucide-react";
 import { useState } from "react";
 
 import { cancelReasons, type Order, type OrderEdit } from "@/data/schemas/order";
 import { Alert } from "@/design-system/components/alert";
 import { Button } from "@/design-system/components/button";
 import { Checkbox } from "@/design-system/components/checkbox";
+import { ChoiceCards } from "@/design-system/components/choice-cards";
 import { Dialog, DialogContent } from "@/design-system/components/dialog";
 import { Field } from "@/design-system/components/field";
 import { Input, Textarea } from "@/design-system/components/input";
 import { QuantityStepper } from "@/design-system/components/quantity-stepper";
-import { Segmented } from "@/design-system/components/segmented";
 import { Select } from "@/design-system/components/select";
 import { dismissToasts, toast } from "@/design-system/components/toast";
 import { formatPrice } from "@/lib/format";
@@ -50,27 +50,43 @@ export function CancelOrder({ order, open, onClose }: ChangeProps) {
     <Dialog open={open} onOpenChange={(next) => (next ? undefined : onClose())}>
       <DialogContent
         title={`Cancelar o pedido Nº ${order.number}`}
-        description="O pedido sai da fila, da produção, das entregas e dos números. Dá para reabrir depois."
+        description="O pedido sai da fila, da produção, das entregas e dos números."
+        icon={<Ban />}
+        tone="danger"
+        footerNote="Dá para reabrir depois."
         footer={
           <>
-            <Button variant="secondary" onClick={onClose}>
+            <Button variant="ghost" onClick={onClose}>
               Manter o pedido
             </Button>
-            <Button onClick={confirm}>Cancelar o pedido</Button>
+            <Button variant="danger" onClick={confirm}>
+              Cancelar o pedido
+            </Button>
           </>
         }
       >
-        <Field label="Motivo">
-          {(field) => (
-            <Select {...field} value={reason} onChange={(event) => setReason(event.target.value)}>
-              {cancelReasons.map((item) => (
-                <option key={item} value={item}>
-                  {item}
-                </option>
-              ))}
-            </Select>
-          )}
-        </Field>
+        <div className="flex items-center gap-3 rounded-md border border-border bg-surface p-3 text-body-sm">
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="truncate font-semibold">
+              {order.items[0]?.name}
+              {order.items.length > 1 ? ` +${order.items.length - 1}` : ""}
+            </span>
+            <span className="truncate text-text-muted">
+              {order.buyerName} · {order.deliveryWindow}
+            </span>
+          </span>
+          <span className="font-semibold tabular-nums">{formatPrice(order.total)}</span>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-body-sm font-semibold">Motivo</span>
+          <ChoiceCards
+            label="Motivo"
+            layout="pills"
+            value={reason}
+            onChange={setReason}
+            options={cancelReasons.map((item) => ({ value: item, label: item }))}
+          />
+        </div>
         <Field label="Observação" optional>
           {(field) => (
             <Input
@@ -179,6 +195,7 @@ function EditFields({ order, onClose }: Omit<ChangeProps, "open">) {
     <DialogContent
       title={`Editar o pedido Nº ${order.number}`}
       description={`Pedido de ${order.buyerName}`}
+      icon={<Pencil />}
     >
       <form noValidate onSubmit={submit} className="flex min-w-0 flex-col gap-4">
         <fieldset className="flex min-w-0 flex-col gap-2">
@@ -215,13 +232,13 @@ function EditFields({ order, onClose }: Omit<ChangeProps, "open">) {
           </ul>
         </fieldset>
 
-        <Segmented
+        <ChoiceCards
           label="Entrega ou retirada"
           value={fulfillment}
           onChange={setFulfillment}
           options={[
-            { value: "delivery", label: "Entrega" },
-            { value: "pickup", label: "Retira na loja" },
+            { value: "delivery", label: "Entrega", icon: <Truck /> },
+            { value: "pickup", label: "Retira na loja", icon: <Store /> },
           ]}
         />
         <div className="grid gap-3 sm:grid-cols-2">

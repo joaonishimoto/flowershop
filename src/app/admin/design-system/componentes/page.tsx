@@ -31,6 +31,7 @@ import {
   TabsDemo,
   OrderCardStylesDemo,
   DrawerPartsDemo,
+  MoneyDialogDemo,
 } from "@/design-system/docs/demos";
 import { Demo, Section, SectionNav } from "@/design-system/docs/parts";
 import {
@@ -87,6 +88,7 @@ export default function ComponentsPage() {
               <Button variant="secondary">Secundário</Button>
               <Button variant="ghost">Discreto</Button>
               <Button variant="outline">Contorno</Button>
+              <Button variant="danger">Cancelar pedido</Button>
               <Button variant="whatsapp">Conversa</Button>
               <Button disabled>Desativado</Button>
               <Button size="sm">Pequeno</Button>
@@ -234,6 +236,12 @@ export default function ComponentsPage() {
             note='A gaveta tem dois tamanhos (size="lg" usa --c-sheet-width-lg, para formulários como o novo pedido), uma faixa abaixo do título (toolbar) e o rodapé "recibo" (footerTone="receipt"), com fundo rebaixado e borda picotada (utilitário edge-perforated, --c-perforation-size), para totais.'
           >
             <OverlaysDemo />
+          </Demo>
+          <Demo
+            title="Modal com ícone e valor"
+            note='Todo modal do painel abre com um ícone redondo e uma faixa fina no tom do momento (tone: brand para dinheiro que entra e edições, accent para saídas e adicionais, warning para fechar o caixa, danger para cancelar). O rodapé fica numa faixa rebaixada, com uma nota à esquerda (footerNote) para atalho ou consequência. Quando a pergunta principal é "quanto", o valor vai em MoneyInput, grande e com R$ na frente, com valores rápidos em chips. Medidas em --c-dialog-icon-size, --c-dialog-accent-height e --c-money-input-height.'
+          >
+            <MoneyDialogDemo />
           </Demo>
         </Section>
 
