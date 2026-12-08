@@ -12,6 +12,7 @@ import { routes } from "@/lib/routes";
 import { whatsappLink } from "@/lib/whatsapp";
 
 import { useFlightsInAir } from "./fly-to-cart";
+import { usePageSections } from "./site-store";
 import { useStorefront } from "./storefront-provider";
 import {
   CART_BUTTON_ID,
@@ -127,7 +128,8 @@ export { SearchBox };
 
 /** Sticky bar with the brand, the main categories, search, WhatsApp and the cart. */
 export function SiteHeader() {
-  const { slug, storeName, content } = useStorefront();
+  const { slug, storeName, content, storeId } = useStorefront();
+  const visitHidden = usePageSections(storeId).hidden.includes("visit");
   const scrolled = useScrolled();
   const setCategory = useStorefrontUi((state) => state.setCategory);
   const setQuizOpen = useStorefrontUi((state) => state.setQuizOpen);
@@ -173,9 +175,11 @@ export function SiteHeader() {
               {category.name}
             </Link>
           ))}
-          <Link href={`${home}#${VISIT_ID}`} className={cn(menuLink, "hidden xl:block")}>
-            A loja
-          </Link>
+          {visitHidden ? null : (
+            <Link href={`${home}#${VISIT_ID}`} className={cn(menuLink, "hidden xl:block")}>
+              A loja
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setQuizOpen(true)}

@@ -12,11 +12,16 @@ import type { AddOn, Coupon, DeliveryConfig, SpecialDay } from "@/data/schemas/s
 import type { ShowcaseSet } from "@/data/schemas/showcase";
 import type { StorefrontCategory } from "@/data/schemas/storefront";
 import type { StoreTheme } from "@/design-system/themes";
+import type { PageTone } from "@/design-system/themes/brand-options";
 
 export type ThemeDraft = Pick<
   StoreTheme,
   "brand" | "accent" | "headingFont" | "headingFontName" | "radius"
->;
+> &
+  Partial<Pick<StoreTheme, "bodyFont" | "bodyFontName" | "buttonShape">> & {
+    /** The page colour; left out, the theme's own. */
+    tone?: PageTone;
+  };
 export type DeliveryEdit = {
   sameDayCutoffHour: number;
   closedWeekdays: number[];

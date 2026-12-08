@@ -19,22 +19,19 @@ import { useNow } from "@/lib/use-now";
 import { whatsappLink } from "@/lib/whatsapp";
 
 import { useCartStore } from "./cart-store";
+import { catalogSortLabel, catalogSorts, type CatalogSort } from "./catalog-look";
 import { inCategory, priceSpan } from "./categories";
 import { flyToCart } from "./fly-to-cart";
 import { ProductCard } from "./product-card";
 import { PhotoFan } from "./quiz-teaser";
 import { SearchBox } from "./site-header";
+import { useCatalogLook } from "./site-store";
 import { useStorefront } from "./storefront-provider";
 import { useStorefrontUi, type PriceRange } from "./storefront-ui-store";
 
-const sorts = ["recommended", "best-sellers", "price-asc", "price-desc"] as const;
-type Sort = (typeof sorts)[number];
-const sortLabel: Record<Sort, string> = {
-  recommended: "Recomendados",
-  "best-sellers": "Mais vendidos",
-  "price-asc": "Menor preço",
-  "price-desc": "Maior preço",
-};
+const sorts = catalogSorts;
+type Sort = CatalogSort;
+const sortLabel = catalogSortLabel;
 
 /** Price ranges on offer, in cents. */
 const priceRanges: readonly { id: string; range: PriceRange }[] = [
@@ -77,6 +74,11 @@ function sortProducts(products: Product[], sort: Sort, curated: boolean): Produc
           Number(b.bestSeller) - Number(a.bestSeller),
       );
   }
+}
+
+/** The number of products beside a filter pill, when the shop shows it. */
+function Count({ show, value }: { show: boolean; value: number }) {
+  return show ? <span className="tabular-nums opacity-70">{value}</span> : null;
 }
 
 /** Nudge towards the gift quiz, placed between the first rows of the grid. */
@@ -129,7 +131,10 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
   const ui = useStorefrontUi();
   const add = useCartStore((state) => state.add);
   const now = useNow();
-  const [sort, setSort] = useState<Sort>("recommended");
+  const look = useCatalogLook(storeId);
+  // The shop picks the order the grid opens with; the customer can still change it.
+  const [chosenSort, setSort] = useState<Sort | null>(null);
+  const sort = chosenSort ?? look.sort;
 
   const arrivesToday = now ? sameDayWindow(now, delivery).today : true;
   const category = content.categories.find((item) => item.id === ui.categoryId);
@@ -164,7 +169,12 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
   const usedOccasions = occasions.filter((item) =>
     products.some((product) => product.occasions.includes(item)),
   );
+  const usedCategories = content.categories.filter((item) =>
+    products.some((product) => inCategory(product, item)),
+  );
   const filtering = category !== undefined || query !== "" || budget !== null || occasion !== null;
+  // The first product shows twice as big, only while the grid shows everything.
+  const featured = look.feature && !filtering;
   const showcaseName = showcase?.themed?.name;
   const seeAll = (
     <button
@@ -201,25 +211,57 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
         <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-4">
           <div
             role="group"
-            aria-label="Filtrar por ocasião"
+            aria-label={
+              look.filters === "categories" ? "Filtrar por categoria" : "Filtrar por ocasião"
+            }
             className="-mx-4 scrollbar-none flex min-w-0 flex-1 gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:px-1"
           >
             <Chip pressed={false} tone="accent" onClick={() => ui.setQuizOpen(true)}>
               <PetalsIcon className="size-4" />
               Me ajude a escolher
             </Chip>
-            <Chip pressed={occasion === null} onClick={() => ui.setOccasion(null)}>
-              Todas as ocasiões
-            </Chip>
-            {usedOccasions.map((item) => (
-              <Chip
-                key={item}
-                pressed={occasion === item}
-                onClick={() => ui.setOccasion(occasion === item ? null : item)}
-              >
-                {occasionLabel[item]}
-              </Chip>
-            ))}
+            {look.filters === "occasions" ? (
+              <>
+                <Chip pressed={occasion === null} onClick={() => ui.setOccasion(null)}>
+                  Todas as ocasiões
+                  <Count show={look.counts} value={products.length} />
+                </Chip>
+                {usedOccasions.map((item) => (
+                  <Chip
+                    key={item}
+                    pressed={occasion === item}
+                    onClick={() => ui.setOccasion(occasion === item ? null : item)}
+                  >
+                    {occasionLabel[item]}
+                    <Count
+                      show={look.counts}
+                      value={products.filter((product) => product.occasions.includes(item)).length}
+                    />
+                  </Chip>
+                ))}
+              </>
+            ) : null}
+            {look.filters === "categories" ? (
+              <>
+                <Chip pressed={!category} onClick={() => ui.setCategory(null)}>
+                  Todas
+                  <Count show={look.counts} value={products.length} />
+                </Chip>
+                {usedCategories.map((item) => (
+                  <Chip
+                    key={item.id}
+                    pressed={category?.id === item.id}
+                    onClick={() => ui.setCategory(category?.id === item.id ? null : item.id)}
+                  >
+                    {item.name}
+                    <Count
+                      show={look.counts}
+                      value={products.filter((product) => inCategory(product, item)).length}
+                    />
+                  </Chip>
+                ))}
+              </>
+            ) : null}
           </div>
           <div className="grid shrink-0 grid-cols-2 gap-2.5 lg:flex">
             <div className="lg:w-44">
@@ -324,12 +366,19 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
           </div>
         </div>
       ) : (
-        <ul className="grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+        <ul
+          className={cn(
+            "grid grid-flow-dense grid-cols-2 gap-3 md:grid-cols-3 lg:gap-6",
+            look.columns === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4",
+          )}
+        >
           {visible.map((product, index) => (
             <Fragment key={product.id}>
-              {index === 4 ? <QuizPromo /> : null}
-              <li>
+              {index === 4 && look.helper ? <QuizPromo /> : null}
+              <li className={cn(featured && index === 0 && "col-span-2 row-span-2")}>
                 <ProductCard
+                  look={look.card}
+                  featured={featured && index === 0}
                   product={product}
                   href={routes.product(slug, product.id)}
                   heading={productHeading}

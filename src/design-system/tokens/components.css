@@ -68,6 +68,22 @@
     color-mix(in srgb, var(--p-neutral-950) 10%, transparent) 60%,
     transparent
   );
+  /* Live storefront preview docked beside the settings, and its height on screen. */
+  --c-preview-width: calc(var(--p-space-unit) * 90);
+  --c-preview-dock-columns: minmax(0, 1fr) var(--c-preview-width);
+  --c-preview-height: calc(100dvh - var(--p-space-unit) * 16);
+  --c-preview-top: calc(var(--p-space-unit) * 6);
+  /* The same preview opened in a window on smaller screens. */
+  --c-preview-dialog-height: calc(100dvh - var(--p-space-unit) * 44);
+  /* Ready palette and font sample in Configurações › Marca. */
+  --c-swatch-size: calc(var(--p-space-unit) * 6);
+  --c-font-sample-height: calc(var(--p-space-unit) * 18);
+  /* A fold of the page in the storefront settings: switch, name and line. */
+  --c-fold-row-height: calc(var(--p-space-unit) * 16);
+  /* The catalogue's highlighted product: its photo grows to fill two rows, never shorter than this. */
+  --c-featured-photo-min-height: calc(var(--p-space-unit) * 80);
+  /* Price written on a tag over the product photo, in the "tag" card. */
+  --c-price-tag-radius: var(--s-radius-sm);
   /* The showcase form's list of products scrolls past this height. */
   --c-showcase-picker-height: calc(var(--p-space-unit) * 72);
   /* Width of the showcase form's choices, so they don't stretch across the modal. */

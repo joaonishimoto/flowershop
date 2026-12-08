@@ -6,6 +6,7 @@ import {
   CalendarPlus,
   Copy,
   ExternalLink,
+  Eye,
   MoreHorizontal,
   Pencil,
   Trash2,
@@ -31,6 +32,7 @@ import {
 } from "@/design-system/components/dropdown-menu";
 import { ItemPhoto } from "@/design-system/components/item-photo";
 import { dismissToasts, toast } from "@/design-system/components/toast";
+import { cn } from "@/lib/cn";
 import { upcomingCommemorativeDates } from "@/lib/commemorative-dates";
 import { formatCount, formatDayMonth } from "@/lib/format";
 import { routes } from "@/lib/routes";
@@ -46,6 +48,7 @@ import {
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { ShowcaseForm, type ShowcaseTarget } from "./showcase-form";
+import { PreviewDock } from "./storefront-preview";
 import type { TabHandleProps } from "./tab-handle";
 
 const stateBadge: Record<ShowcaseState, { label: string; tone: "success" | "info" | "neutral" }> = {
@@ -122,6 +125,8 @@ export function ShowcasesTab({ ref }: TabHandleProps) {
   const set = useDashboardStore((state) => state.showcaseEdits[store.id]) ?? emptyShowcaseSet;
   const saveShowcases = useDashboardStore((state) => state.saveShowcases);
   const [target, setTarget] = useState<ShowcaseTarget | null>(null);
+  // The preview beside the list shows what is live, or the showcase picked with the eye.
+  const [previewId, setPreviewId] = useState<string | null>(null);
 
   const save = (next: ShowcaseSet) => saveShowcases(store.id, next);
   const withUndo = (message: string, before: ShowcaseSet) =>
@@ -207,151 +212,176 @@ export function ShowcasesTab({ ref }: TabHandleProps) {
       ? `${routes.storefront(store.slug)}?${SHOWCASE_PREVIEW_PARAM}=${id}#catalogo`
       : `${routes.storefront(store.slug)}#catalogo`;
 
+  const previewing = set.themed.find((item) => item.id === previewId);
+  const eye = (id: string | null, name: string) => (
+    <Button
+      variant="ghost"
+      size="sm"
+      className={cn(iconButton, "hidden xl:inline-flex", previewId === id && "text-brand-text")}
+      aria-label={`Mostrar ${name} na prévia`}
+      aria-pressed={previewId === id}
+      title="Mostrar na prévia"
+      onClick={() => setPreviewId(id)}
+    >
+      <Eye aria-hidden />
+    </Button>
+  );
+
   return (
-    <div className="flex flex-col gap-4">
-      <p className="max-w-prose text-body-sm text-text-muted">
-        A vitrine é o que aparece no catálogo da loja. Crie vitrines para datas e campanhas:
-        enquanto uma estiver no ar, ela entra no lugar da de sempre. Se duas estiverem no ar, vale a
-        de cima.
-      </p>
+    <PreviewDock
+      slug={store.slug}
+      hash="catalogo"
+      query={previewing ? `${SHOWCASE_PREVIEW_PARAM}=${previewing.id}` : undefined}
+    >
+      <div className="flex flex-col gap-4">
+        <p className="max-w-prose text-body-sm text-text-muted">
+          A vitrine é o que aparece no catálogo da loja. Crie vitrines para datas e campanhas:
+          enquanto uma estiver no ar, ela entra no lugar da de sempre. Se duas estiverem no ar, vale
+          a de cima.
+        </p>
 
-      <ul
-        aria-label="Vitrines"
-        className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface"
-      >
-        <Row
-          title="Vitrine de sempre"
-          meta={productsLine(set.main, products)}
-          image={thumbOf(set.main, products)}
-          badge={live ? { label: "Em espera", tone: "neutral" } : stateBadge.live}
-          onOpen={() => setTarget({ kind: "main", selection: set.main })}
-          trailing={
-            <a
-              href={previewHref()}
-              target="_blank"
-              rel="noreferrer"
-              aria-label="Ver a vitrine de sempre na loja"
-              title="Ver na loja"
-              className="flex size-(--c-control-height-sm) items-center justify-center rounded-md text-text-muted focus-ring hover:bg-surface hover:text-text"
-            >
-              <ExternalLink className="size-4" aria-hidden />
-            </a>
-          }
-        />
-        {set.themed.map((showcase, index) => {
-          const state = today ? showcaseState(showcase, today) : "off";
-          // Another themed showcase above it wins while both are on.
-          const waiting = state === "live" && live?.id !== showcase.id;
-          const when = whenLine(showcase);
-          return (
-            <Row
-              key={showcase.id}
-              title={showcase.name}
-              meta={[productsLine(showcase, products), when].filter(Boolean).join(" · ")}
-              image={thumbOf(showcase, products)}
-              badge={waiting ? { label: "Na fila", tone: "neutral" } : stateBadge[state]}
-              onOpen={() => setTarget({ kind: "themed", isNew: false, showcase })}
-              trailing={
-                <>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className={iconButton}
-                    aria-label={`Subir ${showcase.name}`}
-                    disabled={index === 0}
-                    onClick={() => move(index, -1)}
-                  >
-                    <ArrowUp aria-hidden />
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className={iconButton}
-                    aria-label={`Descer ${showcase.name}`}
-                    disabled={index === set.themed.length - 1}
-                    onClick={() => move(index, 1)}
-                  >
-                    <ArrowDown aria-hidden />
-                  </Button>
-                  <DropdownMenu>
-                    <DropdownMenuTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        className={iconButton}
-                        aria-label={`Mais ações de ${showcase.name}`}
-                      >
-                        <MoreHorizontal aria-hidden />
-                      </Button>
-                    </DropdownMenuTrigger>
-                    <DropdownMenuContent align="end">
-                      <DropdownMenuItem
-                        onSelect={() => setTarget({ kind: "themed", isNew: false, showcase })}
-                      >
-                        <Pencil aria-hidden />
-                        Editar
-                      </DropdownMenuItem>
-                      <DropdownMenuItem asChild>
-                        <a href={previewHref(showcase.id)} target="_blank" rel="noreferrer">
-                          <ExternalLink aria-hidden />
-                          Ver na loja
-                        </a>
-                      </DropdownMenuItem>
-                      <DropdownMenuItem onSelect={() => duplicate(showcase)}>
-                        <Copy aria-hidden />
-                        Duplicar
-                      </DropdownMenuItem>
-                      <DropdownMenuSeparator />
-                      <DropdownMenuItem tone="danger" onSelect={() => remove(showcase)}>
-                        <Trash2 aria-hidden />
-                        Excluir
-                      </DropdownMenuItem>
-                    </DropdownMenuContent>
-                  </DropdownMenu>
-                </>
-              }
-            />
-          );
-        })}
-      </ul>
-
-      {upcoming.length > 0 ? (
-        <section aria-labelledby="datas-chegando" className="flex flex-col gap-2">
-          <h3 id="datas-chegando" className="text-body-sm font-semibold text-text-muted">
-            Datas chegando
-          </h3>
-          <div className="flex flex-wrap gap-2">
-            {upcoming.map((date) => (
-              <Chip
-                key={date.name}
-                pressed={false}
-                onClick={() =>
-                  setTarget({
-                    kind: "themed",
-                    isNew: true,
-                    showcase: showcaseForDate(date, today, newId()),
-                  })
+        <ul
+          aria-label="Vitrines"
+          className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface"
+        >
+          <Row
+            title="Vitrine de sempre"
+            meta={productsLine(set.main, products)}
+            image={thumbOf(set.main, products)}
+            badge={live ? { label: "Em espera", tone: "neutral" } : stateBadge.live}
+            onOpen={() => setTarget({ kind: "main", selection: set.main })}
+            trailing={
+              <>
+                {eye(null, "a vitrine no ar")}
+                <a
+                  href={previewHref()}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Ver a vitrine de sempre na loja"
+                  title="Ver na loja"
+                  className="flex size-(--c-control-height-sm) items-center justify-center rounded-md text-text-muted focus-ring hover:bg-surface hover:text-text"
+                >
+                  <ExternalLink className="size-4" aria-hidden />
+                </a>
+              </>
+            }
+          />
+          {set.themed.map((showcase, index) => {
+            const state = today ? showcaseState(showcase, today) : "off";
+            // Another themed showcase above it wins while both are on.
+            const waiting = state === "live" && live?.id !== showcase.id;
+            const when = whenLine(showcase);
+            return (
+              <Row
+                key={showcase.id}
+                title={showcase.name}
+                meta={[productsLine(showcase, products), when].filter(Boolean).join(" · ")}
+                image={thumbOf(showcase, products)}
+                badge={waiting ? { label: "Na fila", tone: "neutral" } : stateBadge[state]}
+                onOpen={() => setTarget({ kind: "themed", isNew: false, showcase })}
+                trailing={
+                  <>
+                    {eye(showcase.id, showcase.name)}
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={iconButton}
+                      aria-label={`Subir ${showcase.name}`}
+                      disabled={index === 0}
+                      onClick={() => move(index, -1)}
+                    >
+                      <ArrowUp aria-hidden />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className={iconButton}
+                      aria-label={`Descer ${showcase.name}`}
+                      disabled={index === set.themed.length - 1}
+                      onClick={() => move(index, 1)}
+                    >
+                      <ArrowDown aria-hidden />
+                    </Button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          className={iconButton}
+                          aria-label={`Mais ações de ${showcase.name}`}
+                        >
+                          <MoreHorizontal aria-hidden />
+                        </Button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onSelect={() => setTarget({ kind: "themed", isNew: false, showcase })}
+                        >
+                          <Pencil aria-hidden />
+                          Editar
+                        </DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                          <a href={previewHref(showcase.id)} target="_blank" rel="noreferrer">
+                            <ExternalLink aria-hidden />
+                            Ver na loja
+                          </a>
+                        </DropdownMenuItem>
+                        <DropdownMenuItem onSelect={() => duplicate(showcase)}>
+                          <Copy aria-hidden />
+                          Duplicar
+                        </DropdownMenuItem>
+                        <DropdownMenuSeparator />
+                        <DropdownMenuItem tone="danger" onSelect={() => remove(showcase)}>
+                          <Trash2 aria-hidden />
+                          Excluir
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </>
                 }
-                className="gap-2"
-              >
-                <CalendarPlus className="size-4" aria-hidden />
-                {date.name}
-                <span className="opacity-70">{formatDayMonth(date.date)}</span>
-              </Chip>
-            ))}
-          </div>
-          <p className="text-caption text-text-muted">
-            Toque numa data para criar a vitrine dela, já agendada para duas semanas antes.
-          </p>
-        </section>
-      ) : null}
+              />
+            );
+          })}
+        </ul>
 
-      <ShowcaseForm
-        target={target}
-        products={products}
-        onSave={onSave}
-        onDone={() => setTarget(null)}
-      />
-    </div>
+        {upcoming.length > 0 ? (
+          <section aria-labelledby="datas-chegando" className="flex flex-col gap-2">
+            <h3 id="datas-chegando" className="text-body-sm font-semibold text-text-muted">
+              Datas chegando
+            </h3>
+            <div className="flex flex-wrap gap-2">
+              {upcoming.map((date) => (
+                <Chip
+                  key={date.name}
+                  pressed={false}
+                  onClick={() =>
+                    setTarget({
+                      kind: "themed",
+                      isNew: true,
+                      showcase: showcaseForDate(date, today, newId()),
+                    })
+                  }
+                  className="gap-2"
+                >
+                  <CalendarPlus className="size-4" aria-hidden />
+                  {date.name}
+                  <span className="opacity-70">{formatDayMonth(date.date)}</span>
+                </Chip>
+              ))}
+            </div>
+            <p className="text-caption text-text-muted">
+              Toque numa data para criar a vitrine dela, já agendada para duas semanas antes.
+            </p>
+          </section>
+        ) : null}
+
+        <ShowcaseForm
+          target={target}
+          products={products}
+          onSave={onSave}
+          onDone={() => setTarget(null)}
+        />
+      </div>
+    </PreviewDock>
   );
 }

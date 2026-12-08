@@ -8,6 +8,7 @@ import { ModeToggle } from "@/design-system/components/mode-toggle";
 import { routes } from "@/lib/routes";
 import { whatsappLink } from "@/lib/whatsapp";
 
+import { FoldLink } from "./page-folds";
 import { CATALOG_ID, FAQ_ID, VISIT_ID } from "./storefront-ui-store";
 
 const navLink = "rounded-sm text-body-sm font-medium focus-ring hover:underline";
@@ -55,12 +56,12 @@ export function SiteFooter({ slug, storeName, content }: SiteFooterProps) {
             <Link href={`${home}#${CATALOG_ID}`} className={navLink}>
               Catálogo
             </Link>
-            <Link href={`${home}#${VISIT_ID}`} className={navLink}>
+            <FoldLink id="visit" href={`${home}#${VISIT_ID}`} className={navLink}>
               A loja
-            </Link>
-            <Link href={`${home}#${FAQ_ID}`} className={navLink}>
+            </FoldLink>
+            <FoldLink id="faq" href={`${home}#${FAQ_ID}`} className={navLink}>
               Dúvidas
-            </Link>
+            </FoldLink>
           </nav>
           <div className="flex gap-2.5">
             <a

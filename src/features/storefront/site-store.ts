@@ -13,11 +13,17 @@ import {
   type SiteVariants,
 } from "./site-options";
 
-/** What a shop chose for its storefront: a look per section and its own banner photos. */
+import { catalogLookOf, type CatalogLook } from "./catalog-look";
+import { pageSectionsOf, type PageSections } from "./page-sections";
+
+/** What a shop chose for its storefront: a look per section, its own banner photos and the catalogue's layout. */
 export type SiteEdit = {
   variants: SiteVariants;
   /** Photos that replace the banner's, by slide id. */
   heroImages: Record<string, string>;
+  catalog?: Partial<CatalogLook>;
+  /** Folds switched off and the order of the ones after the catalogue. */
+  sections?: Partial<PageSections>;
 };
 
 type SiteState = {
@@ -29,6 +35,8 @@ type SiteState = {
   ) => void;
   /** A null photo goes back to the original. */
   setHeroImage: (storeId: string, slideId: string, src: string | null) => void;
+  setCatalogLook: (storeId: string, look: Partial<CatalogLook>) => void;
+  setPageSections: (storeId: string, sections: PageSections) => void;
 };
 
 const empty: SiteEdit = { variants: {}, heroImages: {} };
@@ -59,6 +67,21 @@ export const useSiteStore = create<SiteState>()(
           if (src === null) delete heroImages[slideId];
           else heroImages[slideId] = src;
           return { edits: { ...state.edits, [storeId]: { ...edit, heroImages } } };
+        }),
+      setCatalogLook: (storeId, look) =>
+        set((state) => {
+          const edit = state.edits[storeId] ?? empty;
+          return {
+            edits: {
+              ...state.edits,
+              [storeId]: { ...edit, catalog: { ...edit.catalog, ...look } },
+            },
+          };
+        }),
+      setPageSections: (storeId, sections) =>
+        set((state) => {
+          const edit = state.edits[storeId] ?? empty;
+          return { edits: { ...state.edits, [storeId]: { ...edit, sections } } };
         }),
     }),
     { name: STORAGE_KEY, skipHydration: true },
@@ -97,4 +120,16 @@ const noImages: Record<string, string> = {};
 
 export function useHeroImages(storeId: string): Record<string, string> {
   return useSiteStore((state) => state.edits[storeId]?.heroImages) ?? noImages;
+}
+
+/** How the shop laid out its catalogue, with the defaults for what it did not choose. */
+export function useCatalogLook(storeId: string): CatalogLook {
+  const saved = useSiteStore((state) => state.edits[storeId]?.catalog);
+  return catalogLookOf(saved);
+}
+
+/** Which folds the storefront shows, and in which order. */
+export function usePageSections(storeId: string): PageSections {
+  const saved = useSiteStore((state) => state.edits[storeId]?.sections);
+  return pageSectionsOf(saved);
 }

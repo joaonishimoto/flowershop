@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 
 import { listStores } from "@/data/stores";
 import { Toaster } from "@/design-system/components/toast";
-import { ThemeScope } from "@/design-system/themes/theme-scope";
 import { BrowserStores } from "@/features/shell/browser-stores";
 import { CartDrawer } from "@/features/storefront/cart-drawer";
 import { FloatingContact, MobileBar } from "@/features/storefront/floating-contact";
@@ -13,6 +12,7 @@ import { QuizDialog } from "@/features/storefront/quiz-dialog";
 import { SiteFooter } from "@/features/storefront/site-footer";
 import { SiteHeader } from "@/features/storefront/site-header";
 import { loadStorefrontData } from "@/features/storefront/storefront-data";
+import { StoreThemeScope } from "@/features/storefront/store-theme-scope";
 import { StorefrontProvider } from "@/features/storefront/storefront-provider";
 import { TopStrip } from "@/features/storefront/top-strip";
 import { resolveCurrentStore } from "@/lib/current-store";
@@ -40,7 +40,7 @@ export default async function StorefrontLayout({ children, params }: LayoutProps
   const { store, theme } = current;
 
   return (
-    <ThemeScope theme={theme} className="flex min-h-dvh flex-col">
+    <StoreThemeScope theme={theme} storeId={store.id} className="flex min-h-dvh flex-col">
       <script dangerouslySetInnerHTML={{ __html: introInitScript }} />
       <BrowserStores />
       <StorefrontProvider data={data}>
@@ -64,6 +64,6 @@ export default async function StorefrontLayout({ children, params }: LayoutProps
         <CartDrawer />
         <Toaster />
       </StorefrontProvider>
-    </ThemeScope>
+    </StoreThemeScope>
   );
 }
