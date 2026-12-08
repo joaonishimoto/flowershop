@@ -8,6 +8,7 @@ import type { Customer, ImportantDate } from "@/data/schemas/customer";
 import type { Order, OrderEdit, OrderStatus } from "@/data/schemas/order";
 import type { Product } from "@/data/schemas/product";
 import type { AddOn, Coupon, DeliveryConfig, SpecialDay } from "@/data/schemas/store-config";
+import type { StorefrontCategory } from "@/data/schemas/storefront";
 import type { StoreTheme } from "@/design-system/themes";
 
 export type ThemeDraft = Pick<
@@ -94,6 +95,8 @@ type DashboardState = {
   deliveryEdits: Record<string, DeliveryEdit>;
   /** The extras each shop sells, when it changed the list, by store id. */
   addOnEdits: Record<string, AddOn[]>;
+  /** The categories each shop sorts its products in, when it changed them, by store id. */
+  categoryEdits: Record<string, StorefrontCategory[]>;
   storeEdits: Record<string, StoreEdit>;
   /** Plays a short sound when an order comes in. */
   newOrderSound: boolean;
@@ -133,6 +136,7 @@ type DashboardState = {
   saveDeliveryEdit: (storeId: string, edit: DeliveryEdit) => void;
   saveStoreEdit: (storeId: string, edit: StoreEdit) => void;
   saveAddOns: (storeId: string, addOns: AddOn[]) => void;
+  saveCategories: (storeId: string, categories: StorefrontCategory[]) => void;
 };
 
 /** Looks of the order card the shop can pick in Configurações. */
@@ -162,6 +166,7 @@ export const useDashboardStore = create<DashboardState>()(
       themeDrafts: {},
       deliveryEdits: {},
       addOnEdits: {},
+      categoryEdits: {},
       storeEdits: {},
       newOrderSound: false,
       orderCardStyles: {},
@@ -276,6 +281,8 @@ export const useDashboardStore = create<DashboardState>()(
         set((state) => ({ deliveryEdits: { ...state.deliveryEdits, [storeId]: edit } })),
       saveAddOns: (storeId, addOns) =>
         set((state) => ({ addOnEdits: { ...state.addOnEdits, [storeId]: addOns } })),
+      saveCategories: (storeId, categories) =>
+        set((state) => ({ categoryEdits: { ...state.categoryEdits, [storeId]: categories } })),
       saveStoreEdit: (storeId, edit) =>
         set((state) => ({ storeEdits: { ...state.storeEdits, [storeId]: edit } })),
     }),

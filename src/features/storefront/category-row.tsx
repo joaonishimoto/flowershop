@@ -60,18 +60,24 @@ function CategoryButton({
   );
 }
 
+/** Shown when the store has no photo to stand for "everything". */
+const fallbackPhoto = { src: "/photos/fachada.webp", alt: "" };
+
 /** A photo for each category, round or square as the shop chose. Choosing one filters the catalogue below. */
 export function CategoryRow() {
   const { storeId, content, products } = useStorefront();
   const tiles = useSiteVariant(storeId, "categories") === "tiles";
   const categoryId = useStorefrontUi((state) => state.categoryId);
   const setCategory = useStorefrontUi((state) => state.setCategory);
-  const everything = content.hero[0]?.image ?? content.categories[0].image;
+  const everything =
+    content.hero[0]?.image ?? products.find((product) => product.image)?.image ?? fallbackPhoto;
 
   const choose = (id: string | null) => {
     setCategory(id);
     scrollToCatalog();
   };
+
+  if (content.categories.length === 0) return null;
 
   return (
     <section aria-label="Categorias">
@@ -94,7 +100,11 @@ export function CategoryRow() {
             key={category.id}
             tiles={tiles}
             name={category.name}
-            image={category.image}
+            image={
+              category.image ??
+              products.find((product) => product.image && inCategory(product, category))?.image ??
+              everything
+            }
             count={products.filter((product) => inCategory(product, category)).length}
             pressed={categoryId === category.id}
             onClick={() => choose(category.id)}

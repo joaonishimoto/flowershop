@@ -6,13 +6,7 @@ import { useRef, useState, type ReactNode } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
-import {
-  occasionLabel,
-  occasions,
-  productTypeLabel,
-  productTypes,
-  type Product,
-} from "@/data/schemas/product";
+import { occasionLabel, occasions, type Product } from "@/data/schemas/product";
 import { Button } from "@/design-system/components/button";
 import { Checkbox } from "@/design-system/components/checkbox";
 import { Dialog, SheetContent } from "@/design-system/components/dialog";
@@ -21,6 +15,8 @@ import { Input, Textarea } from "@/design-system/components/input";
 import { Select } from "@/design-system/components/select";
 import { toast } from "@/design-system/components/toast";
 import type { AddOn } from "@/data/schemas/store-config";
+import type { StorefrontCategory } from "@/data/schemas/storefront";
+import { categoryOf } from "@/lib/categories";
 import { bundleChoices, bundleChoiceValue, parseBundleChoice } from "@/lib/bundles";
 import { formatPrice, formatPriceInput, parsePrice } from "@/lib/format";
 import { readPhoto } from "@/lib/read-photo";
@@ -37,7 +33,7 @@ const formSchema = z
   .object({
     name: z.string().trim().min(3, "Dê um nome ao produto"),
     description: z.string().trim(),
-    type: z.enum(productTypes),
+    categoryId: z.string(),
     price: price("Informe o preço, como 129,90"),
     sizes: z.array(
       z.object({
@@ -78,10 +74,10 @@ const formSchema = z
   });
 type FormValues = z.infer<typeof formSchema>;
 
-const toValues = (product: Product | null): FormValues => ({
+const toValues = (product: Product | null, categories: StorefrontCategory[]): FormValues => ({
   name: product?.name ?? "",
   description: product?.description ?? "",
-  type: product?.type ?? "bouquet",
+  categoryId: (product ? categoryOf(product, categories)?.id : categories[0]?.id) ?? NO_CATEGORY,
   price: product ? formatPriceInput(product.price) : "",
   sizes:
     product?.sizes.map((size) => ({ ...size, priceDelta: formatPriceInput(size.priceDelta) })) ??
@@ -97,6 +93,9 @@ const toValues = (product: Product | null): FormValues => ({
       quantity: String(item.quantity),
     })) ?? [],
 });
+
+/** Value of the "no category" choice: an empty value would read as the placeholder. */
+const NO_CATEGORY = "none";
 
 const emptyItem = { choice: "", quantity: "1" };
 
@@ -116,10 +115,12 @@ type FormProps = {
   /** The catalogue a package is made from. */
   products: Product[];
   addOns: AddOn[];
+  /** The store's categories, offered in the category field. */
+  categories: StorefrontCategory[];
   onDone: () => void;
 };
 
-function Form({ storeId, product, products, addOns, onDone }: FormProps) {
+function Form({ storeId, product, products, addOns, categories, onDone }: FormProps) {
   const saveProduct = useDashboardStore((state) => state.saveProduct);
   const {
     register,
@@ -127,7 +128,10 @@ function Form({ storeId, product, products, addOns, onDone }: FormProps) {
     handleSubmit,
     setValue,
     formState: { errors },
-  } = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues: toValues(product) });
+  } = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: toValues(product, categories),
+  });
   const [photo, setPhoto] = useState(product?.image?.src ?? null);
   const [photoError, setPhotoError] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -153,7 +157,9 @@ function Form({ storeId, product, products, addOns, onDone }: FormProps) {
       storeId,
       name: values.name,
       description: values.description,
-      type: values.type,
+      // The category is saved by name, so the sample types no longer decide where it sits.
+      type: undefined,
+      categoryId: values.categoryId === NO_CATEGORY ? undefined : values.categoryId,
       image: photo ? { src: photo, alt: values.name } : undefined,
       price: parsePrice(values.price) ?? 0,
       // A package is sold as it is: its items already say which size goes in.
@@ -238,7 +244,28 @@ function Form({ storeId, product, products, addOns, onDone }: FormProps) {
             </div>
           </div>
           <Field label="Nome" error={errors.name?.message}>
-            {(field) => <Input placeholder="Buquê Primavera" {...field} {...register("name")} />}
+            {(field) => (
+              <Input
+                {...field}
+                placeholder="O nome que o cliente vê na vitrine"
+                {...register("name")}
+              />
+            )}
+          </Field>
+          <Field
+            label="Categoria"
+            hint={categories.length === 0 ? "Crie categorias na aba Categorias." : undefined}
+          >
+            {(field) => (
+              <Select {...field} {...register("categoryId")}>
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name}
+                  </option>
+                ))}
+                <option value={NO_CATEGORY}>Sem categoria</option>
+              </Select>
+            )}
           </Field>
           <Field
             label={isBundle ? "Preço do pacote (R$)" : "Preço (R$)"}
@@ -266,21 +293,10 @@ function Form({ storeId, product, products, addOns, onDone }: FormProps) {
           <Field label="Descrição" optional>
             {(field) => (
               <Textarea
-                placeholder="Flores, tamanho e o que acompanha"
                 {...field}
+                placeholder="O que vem no produto, tamanhos e cores"
                 {...register("description")}
               />
-            )}
-          </Field>
-          <Field label="Tipo">
-            {(field) => (
-              <Select {...field} {...register("type")}>
-                {productTypes.map((type) => (
-                  <option key={type} value={type}>
-                    {productTypeLabel[type]}
-                  </option>
-                ))}
-              </Select>
             )}
           </Field>
 

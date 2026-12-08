@@ -22,11 +22,12 @@ export function StorefrontProvider({
   const edit = useDashboardStore((state) => state.deliveryEdits[data.storeId]);
   const productEdits = useDashboardStore((state) => state.productEdits);
   const addOns = useDashboardStore((state) => state.addOnEdits[data.storeId]);
+  const categories = useDashboardStore((state) => state.categoryEdits[data.storeId]);
   const live = useMemo(() => {
     const edited = Object.values(productEdits).filter(
       (product) => product.storeId === data.storeId,
     );
-    if (!edit && !addOns && edited.length === 0) return data;
+    if (!edit && !addOns && !categories && edited.length === 0) return data;
     const today = toIsoDay(new Date());
     const products = [
       ...edited.filter((product) => !data.products.some((item) => item.id === product.id)),
@@ -36,9 +37,10 @@ export function StorefrontProvider({
       ...data,
       products,
       addOns: addOns ?? data.addOns,
+      content: categories ? { ...data.content, categories } : data.content,
       delivery: applyDeliveryEdit(data.delivery, edit),
     };
-  }, [data, edit, addOns, productEdits]);
+  }, [data, edit, addOns, categories, productEdits]);
   return <StorefrontContext value={live}>{children}</StorefrontContext>;
 }
 

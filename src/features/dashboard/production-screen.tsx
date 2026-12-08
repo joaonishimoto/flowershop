@@ -6,6 +6,7 @@ import { useState } from "react";
 import type { Order } from "@/data/schemas/order";
 import { Button } from "@/design-system/components/button";
 import { EmptyState } from "@/design-system/components/empty-state";
+import { ItemPhoto } from "@/design-system/components/item-photo";
 import { printSheet } from "@/features/print/print-host";
 import { formatCount, formatLongDate } from "@/lib/format";
 import { byDeadline } from "@/lib/order-deadline";
@@ -18,6 +19,7 @@ import { shiftDay } from "./metrics";
 import { useMoveOrder } from "./order-actions";
 import { CardSheet, ProductionSheet } from "./print-sheets";
 import { Screen, Section } from "./screen";
+import { useItemPhoto } from "./use-item-photo";
 
 /** Orders still on the bench are "to do"; anything from ready on is done here. */
 const isMade = (order: Order) => order.status !== "new" && order.status !== "in_production";
@@ -37,22 +39,30 @@ function tally(orders: Order[]): [name: string, quantity: number][] {
 }
 
 function Items({ order, big }: { order: Order; big?: boolean }) {
+  const photoOf = useItemPhoto();
   return (
-    <ul className={big ? "flex flex-col gap-1 text-title font-semibold" : "font-semibold"}>
+    <ul
+      className={
+        big ? "flex flex-col gap-3 text-title font-semibold" : "flex flex-col gap-2 font-semibold"
+      }
+    >
       {order.items.map((item) => (
-        <li key={`${item.productId}-${item.variant}`}>
-          <span className="tabular-nums">{item.quantity}×</span> {item.name}
-          {item.variant ? (
-            <span
-              className={
-                big
-                  ? "block text-heading font-normal text-text-muted"
-                  : "font-normal text-text-muted"
-              }
-            >
-              {big ? item.variant : ` · ${item.variant}`}
-            </span>
-          ) : null}
+        <li key={`${item.productId}-${item.variant}`} className="flex items-center gap-3">
+          <ItemPhoto image={photoOf(item.productId)} size={big ? "lg" : "sm"} />
+          <span className="min-w-0">
+            <span className="tabular-nums">{item.quantity}×</span> {item.name}
+            {item.variant ? (
+              <span
+                className={
+                  big
+                    ? "block text-heading font-normal text-text-muted"
+                    : "font-normal text-text-muted"
+                }
+              >
+                {big ? item.variant : ` · ${item.variant}`}
+              </span>
+            ) : null}
+          </span>
         </li>
       ))}
     </ul>
