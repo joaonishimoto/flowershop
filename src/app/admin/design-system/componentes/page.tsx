@@ -23,6 +23,7 @@ import {
   CartFlightDemo,
   CatalogCardsDemo,
   ChipsDemo,
+  MultiChipsDemo,
   DeliverySlotPickerDemo,
   FormDemo,
   FormSectionDemo,
@@ -134,9 +135,15 @@ export default function ComponentsPage() {
           </Demo>
           <Demo
             title="Filtro em pílula"
-            note="Liga e desliga um filtro. A pílula de destaque abre outra ação, como o quiz."
+            note="Liga e desliga um filtro. Desligada é só o contorno, que aparece em qualquer cartão; ligada ganha a cor da marca. Altura de 32 px. A pílula de destaque abre outra ação, como o quiz."
           >
             <ChipsDemo />
+          </Demo>
+          <Demo
+            title="Pílulas de várias escolhas"
+            note="Quando dá para ligar várias (as ocasiões de um produto), use check: o + das desligadas vira ✓ no mesmo lugar, e a pílula não muda de largura."
+          >
+            <MultiChipsDemo />
           </Demo>
           <Demo title="Nota de avaliação" note="Estrelas com a nota e o número de avaliações.">
             <div className="flex flex-col gap-2">

@@ -79,7 +79,17 @@
   );
   --c-map-pin-border: var(--p-border-2);
 
-  --c-chip-height: calc(var(--p-space-unit) * 9.5);
+  /* Chip: a compact pill. Off it is an outline that reads on any card, on it takes the brand
+     colour. The border sits between the card border and the strong border so the chip stands
+     out from the card in dark mode too. */
+  --c-chip-height: calc(var(--p-space-unit) * 8);
+  --c-chip-padding-x: calc(var(--p-space-unit) * 3.5);
+  /* Less on the left when a plus or check leads, so the mark looks centred in the pill. */
+  --c-chip-padding-check: calc(var(--p-space-unit) * 2.5);
+  --c-chip-gap: calc(var(--p-space-unit) * 1.5);
+  --c-chip-icon: calc(var(--p-space-unit) * 4);
+  --c-chip-border: light-dark(var(--p-neutral-300), var(--p-neutral-700));
+  --c-chip-hover: color-mix(in oklab, var(--s-color-text) 6%, transparent);
 
   /* Panel catalogue: product and extra cards */
   /* Same width and photo as the storefront card at full width, so the panel is a true preview:

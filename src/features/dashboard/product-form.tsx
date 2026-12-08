@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Check, ImagePlus, Package, Plus, Sparkles, Store, Trash2, Zap } from "lucide-react";
+import { ImagePlus, Package, Plus, Sparkles, Store, Trash2, Zap } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
@@ -542,6 +542,7 @@ function Form({ storeId, product, products, addOns, categories, onDone }: FormPr
                       <Chip
                         key={occasion}
                         pressed={on}
+                        check
                         onClick={() =>
                           field.onChange(
                             on
@@ -550,7 +551,6 @@ function Form({ storeId, product, products, addOns, categories, onDone }: FormPr
                           )
                         }
                       >
-                        {on ? <Check aria-hidden className="size-4" /> : null}
                         {occasionLabel[occasion]}
                       </Chip>
                     );

@@ -271,6 +271,35 @@ export function ChipsDemo() {
   );
 }
 
+const occasionOptions = ["Aniversário", "Amor", "Para mãe", "Desculpas", "Condolências"];
+
+/** Many chips on at once, with the plus and check that keep each chip's width. */
+export function MultiChipsDemo() {
+  const [chosen, setChosen] = useState<string[]>(["Amor"]);
+  return (
+    <div role="group" aria-label="Ocasiões" className="flex flex-wrap gap-2">
+      {occasionOptions.map((option) => {
+        const on = chosen.includes(option);
+        return (
+          <Chip
+            key={option}
+            pressed={on}
+            check
+            onClick={() =>
+              setChosen(on ? chosen.filter((item) => item !== option) : [...chosen, option])
+            }
+          >
+            {option}
+          </Chip>
+        );
+      })}
+      <Chip pressed={false} check disabled>
+        Indisponível
+      </Chip>
+    </div>
+  );
+}
+
 export function SideTabsDemo() {
   return (
     <Tabs
@@ -348,7 +377,7 @@ export function CatalogCardsDemo() {
             key={filter.value}
             pressed={show === filter.value}
             onClick={() => setShow(filter.value)}
-            className="group gap-2 px-3.5"
+            className="group gap-2"
           >
             {filter.dot ? (
               <span
