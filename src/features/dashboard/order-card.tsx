@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Ellipsis, MessageSquareText, Store, Truck } from "lucide-react";
+import { ArrowRight, Ellipsis, Mail, Store, Truck } from "lucide-react";
 
 import { orderStatusLabel, orderStatuses, type Order } from "@/data/schemas/order";
 import {
@@ -150,6 +150,13 @@ const Title = ({ face, className }: { face: CardFace; className?: string }) => (
   </Press>
 );
 
+/** The order has a card message to write. An envelope, so it does not read as a chat. */
+const CardNote = () => (
+  <span className="flex shrink-0" title="Tem mensagem de cartão">
+    <Mail className="size-3.5" aria-label="Tem mensagem de cartão" />
+  </span>
+);
+
 const Unpaid = ({ className }: { className?: string }) => (
   <span className={cn("font-semibold whitespace-nowrap text-warning", className)}>a pagar</span>
 );
@@ -208,9 +215,7 @@ function TagFace({ face }: { face: CardFace }) {
           <Way className="size-3.5 shrink-0" aria-hidden />
           <span className="sr-only">{face.pickup ? "Retirada: " : "Entrega: "}</span>
           <span className="min-w-0 truncate">{face.who}</span>
-          {face.hasCardMessage ? (
-            <MessageSquareText className="size-3.5 shrink-0" aria-label="Com cartão" />
-          ) : null}
+          {face.hasCardMessage ? <CardNote /> : null}
         </span>
       </div>
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-dashed border-border-strong px-(--c-order-card-padding) py-2.5">
@@ -256,9 +261,7 @@ function PetalFace({ face }: { face: CardFace }) {
           <span className="flex items-center gap-1.5">
             <span className="sr-only">{face.pickup ? "Retirada: " : "Entrega: "}</span>
             <span className="min-w-0 truncate">{face.who}</span>
-            {face.hasCardMessage ? (
-              <MessageSquareText className="size-3.5 shrink-0" aria-label="Com cartão" />
-            ) : null}
+            {face.hasCardMessage ? <CardNote /> : null}
           </span>
           <span>
             <span className="font-semibold text-text tabular-nums">{face.price}</span>

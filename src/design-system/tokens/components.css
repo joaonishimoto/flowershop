@@ -28,6 +28,9 @@
 
   --c-sidebar-width: calc(var(--p-space-unit) * 60);
   --c-kanban-column-width: calc(var(--p-space-unit) * 76);
+  /* How cards slide to open room for a dragged one. */
+  --c-kanban-move-duration: var(--p-duration-200);
+  --c-kanban-move-ease: var(--p-ease-out);
   /* Order card of the board, in the styles a shop can pick (Etiqueta, Pétala). */
   --c-order-card-radius: var(--s-radius-xl);
   --c-order-card-padding: calc(var(--p-space-unit) * 3.5);
