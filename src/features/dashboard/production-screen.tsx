@@ -166,7 +166,7 @@ export function ProductionScreen() {
   const { orders, today, delivery } = useDashboard();
   const now = useNow();
   const [which, setWhich] = useState<WhichDay>("today");
-  if (!now || !today) return <Screen title="Produção">{null}</Screen>;
+  if (!now || !today) return <Screen title="Bancada">{null}</Screen>;
 
   const day = which === "today" ? today : shiftDay(today, 1);
   // Today also carries what should have left on a day before.
@@ -189,8 +189,8 @@ export function ProductionScreen() {
 
   return (
     <Screen
-      title="Produção"
-      description={formatLongDate(day)}
+      title="Bancada"
+      description={`O que montar, na ordem do prazo · ${formatLongDate(day)}`}
       actions={
         <div className="flex flex-wrap items-center gap-2">
           {toMake.length > 0 ? (
