@@ -8,6 +8,7 @@ import { useState } from "react";
 import type { OrderItem } from "@/data/schemas/order";
 import { Avatar } from "@/design-system/components/avatar";
 import { Badge } from "@/design-system/components/badge";
+import { ItemPhoto } from "@/design-system/components/item-photo";
 import { Button, buttonVariants } from "@/design-system/components/button";
 import { Chip } from "@/design-system/components/chip";
 import { Dialog, SheetContent } from "@/design-system/components/dialog";
@@ -35,7 +36,7 @@ import { useDashboardStore } from "./dashboard-store";
 import { comebackMessage, reminderMessage } from "./messages";
 import { placedOn } from "./metrics";
 import { NewOrderForm, type OrderStart } from "./new-order-form";
-import { ProductThumb } from "./product-thumb";
+import { useItemPhoto } from "./use-item-photo";
 import { Screen, Section } from "./screen";
 import { StatusBadge } from "./status-badge";
 import { useMessageTemplates } from "./use-messages";
@@ -109,7 +110,7 @@ type ProfileProps = {
 };
 
 function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
-  const { today, products } = useDashboard();
+  const { today } = useDashboard();
   const { customer, stats } = row;
   const saveCustomerEdit = useDashboardStore((state) => state.saveCustomerEdit);
   const [dateLabel, setDateLabel] = useState("");
@@ -117,7 +118,7 @@ function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
   const [dateMonth, setDateMonth] = useState("1");
   const dayNumber = Number(dateDay);
   const dateReady = dateLabel.trim().length >= 2 && dayNumber >= 1 && dayNumber <= 31;
-  const imageOf = (productId: string) => products.find((item) => item.id === productId)?.image;
+  const photoOf = useItemPhoto();
   const average = stats.orders.length > 0 ? Math.round(stats.total / stats.orders.length) : 0;
   const soon = row.nextDate && dateIsSoon(row) ? row.nextDate : null;
   const history = [...stats.orders].sort((a, b) => placedOn(b).localeCompare(placedOn(a)));
@@ -338,7 +339,7 @@ function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
                       className="absolute top-12 bottom-0 left-5 border-l border-dashed border-border-strong"
                     />
                   ) : null}
-                  <ProductThumb image={imageOf(order.items[0].productId)} className="size-10" />
+                  <ItemPhoto image={photoOf(order.items[0].productId)} size="sm" />
                   <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-body-sm">
                     <div className="flex items-center justify-between gap-3">
                       <span className="min-w-0 truncate font-semibold">

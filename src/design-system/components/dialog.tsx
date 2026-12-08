@@ -44,29 +44,84 @@ function Header({ title, description }: Pick<OverlayContentProps, "title" | "des
   );
 }
 
+type DialogTone = "brand" | "accent" | "warning" | "danger";
+
+const toneClassName: Record<DialogTone, { icon: string; strip: string }> = {
+  brand: { icon: "bg-brand-subtle text-brand-text", strip: "bg-brand" },
+  accent: { icon: "bg-accent-subtle text-accent-text", strip: "bg-accent-solid" },
+  warning: { icon: "bg-warning-subtle text-warning", strip: "bg-warning" },
+  danger: { icon: "bg-danger-subtle text-danger", strip: "bg-danger" },
+};
+
+type DialogContentProps = OverlayContentProps & {
+  /** Says at a glance what kind of moment this is: money in, a closing, a cancellation. */
+  icon?: ReactNode;
+  /** Colour of the icon and of the strip on top. Danger is for what removes or cancels. */
+  tone?: DialogTone;
+  /** A short line on the left of the footer, such as a shortcut or what happens next. */
+  footerNote?: ReactNode;
+};
+
 /** Centred modal for short decisions and confirmations. */
 export function DialogContent({
   title,
   description,
   footer,
+  icon,
+  tone = "brand",
+  footerNote,
   className,
   children,
   ...props
-}: OverlayContentProps) {
+}: DialogContentProps) {
   const container = usePortalHost();
   return (
     <DialogPrimitive.Portal container={container}>
       <DialogPrimitive.Overlay className="fixed inset-0 z-modal grid animate-fade-in place-items-center overflow-y-auto bg-overlay p-4">
         <DialogPrimitive.Content
           className={cn(
-            "relative flex w-full max-w-(--c-dialog-width) min-w-0 animate-pop-in flex-col gap-4 rounded-lg bg-surface-raised p-6 shadow-lg focus-ring",
+            "relative flex w-full max-w-(--c-dialog-width) min-w-0 animate-pop-in flex-col gap-5 overflow-hidden rounded-lg bg-surface-raised p-6 shadow-lg focus-ring",
+            footer && "pb-0",
             className,
           )}
           {...props}
         >
-          <Header title={title} description={description} />
+          {icon ? (
+            <span
+              aria-hidden
+              className={cn(
+                "absolute inset-x-0 top-0 h-(--c-dialog-accent-height)",
+                toneClassName[tone].strip,
+              )}
+            />
+          ) : null}
+          <div className="flex items-start gap-4">
+            {icon ? (
+              <span
+                aria-hidden
+                className={cn(
+                  "flex size-(--c-dialog-icon-size) shrink-0 items-center justify-center rounded-full [&_svg]:size-5",
+                  toneClassName[tone].icon,
+                )}
+              >
+                {icon}
+              </span>
+            ) : null}
+            <div className="min-w-0 flex-1">
+              <Header title={title} description={description} />
+            </div>
+          </div>
           {children}
-          {footer ? <div className="flex flex-wrap justify-end gap-2 pt-2">{footer}</div> : null}
+          {footer ? (
+            <div className="-mx-6 flex items-center justify-end gap-2 border-t border-border bg-surface-sunken px-6 py-4">
+              {footerNote ? (
+                <span className="mr-auto min-w-0 flex-1 text-caption text-text-muted">
+                  {footerNote}
+                </span>
+              ) : null}
+              {footer}
+            </div>
+          ) : null}
           <CloseButton />
         </DialogPrimitive.Content>
       </DialogPrimitive.Overlay>

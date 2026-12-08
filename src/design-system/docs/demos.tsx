@@ -2,6 +2,8 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  ArrowDownLeft,
+  Ban,
   Copy,
   MoreHorizontal,
   Palette,
@@ -24,6 +26,7 @@ import { Alert } from "@/design-system/components/alert";
 import { Badge } from "@/design-system/components/badge";
 import { ChoiceCards } from "@/design-system/components/choice-cards";
 import { Kbd } from "@/design-system/components/kbd";
+import { MoneyInput } from "@/design-system/components/money-input";
 import { StepHeading } from "@/design-system/components/step-heading";
 import { SwitchField } from "@/design-system/components/switch";
 import { Button } from "@/design-system/components/button";
@@ -139,13 +142,16 @@ export function OverlaysDemo() {
         <DialogContent
           title="Cancelar o pedido Nº 1042?"
           description="O cliente é avisado e o valor é devolvido. Esta ação não pode ser desfeita."
+          icon={<Ban />}
+          tone="danger"
+          footerNote="Não dá para desfazer."
           footer={
             <>
               <DialogClose asChild>
                 <Button variant="secondary">Manter pedido</Button>
               </DialogClose>
               <DialogClose asChild>
-                <Button>Cancelar pedido</Button>
+                <Button variant="danger">Cancelar pedido</Button>
               </DialogClose>
             </>
           }
@@ -541,5 +547,39 @@ export function DrawerPartsDemo() {
         </Button>
       </div>
     </div>
+  );
+}
+
+/** The money modal: icon and strip in the brand tone, the amount typed big. */
+export function MoneyDialogDemo() {
+  const [amount, setAmount] = useState("");
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Abrir modal de valor</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Venda no balcão"
+        description="Dinheiro que entrou no caixa."
+        icon={<ArrowDownLeft />}
+        footerNote={
+          <span className="flex items-center gap-1.5">
+            <Kbd>↵</Kbd> registra
+          </span>
+        }
+        footer={
+          <DialogClose asChild>
+            <Button>Registrar</Button>
+          </DialogClose>
+        }
+      >
+        <MoneyInput
+          aria-label="Valor"
+          placeholder="0,00"
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+        />
+      </DialogContent>
+    </Dialog>
   );
 }

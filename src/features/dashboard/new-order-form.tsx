@@ -34,6 +34,7 @@ import { Dialog, SheetContent } from "@/design-system/components/dialog";
 import { Field } from "@/design-system/components/field";
 import { WhatsAppIcon } from "@/design-system/components/icons";
 import { Input, Textarea } from "@/design-system/components/input";
+import { ItemPhoto } from "@/design-system/components/item-photo";
 import { Kbd } from "@/design-system/components/kbd";
 import { QuantityStepper } from "@/design-system/components/quantity-stepper";
 import { Segmented } from "@/design-system/components/segmented";
@@ -54,6 +55,7 @@ import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { customerStats, shiftDay } from "./metrics";
 import { ProductThumb } from "./product-thumb";
+import { useItemPhoto } from "./use-item-photo";
 import { choiceFor, saleChoices, type SaleChoice } from "./sale-choices";
 
 type Line = { choice: SaleChoice; quantity: number };
@@ -89,6 +91,7 @@ function Form({ start, onDone }: FormProps) {
     addOns,
   );
   const imageOf = (productId: string) => products.find((item) => item.id === productId)?.image;
+  const photoOf = useItemPhoto();
   const slots = delivery?.slots.filter((slot) => slot.available) ?? [];
   const areas = delivery?.neighborhoods.filter((area) => !area.pickup) ?? [];
   // The window that is running now, or the next one: what a walk-in customer means by "today".
@@ -435,7 +438,7 @@ function Form({ start, onDone }: FormProps) {
             <ul className="flex flex-col divide-y divide-border rounded-md border border-border bg-surface">
               {lines.map((line) => (
                 <li key={line.choice.value} className="flex items-center gap-3 py-2 pr-1.5 pl-2">
-                  <ProductThumb image={imageOf(line.choice.item.productId)} className="size-10" />
+                  <ItemPhoto image={photoOf(line.choice.item.productId)} size="sm" />
                   <span className="flex min-w-0 flex-1 flex-col text-body-sm">
                     <span className="truncate font-semibold">{line.choice.label}</span>
                     <span className="text-text-muted tabular-nums">
@@ -516,7 +519,7 @@ function Form({ start, onDone }: FormProps) {
                         index === 0 && "bg-surface-sunken",
                       )}
                     >
-                      <ProductThumb image={imageOf(choice.item.productId)} className="size-9" />
+                      <ItemPhoto image={photoOf(choice.item.productId)} size="sm" />
                       <span className="min-w-0 flex-1 truncate font-semibold">{choice.label}</span>
                       <span className="text-text-muted tabular-nums">
                         {formatPrice(choice.item.unitPrice)}
