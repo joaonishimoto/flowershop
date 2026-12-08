@@ -6,12 +6,14 @@ import {
   MoreHorizontal,
   Palette,
   Pencil,
+  Plus,
+  ShoppingBag,
   Store,
   Trash2,
   TriangleAlert,
   Truck,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -50,6 +52,8 @@ import {
   DeliverySlotPicker,
   type DeliveryChoice,
 } from "@/features/storefront/delivery-slot-picker";
+import { FlowerArt } from "@/features/storefront/flower-art";
+import { FLIGHT_PHOTO, flyToCart, useFlightsInAir } from "@/features/storefront/fly-to-cart";
 import { formatPrice } from "@/lib/format";
 
 const recipientSchema = z.object({
@@ -435,6 +439,54 @@ export function OrderCardStylesDemo() {
           ))}
         </div>
       ))}
+    </div>
+  );
+}
+
+/** The photo flying to the cart, as in the storefront, with a cart of its own. */
+export function CartFlightDemo() {
+  const cart = useRef<HTMLSpanElement>(null);
+  const [count, setCount] = useState(0);
+  const inAir = useFlightsInAir();
+  const [shown, setShown] = useState(count);
+  if (inAir === 0 && shown !== count) setShown(count);
+
+  return (
+    <div className="flex items-end justify-between gap-6 rounded-lg border border-border bg-surface p-4">
+      <div className="flex items-center gap-4">
+        <span
+          {...{ [FLIGHT_PHOTO]: "" }}
+          className="relative block aspect-4/5 w-24 overflow-hidden rounded-md bg-surface-sunken"
+        >
+          <FlowerArt seed="demo-voo" />
+        </span>
+        <Button
+          size="sm"
+          onClick={(event) => {
+            flyToCart(event.currentTarget, cart.current);
+            setCount((value) => value + 1);
+          }}
+        >
+          <Plus aria-hidden />
+          Adicionar à cesta
+        </Button>
+      </div>
+      <span
+        ref={cart}
+        className="relative inline-flex size-11 items-center justify-center self-start rounded-full bg-brand text-on-brand"
+      >
+        <ShoppingBag className="size-5" aria-hidden />
+        <span className="sr-only">Cesta, {count} itens</span>
+        {shown > 0 ? (
+          <span
+            key={shown}
+            aria-hidden
+            className="absolute -top-1 -right-1 flex h-5 min-w-5 animate-pop items-center justify-center rounded-full bg-accent-solid px-1 text-caption font-bold text-on-accent-solid ring-2 ring-bg"
+          >
+            {shown}
+          </span>
+        ) : null}
+      </span>
     </div>
   );
 }

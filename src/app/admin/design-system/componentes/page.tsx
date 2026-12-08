@@ -19,6 +19,7 @@ import {
 } from "@/design-system/components/table";
 import {
   CardMessageDemo,
+  CartFlightDemo,
   CatalogCardsDemo,
   ChipsDemo,
   DeliverySlotPickerDemo,
@@ -280,6 +281,12 @@ export default function ComponentsPage() {
                 />
               ))}
             </div>
+          </Demo>
+          <Demo
+            title="Voo até a cesta"
+            note="Ao adicionar (cartão, painel do produto ou quiz), a foto faz um arco até a cesta do topo, que dá um pulinho; o número só muda quando a foto chega. Desligado para quem pede menos movimento. Tokens em Movimento: --c-flight-* e --c-cart-bump-*."
+          >
+            <CartFlightDemo />
           </Demo>
           <div className="grid gap-6 lg:grid-cols-2">
             <Demo title="Data e turno de entrega" note="Dias e turnos esgotados ficam desativados.">
