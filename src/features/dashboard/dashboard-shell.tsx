@@ -41,7 +41,7 @@ const mobileBar = [
 const navItems: NavItem[] = [
   { href: routes.dashboard, label: "Início", icon: House, exact: true },
   { href: routes.dashboardOrders, label: "Pedidos", icon: ClipboardList },
-  { href: routes.dashboardProduction, label: "Produção", icon: Scissors },
+  { href: routes.dashboardProduction, label: "Bancada", icon: Scissors },
   { href: routes.dashboardDeliveries, label: "Entregas", icon: Truck },
   { href: routes.dashboardProducts, label: "Produtos", icon: Flower2 },
   { href: routes.dashboardCustomers, label: "Clientes", icon: Users },

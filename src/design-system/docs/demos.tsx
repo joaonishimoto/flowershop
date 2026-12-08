@@ -4,11 +4,14 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import {
   Copy,
   MoreHorizontal,
+  Palette,
   Pencil,
   Plus,
   ShoppingBag,
+  Store,
   Trash2,
   TriangleAlert,
+  Truck,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
@@ -37,6 +40,7 @@ import {
   DropdownMenuTrigger,
 } from "@/design-system/components/dropdown-menu";
 import { Field } from "@/design-system/components/field";
+import { FormSection } from "@/design-system/components/form-section";
 import { Input } from "@/design-system/components/input";
 import { Select } from "@/design-system/components/select";
 import { Switch } from "@/design-system/components/switch";
@@ -252,6 +256,57 @@ export function ChipsDemo() {
           {option}
         </Chip>
       ))}
+    </div>
+  );
+}
+
+export function SideTabsDemo() {
+  return (
+    <Tabs
+      defaultValue="loja"
+      orientation="vertical"
+      className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10"
+    >
+      <TabsList variant="side" aria-label="Seções">
+        <TabsTrigger value="loja" variant="side">
+          <Store aria-hidden />
+          Loja
+        </TabsTrigger>
+        <TabsTrigger value="entrega" variant="side">
+          <Truck aria-hidden />
+          Entrega
+        </TabsTrigger>
+        <TabsTrigger value="marca" variant="side">
+          <Palette aria-hidden />
+          Marca
+        </TabsTrigger>
+      </TabsList>
+      <TabsContent value="loja" className="pt-0">
+        Nome, endereço e contato da floricultura.
+      </TabsContent>
+      <TabsContent value="entrega" className="pt-0">
+        Regiões, taxas, horários e datas especiais.
+      </TabsContent>
+      <TabsContent value="marca" className="pt-0">
+        Cores, fonte e cantos da vitrine.
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+export function FormSectionDemo() {
+  return (
+    <div className="flex flex-col divide-y divide-border">
+      <FormSection title="Identidade" description="Como a loja aparece na vitrine.">
+        <Field label="Nome da loja">
+          {(field) => <Input {...field} placeholder="Ex.: Ateliê das Flores" />}
+        </Field>
+      </FormSection>
+      <FormSection title="Endereço" description="De onde saem as entregas.">
+        <Field label="CEP" hint="Rua, bairro e cidade se preenchem sozinhos.">
+          {(field) => <Input {...field} inputMode="numeric" placeholder="00000-000" />}
+        </Field>
+      </FormSection>
     </div>
   );
 }
