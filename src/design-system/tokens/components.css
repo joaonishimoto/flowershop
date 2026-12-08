@@ -21,6 +21,20 @@
 
   --c-dialog-width: calc(var(--p-space-unit) * 120);
   --c-sheet-width: calc(var(--p-space-unit) * 105);
+  /* Roomier drawer for work that is filled in, such as a new order. */
+  --c-sheet-width-lg: calc(var(--p-space-unit) * 135);
+  /* Round marker of a numbered step: 1, 2, 3, then a check when done. */
+  --c-step-marker-size: calc(var(--p-space-unit) * 6);
+  /* Keyboard hint, such as ⌘ ↵ beside a button. */
+  --c-kbd-height: calc(var(--p-space-unit) * 5);
+  /* Option card with an icon, a name and a line under it. */
+  --c-choice-card-min-height: calc(var(--p-space-unit) * 16);
+  /* Product picked with one tap in a grid. */
+  --c-quick-pick-photo-height: calc(var(--p-space-unit) * 18);
+  /* Big photo at the top of the product drawer. */
+  --c-product-photo-height: calc(var(--p-space-unit) * 52);
+  /* Little round cuts on the edge of a receipt. */
+  --c-perforation-size: calc(var(--p-space-unit) * 2.5);
   --c-menu-min-width: calc(var(--p-space-unit) * 44);
   --c-textarea-min-height: calc(var(--p-space-unit) * 24);
   --c-day-chip-width: calc(var(--p-space-unit) * 16);

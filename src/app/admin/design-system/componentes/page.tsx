@@ -30,6 +30,7 @@ import {
   SideTabsDemo,
   TabsDemo,
   OrderCardStylesDemo,
+  DrawerPartsDemo,
 } from "@/design-system/docs/demos";
 import { Demo, Section, SectionNav } from "@/design-system/docs/parts";
 import {
@@ -120,6 +121,7 @@ export default function ComponentsPage() {
               <Badge>Neutro</Badge>
               <Badge tone="brand">Marca</Badge>
               <Badge tone="accent">Destaque</Badge>
+              <Badge tone="accentSoft">Cliente da casa</Badge>
               <Badge tone="info">Novo</Badge>
               <CountBadge value={7} label="novos" />
               <Badge tone="warning">Em produção</Badge>
@@ -167,6 +169,12 @@ export default function ComponentsPage() {
             note="FormSection divide formulários longos: título e explicação à esquerda, campos à direita. Todo campo tem placeholder com um exemplo."
           >
             <FormSectionDemo />
+          </Demo>
+          <Demo
+            title="Peças das gavetas longas"
+            note="Usadas no novo pedido, no perfil do cliente e no produto. StepHeading numera as partes e vira um check quando a parte está pronta. ChoiceCards troca selects por cartões (com ícone) ou pílulas (horários, com contagem e aviso de lotado). SwitchField é uma configuração por linha. Kbd mostra o atalho ao lado da ação. Medidas em --c-step-marker-size, --c-choice-card-min-height e --c-kbd-height."
+          >
+            <DrawerPartsDemo />
           </Demo>
         </Section>
 
@@ -221,7 +229,10 @@ export default function ComponentsPage() {
           title="Sobreposições"
           lead="Modal para decisões curtas, gaveta para detalhes, painel para conteúdo rico e menu para ações. Todos prendem o foco, fecham com Esc e mantêm a marca da loja."
         >
-          <Demo title="Modal, gaveta, painel e menu">
+          <Demo
+            title="Modal, gaveta, painel e menu"
+            note='A gaveta tem dois tamanhos (size="lg" usa --c-sheet-width-lg, para formulários como o novo pedido), uma faixa abaixo do título (toolbar) e o rodapé "recibo" (footerTone="receipt"), com fundo rebaixado e borda picotada (utilitário edge-perforated, --c-perforation-size), para totais.'
+          >
             <OverlaysDemo />
           </Demo>
         </Section>

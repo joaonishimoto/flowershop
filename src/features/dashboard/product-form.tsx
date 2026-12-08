@@ -1,18 +1,21 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ImagePlus, Package, Plus, Trash2 } from "lucide-react";
+import { Check, ImagePlus, Package, Plus, Sparkles, Store, Trash2, Zap } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { Controller, useFieldArray, useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { occasionLabel, occasions, type Product } from "@/data/schemas/product";
 import { Button } from "@/design-system/components/button";
-import { Checkbox } from "@/design-system/components/checkbox";
+import { Chip } from "@/design-system/components/chip";
+import { ChoiceCards } from "@/design-system/components/choice-cards";
 import { Dialog, SheetContent } from "@/design-system/components/dialog";
 import { Field } from "@/design-system/components/field";
 import { Input, Textarea } from "@/design-system/components/input";
 import { Select } from "@/design-system/components/select";
+import { StepHeading } from "@/design-system/components/step-heading";
+import { SwitchField } from "@/design-system/components/switch";
 import { toast } from "@/design-system/components/toast";
 import type { AddOn } from "@/data/schemas/store-config";
 import type { StorefrontCategory } from "@/data/schemas/storefront";
@@ -99,11 +102,21 @@ const NO_CATEGORY = "none";
 
 const emptyItem = { choice: "", quantity: "1" };
 
-/** One short block of the form, so the essentials read first and the rest can wait. */
-function Block({ title, children }: { title: string; children: ReactNode }) {
+/** One numbered block of the form, so the essentials read first and the rest can wait. */
+function Block({
+  step,
+  title,
+  done,
+  children,
+}: {
+  step: number;
+  title: string;
+  done?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <section className="flex flex-col gap-4 border-t border-border pt-5 first:border-t-0 first:pt-0">
-      <h3 className="text-body-sm font-semibold text-text-muted">{title}</h3>
+    <section className="flex flex-col gap-4">
+      <StepHeading step={step} title={title} done={done} />
       {children}
     </section>
   );
@@ -186,131 +199,179 @@ function Form({ storeId, product, products, addOns, categories, onDone }: FormPr
     onDone();
   });
 
+  const shownPrice = parsePrice(priceText);
+  const onSale = useWatch({ control, name: "available" });
+
   return (
     <SheetContent
       title={product ? "Editar produto" : "Novo produto"}
+      description={product ? "As mudanças entram na vitrine assim que você salvar." : undefined}
+      size="lg"
       footer={
-        <>
+        <div className="flex w-full items-center gap-3">
+          <div className="flex min-w-0 flex-1 items-center gap-2.5" aria-live="polite">
+            <ProductThumb image={photo ? { src: photo, alt: "" } : undefined} className="size-10" />
+            <span className="flex min-w-0 flex-col text-body-sm">
+              <span className="truncate font-semibold">{name.trim() || "Produto sem nome"}</span>
+              <span className="text-text-muted tabular-nums">
+                {shownPrice !== null ? formatPrice(shownPrice) : "Sem preço"}
+                {onSale ? " · à venda" : " · esgotado"}
+              </span>
+            </span>
+          </div>
           <Button variant="ghost" onClick={onDone}>
             Cancelar
           </Button>
           <Button type="submit" form="product-form">
             Salvar
           </Button>
-        </>
+        </div>
       }
     >
-      <form id="product-form" onSubmit={submit} noValidate className="flex flex-col gap-5">
-        <Block title="O essencial">
-          <div className="flex items-center gap-3">
-            <ProductThumb image={photo ? { src: photo, alt: "" } : undefined} size="lg" />
-            <div className="flex min-w-0 flex-col items-start gap-1.5">
-              <input
-                ref={fileInput}
-                type="file"
-                accept="image/*"
-                hidden
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  event.target.value = "";
-                  if (!file) return;
-                  readPhoto(file).then(
-                    (src) => {
-                      setPhoto(src);
-                      setPhotoError(false);
-                    },
-                    () => setPhotoError(true),
-                  );
-                }}
+      <form id="product-form" onSubmit={submit} noValidate className="flex flex-col gap-7 pb-2">
+        <Block step={1} title="O essencial" done={name.trim().length >= 3 && shownPrice !== null}>
+          <input
+            ref={fileInput}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              readPhoto(file).then(
+                (src) => {
+                  setPhoto(src);
+                  setPhotoError(false);
+                },
+                () => setPhotoError(true),
+              );
+            }}
+          />
+          {photo ? (
+            <div className="relative h-(--c-product-photo-height) overflow-hidden rounded-lg bg-surface-sunken">
+              <ProductThumb
+                image={{ src: photo, alt: `Foto de ${name || "produto"}` }}
+                className="size-full rounded-none"
               />
-              <div className="flex flex-wrap gap-2">
+              <div className="absolute right-2 bottom-2 flex gap-2">
                 <Button variant="secondary" size="sm" onClick={() => fileInput.current?.click()}>
                   <ImagePlus aria-hidden />
-                  {photo ? "Trocar a foto" : "Escolher uma foto"}
+                  Trocar
                 </Button>
-                {photo ? (
-                  <Button variant="ghost" size="sm" onClick={() => setPhoto(null)}>
-                    Tirar a foto
-                  </Button>
-                ) : null}
+                <Button variant="secondary" size="sm" onClick={() => setPhoto(null)}>
+                  <Trash2 aria-hidden />
+                  Tirar
+                </Button>
               </div>
-              <p role={photoError ? "alert" : undefined} className="text-body-sm text-text-muted">
-                {photoError
-                  ? "Não deu para abrir esta foto. Tente outra."
-                  : photo
-                    ? `Foto de ${name || "produto"} na vitrine.`
-                    : "Produto com foto vende mais. Pode ser tirada no celular."}
-              </p>
             </div>
+          ) : (
+            <button
+              type="button"
+              onClick={() => fileInput.current?.click()}
+              className="flex h-(--c-product-photo-height) flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border-strong bg-brand-subtle text-center focus-ring transition-colors duration-fast hover:border-brand"
+            >
+              <span className="flex size-12 items-center justify-center rounded-full bg-brand text-on-brand">
+                <ImagePlus className="size-5" aria-hidden />
+              </span>
+              <span className="font-semibold text-brand-text">Escolher uma foto</span>
+              <span className="text-body-sm text-text-muted">
+                Produto com foto vende mais. Pode ser tirada no celular.
+              </span>
+            </button>
+          )}
+          {photoError ? (
+            <p role="alert" className="text-body-sm text-danger">
+              Não deu para abrir esta foto. Tente outra.
+            </p>
+          ) : null}
+          <div className="grid grid-cols-3 gap-3">
+            <div className="col-span-2">
+              <Field label="Nome" error={errors.name?.message}>
+                {(field) => (
+                  <Input
+                    placeholder="O nome que o cliente vê na vitrine"
+                    {...field}
+                    {...register("name")}
+                  />
+                )}
+              </Field>
+            </div>
+            <Field label={isBundle ? "Preço do pacote" : "Preço"} error={errors.price?.message}>
+              {(field) => (
+                <Input
+                  placeholder="R$ 189,90"
+                  {...field}
+                  inputMode="decimal"
+                  className="tabular-nums"
+                  {...register("price")}
+                />
+              )}
+            </Field>
           </div>
-          <Field label="Nome" error={errors.name?.message}>
-            {(field) => (
-              <Input
-                {...field}
-                placeholder="O nome que o cliente vê na vitrine"
-                {...register("name")}
-              />
-            )}
-          </Field>
-          <Field
-            label="Categoria"
-            hint={categories.length === 0 ? "Crie categorias na aba Categorias." : undefined}
-          >
-            {(field) => (
-              <Select {...field} {...register("categoryId")}>
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-                <option value={NO_CATEGORY}>Sem categoria</option>
-              </Select>
-            )}
-          </Field>
-          <Field
-            label={isBundle ? "Preço do pacote (R$)" : "Preço (R$)"}
-            error={errors.price?.message}
-          >
-            {(field) => (
-              <Input placeholder="189,90" {...field} inputMode="decimal" {...register("price")} />
-            )}
-          </Field>
           <Controller
             control={control}
             name="available"
             render={({ field }) => (
-              <Checkbox
+              <SwitchField
+                icon={<Store />}
                 label="À venda na vitrine"
-                description="Desmarque quando acabar. O produto aparece como esgotado."
+                description="Desligue quando acabar. O produto aparece como esgotado."
                 checked={field.value}
-                onCheckedChange={(checked) => field.onChange(checked === true)}
+                onCheckedChange={field.onChange}
               />
             )}
           />
         </Block>
 
-        <Block title="Detalhes">
+        <Block step={2} title="Detalhes">
           <Field label="Descrição" optional>
             {(field) => (
               <Textarea
-                {...field}
                 placeholder="O que vem no produto, tamanhos e cores"
+                {...field}
                 {...register("description")}
               />
             )}
           </Field>
+          <div className="flex flex-col gap-1.5">
+            <span className="text-body-sm font-semibold">Categoria</span>
+            <Controller
+              control={control}
+              name="categoryId"
+              render={({ field }) => (
+                <ChoiceCards
+                  label="Categoria"
+                  layout="pills"
+                  value={field.value}
+                  onChange={field.onChange}
+                  options={[
+                    ...categories.map((category) => ({
+                      value: category.id,
+                      label: category.name,
+                    })),
+                    { value: NO_CATEGORY, label: "Sem categoria" },
+                  ]}
+                />
+              )}
+            />
+            {categories.length === 0 ? (
+              <p className="text-body-sm text-text-muted">Crie categorias na aba Categorias.</p>
+            ) : null}
+          </div>
 
           <Controller
             control={control}
             name="isBundle"
             render={({ field }) => (
-              <Checkbox
+              <SwitchField
+                icon={<Package />}
                 label="É um pacote de produtos"
                 description="Junta produtos e adicionais que você já vende, por um preço só."
                 checked={field.value}
                 onCheckedChange={(checked) => {
-                  field.onChange(checked === true);
-                  if (checked === true && items.fields.length === 0) {
+                  field.onChange(checked);
+                  if (checked && items.fields.length === 0) {
                     items.replace([emptyItem, emptyItem]);
                   }
                 }}
@@ -466,28 +527,33 @@ function Form({ storeId, product, products, addOns, categories, onDone }: FormPr
           </fieldset>
         </Block>
 
-        <Block title="Na vitrine">
+        <Block step={3} title="Na vitrine">
           <fieldset className="flex flex-col gap-2">
             <legend className="mb-1.5 text-body-sm font-semibold">Ocasiões</legend>
             <Controller
               control={control}
               name="occasions"
               render={({ field }) => (
-                <div className="grid grid-cols-2 gap-2">
-                  {occasions.map((occasion) => (
-                    <Checkbox
-                      key={occasion}
-                      label={occasionLabel[occasion]}
-                      checked={field.value.includes(occasion)}
-                      onCheckedChange={(checked) =>
-                        field.onChange(
-                          checked === true
-                            ? [...field.value, occasion]
-                            : field.value.filter((item) => item !== occasion),
-                        )
-                      }
-                    />
-                  ))}
+                <div className="flex flex-wrap gap-2">
+                  {occasions.map((occasion) => {
+                    const on = field.value.includes(occasion);
+                    return (
+                      <Chip
+                        key={occasion}
+                        pressed={on}
+                        onClick={() =>
+                          field.onChange(
+                            on
+                              ? field.value.filter((item) => item !== occasion)
+                              : [...field.value, occasion],
+                          )
+                        }
+                      >
+                        {on ? <Check aria-hidden className="size-4" /> : null}
+                        {occasionLabel[occasion]}
+                      </Chip>
+                    );
+                  })}
                 </div>
               )}
             />
@@ -496,19 +562,31 @@ function Form({ storeId, product, products, addOns, categories, onDone }: FormPr
           <div className="flex flex-col gap-2">
             {(
               [
-                ["sameDayDelivery", "Entrega no mesmo dia"],
-                ["bestSeller", "Destacar como mais vendido"],
+                [
+                  "sameDayDelivery",
+                  "Entrega no mesmo dia",
+                  "Aparece com o selo de entrega hoje.",
+                  <Zap key="icon" />,
+                ],
+                [
+                  "bestSeller",
+                  "Destacar como mais vendido",
+                  "Ganha a etiqueta Mais vendido na vitrine.",
+                  <Sparkles key="icon" />,
+                ],
               ] as const
-            ).map(([name, label]) => (
+            ).map(([name, label, description, icon]) => (
               <Controller
                 key={name}
                 control={control}
                 name={name}
                 render={({ field }) => (
-                  <Checkbox
+                  <SwitchField
+                    icon={icon}
                     label={label}
+                    description={description}
                     checked={field.value}
-                    onCheckedChange={(checked) => field.onChange(checked === true)}
+                    onCheckedChange={field.onChange}
                   />
                 )}
               />
