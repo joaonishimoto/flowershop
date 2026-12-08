@@ -47,6 +47,24 @@
   --c-product-form-photo-width-sm: calc(var(--p-space-unit) * 28);
   /* Little round cuts on the edge of a receipt. */
   --c-perforation-size: calc(var(--p-space-unit) * 2.5);
+  /* Cover of a themed showcase over the catalogue: wide on a computer, taller on a phone. */
+  --c-showcase-cover-ratio-lg: 16 / 5;
+  --c-showcase-cover-min-height: calc(var(--p-space-unit) * 56);
+  --c-showcase-cover-padding-lg: calc(var(--p-space-unit) * 8);
+  /* The same cover, smaller, in the panel's form. */
+  --c-showcase-cover-ratio: 16 / 5;
+  --c-showcase-cover-padding: calc(var(--p-space-unit) * 5);
+  /* Shade under the cover's text, so it reads on any photo. */
+  --c-showcase-cover-shade: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--p-neutral-950) 65%, transparent),
+    color-mix(in srgb, var(--p-neutral-950) 10%, transparent) 60%,
+    transparent
+  );
+  /* The showcase form's list of products scrolls past this height. */
+  --c-showcase-picker-height: calc(var(--p-space-unit) * 72);
+  /* Width of the showcase form's choices, so they don't stretch across the modal. */
+  --c-showcase-segmented-width: calc(var(--p-space-unit) * 100);
   --c-menu-min-width: calc(var(--p-space-unit) * 44);
   --c-textarea-min-height: calc(var(--p-space-unit) * 24);
   --c-day-chip-width: calc(var(--p-space-unit) * 16);

@@ -45,8 +45,9 @@ import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { ProductForm } from "./product-form";
 import { Screen } from "./screen";
+import { ShowcasesTab } from "./showcases-tab";
 
-type Tab = "products" | "addons" | "categories";
+type Tab = "products" | "addons" | "categories" | "showcases";
 type Editing<T> = { item: T | null } | null;
 type Show = "all" | "onSale" | "soldOut" | "attention";
 
@@ -433,15 +434,21 @@ function AddOnsTab({ onNew, onEdit }: { onNew: () => void; onEdit: (addOn: AddOn
   );
 }
 
-/** Opens on the extras or the categories when the link says so, as the settings page does. */
+const tabByHash: Record<string, Tab> = {
+  "#adicionais": "addons",
+  "#categorias": "categories",
+  "#vitrines": "showcases",
+};
+
+/** Opens on another tab when the link says so, as the settings page does. */
 const initialTab = (): Tab => {
   if (typeof window === "undefined") return "products";
-  if (window.location.hash === "#adicionais") return "addons";
-  return window.location.hash === "#categorias" ? "categories" : "products";
+  return tabByHash[window.location.hash] ?? "products";
 };
 
 export function ProductsScreen() {
   const { store, products, addOns, categories } = useDashboard();
+  const showcases = useDashboardStore((state) => state.showcaseEdits[store.id]?.themed.length ?? 0);
   const saveAddOns = useDashboardStore((state) => state.saveAddOns);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [product, setProduct] = useState<Editing<Product>>(null);
@@ -454,7 +461,7 @@ export function ProductsScreen() {
     <Screen
       title="Produtos"
       actions={
-        tab === "categories" ? null : (
+        tab === "categories" || tab === "showcases" ? null : (
           <Button onClick={newItem}>
             <Plus aria-hidden />
             {tab === "products" ? "Novo produto" : "Novo adicional"}
@@ -467,6 +474,7 @@ export function ProductsScreen() {
           <CountTab value="products" label="Catálogo" count={products.length} />
           <CountTab value="addons" label="Adicionais" count={addOns.length} />
           <CountTab value="categories" label="Categorias" count={categories.length} />
+          <CountTab value="showcases" label="Vitrines" count={showcases + 1} />
         </TabsList>
         <TabsContent value="products" className="pt-5">
           <CatalogTab
@@ -479,6 +487,9 @@ export function ProductsScreen() {
         </TabsContent>
         <TabsContent value="categories" className="pt-5">
           <CategoriesTab />
+        </TabsContent>
+        <TabsContent value="showcases" className="pt-5">
+          <ShowcasesTab />
         </TabsContent>
       </Tabs>
       <ProductForm

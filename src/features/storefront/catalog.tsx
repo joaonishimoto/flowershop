@@ -13,6 +13,7 @@ import { toast } from "@/design-system/components/toast";
 import { cn } from "@/lib/cn";
 import { formatCount, formatPriceShort } from "@/lib/format";
 import { routes } from "@/lib/routes";
+import { arrangeProducts } from "@/lib/showcases";
 import { sameDayWindow } from "@/lib/store-hours";
 import { useNow } from "@/lib/use-now";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -52,8 +53,10 @@ function rangeLabel([min, max]: PriceRange): string {
 
 const sameRange = (a: PriceRange, b: PriceRange) => a[0] === b[0] && a[1] === b[1];
 
-function sortProducts(products: Product[], sort: Sort): Product[] {
+/** Sorts the grid. A curated list keeps the shop's own order as its recommendation. */
+function sortProducts(products: Product[], sort: Sort, curated: boolean): Product[] {
   const byAvailability = (a: Product, b: Product) => Number(b.available) - Number(a.available);
+  if (sort === "recommended" && curated) return products.toSorted(byAvailability);
   switch (sort) {
     case "price-asc":
       return products.toSorted((a, b) => a.price - b.price);
@@ -122,7 +125,7 @@ export { GridSkeleton as CatalogSkeleton };
 
 /** The whole catalogue: filters that stay in reach while scrolling, and the grid of products. */
 export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
-  const { storeId, slug, products, content, delivery } = useStorefront();
+  const { storeId, slug, products: allProducts, content, delivery, showcase } = useStorefront();
   const ui = useStorefrontUi();
   const add = useCartStore((state) => state.add);
   const now = useNow();
@@ -132,6 +135,17 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
   const category = content.categories.find((item) => item.id === ui.categoryId);
   const query = ui.search.trim().toLowerCase();
   const { budget, occasion } = ui;
+  // A search looks through everything; otherwise the showcase decides what shows, and in which order.
+  const curated =
+    showcase !== undefined &&
+    !ui.fullCatalog &&
+    query === "" &&
+    showcase.selection.productIds.length > 0;
+  const limited = showcase?.selection.scope === "picked" && !ui.fullCatalog && query === "";
+  const products = useMemo(
+    () => (curated || limited ? arrangeProducts(allProducts, showcase!.selection) : allProducts),
+    [allProducts, showcase, curated, limited],
+  );
 
   const visible = useMemo(() => {
     const filtered = products.filter(
@@ -144,13 +158,23 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
         (!budget || (priceSpan(product)[0] <= budget[1] && priceSpan(product)[1] >= budget[0])) &&
         (!occasion || product.occasions.includes(occasion)),
     );
-    return sortProducts(filtered, sort);
-  }, [products, category, query, budget, occasion, sort]);
+    return sortProducts(filtered, sort, curated);
+  }, [products, category, query, budget, occasion, sort, curated]);
 
   const usedOccasions = occasions.filter((item) =>
     products.some((product) => product.occasions.includes(item)),
   );
   const filtering = category !== undefined || query !== "" || budget !== null || occasion !== null;
+  const showcaseName = showcase?.themed?.name;
+  const seeAll = (
+    <button
+      type="button"
+      onClick={() => ui.setFullCatalog(true)}
+      className="rounded-sm font-semibold text-brand-text underline underline-offset-4 focus-ring"
+    >
+      Ver todos os produtos
+    </button>
+  );
   const knownRange = budget ? priceRanges.find((item) => sameRange(item.range, budget)) : null;
 
   const addToCart = (product: Product, from: Element) => {
@@ -239,6 +263,25 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
       <p aria-live="polite" className="py-4 text-body-sm text-text-muted">
         {formatCount(visible.length, "produto", "produtos")}
         {category ? ` em ${category.name}` : null}
+        {limited && showcaseName && !category ? ` em ${showcaseName}` : null}
+        {limited ? (
+          <>
+            {" · "}
+            {seeAll}
+          </>
+        ) : null}
+        {ui.fullCatalog && showcase?.selection.scope === "picked" ? (
+          <>
+            {" · "}
+            <button
+              type="button"
+              onClick={() => ui.setFullCatalog(false)}
+              className="rounded-sm font-semibold text-brand-text underline underline-offset-4 focus-ring"
+            >
+              {showcaseName ? `Voltar para ${showcaseName}` : "Voltar à vitrine"}
+            </button>
+          </>
+        ) : null}
         {filtering ? (
           <>
             {" · "}
@@ -261,7 +304,11 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
             Tente outra ocasião ou fale com a florista: ela monta sob medida.
           </p>
           <div className="mt-2 flex flex-wrap justify-center gap-2">
-            <Button onClick={ui.resetFilters}>Limpar filtros</Button>
+            {limited ? (
+              <Button onClick={() => ui.setFullCatalog(true)}>Ver todos os produtos</Button>
+            ) : (
+              <Button onClick={ui.resetFilters}>Limpar filtros</Button>
+            )}
             <a
               href={whatsappLink(
                 content.contact.whatsapp,

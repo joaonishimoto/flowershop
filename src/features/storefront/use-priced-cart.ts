@@ -3,6 +3,7 @@
 import { useMemo } from "react";
 
 import type { Product } from "@/data/schemas/product";
+import type { Showcase, ShowcaseSelection } from "@/data/schemas/showcase";
 import type { AddOn, DeliveryConfig } from "@/data/schemas/store-config";
 import type { StorefrontContent } from "@/data/schemas/storefront";
 import { deliveryFeeFor, priceLines, totals } from "@/lib/pricing";
@@ -18,6 +19,11 @@ export type StorefrontData = {
   products: Product[];
   addOns: AddOn[];
   delivery: DeliveryConfig;
+  /**
+   * The showcase the catalogue shows: the products and their order, and the
+   * themed showcase on now, if any. Left out, every product in the usual order.
+   */
+  showcase?: { selection: ShowcaseSelection; themed: Showcase | null };
 };
 
 /** The cart joined with the catalogue, the chosen neighbourhood and the coupon. */
