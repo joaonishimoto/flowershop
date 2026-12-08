@@ -6,7 +6,6 @@ import {
   ExternalLink,
   Flower2,
   House,
-  Scissors,
   Settings,
   Truck,
   Users,
@@ -31,17 +30,11 @@ import { useDashboardStore } from "./dashboard-store";
 import { useNewOrderAlert } from "./new-order-alert";
 
 /** The screens used all day, which stay on the phone's bottom bar. */
-const mobileBar = [
-  routes.dashboard,
-  routes.dashboardOrders,
-  routes.dashboardProduction,
-  routes.dashboardDeliveries,
-];
+const mobileBar = [routes.dashboard, routes.dashboardOrders, routes.dashboardDeliveries];
 
 const navItems: NavItem[] = [
   { href: routes.dashboard, label: "Início", icon: House, exact: true },
   { href: routes.dashboardOrders, label: "Pedidos", icon: ClipboardList, section: "Dia a dia" },
-  { href: routes.dashboardProduction, label: "Bancada", icon: Scissors, section: "Dia a dia" },
   { href: routes.dashboardDeliveries, label: "Entregas", icon: Truck, section: "Dia a dia" },
   { href: routes.dashboardProducts, label: "Produtos", icon: Flower2, section: "Loja" },
   { href: routes.dashboardCustomers, label: "Clientes", icon: Users, section: "Loja" },
@@ -82,7 +75,7 @@ function StoreSwitcher() {
 
 /** Frame of the dashboard, with the store switcher and the store's navigation. */
 export function DashboardShell({ children }: { children: ReactNode }) {
-  const { orders, store, today, loading } = useDashboard();
+  const { orders, store, loading } = useDashboard();
   const markFirstStep = useDashboardStore((state) => state.markFirstStep);
   useNewOrderAlert(store.id, orders, loading);
 
@@ -91,12 +84,6 @@ export function DashboardShell({ children }: { children: ReactNode }) {
     [routes.dashboardOrders]: {
       value: orders.filter((order) => order.status === "new").length,
       label: "novos",
-    },
-    [routes.dashboardProduction]: {
-      value: orders.filter(
-        (order) => order.status === "in_production" && order.deliveryDate <= today,
-      ).length,
-      label: "em produção",
     },
     [routes.dashboardDeliveries]: {
       value: orders.filter((order) => order.status === "ready").length,

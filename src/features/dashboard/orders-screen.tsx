@@ -30,6 +30,7 @@ import {
 import { OrdersBoard } from "./orders-board";
 import { OrdersList } from "./orders-list";
 import { OrdersStages } from "./orders-stages";
+import { Bench } from "./production-screen";
 import { Screen } from "./screen";
 
 const matches = (order: Order, query: string) =>
@@ -37,6 +38,12 @@ const matches = (order: Order, query: string) =>
     .join(" ")
     .toLowerCase()
     .includes(query.trim().toLowerCase());
+
+/** Ways of looking at the same orders. The bench is the florist's: what to assemble, in order. */
+const ordersViews = ["kanban", "bancada", "lista", "cancelados"] as const;
+type OrdersView = (typeof ordersViews)[number];
+const isOrdersView = (value: string | null): value is OrdersView =>
+  ordersViews.includes(value as OrdersView);
 
 export function OrdersScreen() {
   const { orders, cancelledOrders, today } = useDashboard();
@@ -51,6 +58,9 @@ export function OrdersScreen() {
   const fila = params.get("fila");
   const queue = isQueue(fila) ? fila : null;
   const openId = params.get("pedido");
+  // The view also lives in the address, so a link can open straight on the bench.
+  const ver = params.get("ver");
+  const view = isOrdersView(ver) ? ver : "kanban";
 
   const setParam = (name: string, value: string | null) => {
     const next = new URLSearchParams(params);
@@ -74,6 +84,10 @@ export function OrdersScreen() {
   );
   const called = cancelledOrders.filter((order) => matches(order, query));
   const open = [...orders, ...cancelledOrders].find((order) => order.id === openId) ?? null;
+  // Work already started and due: what the bench is waiting on.
+  const onBench = orders.filter(
+    (order) => order.status === "in_production" && order.deliveryDate <= today,
+  ).length;
   const narrowed = query !== "" || queue !== null || filters.length > 0;
 
   const nothingFound = (
@@ -136,6 +150,8 @@ export function OrdersScreen() {
       <div
         role="group"
         aria-label="Filtros"
+        // The bench shows the whole day in deadline order, so filters do not apply there.
+        hidden={view === "bancada"}
         className="-mx-4 scrollbar-none flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
       >
         {queue ? (
@@ -155,15 +171,22 @@ export function OrdersScreen() {
           </Chip>
         ))}
       </div>
-      <Tabs defaultValue="steps">
+      <Tabs
+        value={view === "cancelados" && cancelledOrders.length === 0 ? "kanban" : view}
+        onValueChange={(value) => setParam("ver", value === "kanban" ? null : value)}
+      >
         <TabsList aria-label="Modo de ver">
-          <TabsTrigger value="steps">Por etapa</TabsTrigger>
-          <TabsTrigger value="list">Lista</TabsTrigger>
+          <TabsTrigger value="kanban">Kanban</TabsTrigger>
+          <TabsTrigger value="bancada">Bancada{onBench > 0 ? ` · ${onBench}` : ""}</TabsTrigger>
+          <TabsTrigger value="lista">Lista</TabsTrigger>
           {cancelledOrders.length > 0 ? (
-            <TabsTrigger value="cancelled">Cancelados · {cancelledOrders.length}</TabsTrigger>
+            <TabsTrigger value="cancelados">Cancelados · {cancelledOrders.length}</TabsTrigger>
           ) : null}
         </TabsList>
-        <TabsContent value="steps">
+        <TabsContent value="bancada">
+          <Bench />
+        </TabsContent>
+        <TabsContent value="kanban">
           {atWork.length === 0 ? (
             nothingFound
           ) : (
@@ -177,14 +200,14 @@ export function OrdersScreen() {
             </>
           )}
         </TabsContent>
-        <TabsContent value="list">
+        <TabsContent value="lista">
           {found.length === 0 ? (
             nothingFound
           ) : (
             <OrdersList orders={found} now={now} onOpen={show} />
           )}
         </TabsContent>
-        <TabsContent value="cancelled">
+        <TabsContent value="cancelados">
           {called.length === 0 ? (
             nothingFound
           ) : (

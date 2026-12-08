@@ -18,7 +18,7 @@ import { Deadline } from "./deadline";
 import { shiftDay } from "./metrics";
 import { useMoveOrder } from "./order-actions";
 import { CardSheet, ProductionSheet } from "./print-sheets";
-import { Screen, Section } from "./screen";
+import { Section } from "./screen";
 import { useItemPhoto } from "./use-item-photo";
 
 /** Orders still on the bench are "to do"; anything from ready on is done here. */
@@ -174,13 +174,13 @@ function QueueRow({ order, now }: { order: Order; now: Date }) {
   );
 }
 
-/** The bench's screen: what to make now, what comes next and what the day adds up to. */
-export function ProductionScreen() {
+/** The bench: what to make now, what comes next and what the day adds up to. A view inside Pedidos. */
+export function Bench() {
   const { orders, today, delivery } = useDashboard();
   const photoOf = useItemPhoto();
   const now = useNow();
   const [which, setWhich] = useState<WhichDay>("today");
-  if (!now || !today) return <Screen title="Bancada">{null}</Screen>;
+  if (!now || !today) return null;
 
   const day = which === "today" ? today : shiftDay(today, 1);
   // Today also carries what should have left on a day before.
@@ -202,10 +202,11 @@ export function ProductionScreen() {
   ];
 
   return (
-    <Screen
-      title="Bancada"
-      description={`O que montar, na ordem do prazo · ${formatLongDate(day)}`}
-      actions={
+    <div className="mx-auto flex w-full max-w-content flex-col gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-body-sm text-text-muted">
+          O que montar, na ordem do prazo · {formatLongDate(day)}
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           {toMake.length > 0 ? (
             <Button
@@ -221,8 +222,7 @@ export function ProductionScreen() {
           ) : null}
           <DayToggle value={which} onChange={setWhich} />
         </div>
-      }
-    >
+      </div>
       {ofDay.length === 0 ? (
         <EmptyState
           icon={Scissors}
@@ -293,6 +293,6 @@ export function ProductionScreen() {
           ) : null}
         </>
       )}
-    </Screen>
+    </div>
   );
 }
