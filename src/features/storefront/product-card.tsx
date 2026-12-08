@@ -78,7 +78,7 @@ export function ProductCard({
   };
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-md border border-border bg-surface transition-[translate,box-shadow] duration-slow ease-soft hover:-translate-y-1 hover:shadow-lg">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-md border border-border bg-surface">
       <div
         {...{ [FLIGHT_PHOTO]: "" }}
         className="relative aspect-(--c-product-photo-ratio) overflow-hidden bg-surface-sunken"
@@ -89,7 +89,7 @@ export function ProductCard({
             alt={product.image.alt}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover transition-transform duration-slower ease-soft group-hover:scale-105"
+            className="object-cover transition-transform duration-slower ease-soft group-hover:scale-105 motion-reduce:transition-none"
           />
         ) : (
           <FlowerArt seed={product.id} />

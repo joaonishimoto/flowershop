@@ -64,7 +64,7 @@ export function CatalogCard({
   const off = status?.tone === "off";
 
   return (
-    <li className="group @container relative flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-surface transition-[translate,box-shadow,border-color] duration-slow ease-soft focus-within:border-border-strong hover:-translate-y-1 hover:border-border-strong hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+    <li className="group @container relative flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-surface transition-[border-color] duration-slow ease-soft focus-within:border-border-strong hover:border-border-strong motion-reduce:transition-none">
       <button
         type="button"
         onClick={onOpen}
