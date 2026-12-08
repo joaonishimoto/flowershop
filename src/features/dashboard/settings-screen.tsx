@@ -26,13 +26,14 @@ import { PanelForm } from "./settings-panel";
 import { OffersForm } from "./settings-offers";
 import { SiteForm } from "./settings-site";
 import { StoreForm } from "./settings-store";
+import { PreviewDock } from "./storefront-preview";
 
 const sections = [
   ["loja", "Loja", StoreIcon, "Nome, endereço e contato da floricultura."],
   ["entrega", "Entrega", Truck, "Regiões, taxas, horários e datas especiais."],
   ["ofertas", "Ofertas", Gift, "Cupons, entrega grátis e adicionais."],
-  ["marca", "Marca", Palette, "Cores, fonte e cantos da vitrine."],
-  ["vitrine", "Vitrine", PanelsTopLeft, "O que aparece na página da loja."],
+  ["marca", "Marca", Palette, "Paleta, cores, fontes e formas da vitrine."],
+  ["vitrine", "Vitrine", PanelsTopLeft, "Dobras, catálogo e o estilo de cada parte da página."],
   ["mensagens", "Mensagens", MessageCircle, "Textos prontos para falar com os clientes."],
   ["painel", "Painel", LayoutDashboard, "Como os pedidos aparecem no quadro do painel."],
   ["link", "Link da vitrine", Link2, "Endereço e QR code para divulgar."],
@@ -80,10 +81,14 @@ export function SettingsScreen() {
             {delivery ? <OffersForm key={store.id} store={store} delivery={delivery} /> : null}
           </TabsContent>
           <TabsContent className="pt-0" value="marca">
-            <BrandForm key={store.id} store={store} />
+            <PreviewDock slug={store.slug}>
+              <BrandForm key={store.id} store={store} />
+            </PreviewDock>
           </TabsContent>
           <TabsContent className="pt-0" value="vitrine">
-            <SiteForm key={store.id} store={store} />
+            <PreviewDock slug={store.slug}>
+              <SiteForm key={store.id} store={store} />
+            </PreviewDock>
           </TabsContent>
           <TabsContent className="pt-0" value="mensagens">
             <MessagesForm key={store.id} store={store} />
@@ -96,7 +101,7 @@ export function SettingsScreen() {
           </TabsContent>
           {section === "link" || section === "vitrine" || section === "painel" ? null : (
             <Alert tone="info" title="Fica salvo neste navegador">
-              {section === "entrega" || section === "ofertas"
+              {section === "entrega" || section === "ofertas" || section === "marca"
                 ? "Nesta versão de demonstração isto vale para o painel e para a vitrine aberta neste navegador. Chega aos clientes quando o sistema tiver servidor."
                 : "Nesta versão de demonstração as mudanças valem para o painel. Elas chegam à vitrine quando o sistema tiver servidor."}
             </Alert>

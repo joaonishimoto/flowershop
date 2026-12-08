@@ -1,200 +1,358 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useWatch } from "react-hook-form";
-import { z } from "zod";
+import { Check } from "lucide-react";
+import { RadioGroup } from "radix-ui";
+import { useState } from "react";
 
 import type { Store } from "@/data/schemas/store";
-import { Badge } from "@/design-system/components/badge";
 import { Button } from "@/design-system/components/button";
 import { Field } from "@/design-system/components/field";
 import { Input } from "@/design-system/components/input";
-import { Select } from "@/design-system/components/select";
-import { toast } from "@/design-system/components/toast";
-import { getTheme, themes, type StoreTheme } from "@/design-system/themes";
+import { Segmented } from "@/design-system/components/segmented";
+import { dismissToasts, toast } from "@/design-system/components/toast";
+import { getTheme } from "@/design-system/themes";
+import {
+  bodyFonts,
+  headingFonts,
+  pageToneColors,
+  palettes,
+  toneOf,
+  type BrandChoice,
+  type PageTone,
+} from "@/design-system/themes/brand-options";
 import { isHexColor } from "@/design-system/themes/color";
-import { ThemeScope } from "@/design-system/themes/theme-scope";
-import { radiusOptions, storeThemeSchema } from "@/design-system/themes/types";
-import { FlowerArt } from "@/features/storefront/flower-art";
-import { formatPrice } from "@/lib/format";
+import type { RadiusOption } from "@/design-system/themes/types";
 
-import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore, type ThemeDraft } from "./dashboard-store";
+import { SettingsBlock } from "./settings-catalog";
 
-const brandSchema = storeThemeSchema.pick({
-  brand: true,
-  accent: true,
-  headingFontName: true,
-  radius: true,
-});
-type BrandValues = z.infer<typeof brandSchema>;
+const radiusOptions = [
+  { value: "sharp", label: "Retos" },
+  { value: "soft", label: "Suaves" },
+  { value: "round", label: "Arredondados" },
+] as const satisfies readonly { value: RadiusOption; label: string }[];
 
-const fonts = themes
-  .map((theme) => ({ name: theme.headingFontName, value: theme.headingFont }))
-  .filter((font, index, all) => all.findIndex((item) => item.name === font.name) === index);
-const radiusLabel = { sharp: "Retos", soft: "Suaves", round: "Arredondados" } as const;
+const buttonOptions = [
+  { value: "default", label: "Padrão" },
+  { value: "pill", label: "Pílula" },
+] as const;
 
-const toDraft = (values: BrandValues): ThemeDraft => ({
-  ...values,
-  headingFont: fonts.find((font) => font.name === values.headingFontName)?.value ?? fonts[0].value,
-});
+const toneOptions = [
+  { value: "neutral", label: "Branco" },
+  { value: "warm", label: "Quente" },
+  { value: "cool", label: "Frio" },
+] as const satisfies readonly { value: PageTone; label: string }[];
 
-function Preview({ store, theme }: { store: Store; theme: StoreTheme }) {
-  const { products } = useDashboard();
-  const product = products[0];
-
+/** A swatch of two colours, the main one over the supporting one. */
+function Swatch({ brand, accent }: { brand: string; accent: string }) {
   return (
-    <ThemeScope
-      theme={theme}
-      aria-label="Prévia da vitrine"
-      className="flex flex-col gap-4 rounded-lg border border-border bg-bg p-5 text-text"
-    >
-      <p className="font-heading text-title font-semibold">{store.name}</p>
-      <div className="flex gap-4">
-        <div className="relative aspect-4/5 w-28 shrink-0 overflow-hidden rounded-lg bg-brand-subtle">
-          <FlowerArt seed={product?.id ?? store.id} />
-        </div>
-        <div className="flex min-w-0 flex-col items-start gap-2">
-          <Badge tone="accent">Novidade</Badge>
-          <p className="font-heading text-subheading font-semibold">
-            {product?.name ?? "Buquê da casa"}
-          </p>
-          <p className="text-body-sm text-brand-text">{formatPrice(product?.price ?? 12900)}</p>
-          <Button size="sm">Adicionar à cesta</Button>
-        </div>
-      </div>
-    </ThemeScope>
+    <span aria-hidden className="flex shrink-0 -space-x-1.5">
+      <span
+        className="size-(--c-swatch-size) rounded-full border-2 border-surface"
+        style={{ background: brand }}
+      />
+      <span
+        className="size-(--c-swatch-size) rounded-full border-2 border-surface"
+        style={{ background: accent }}
+      />
+    </span>
   );
 }
 
+/** A colour typed as a code or picked on the palette; it applies once it is a full code. */
 function ColorField({
   label,
   value,
-  fallback,
-  error,
-  onPick,
-  input,
+  onChange,
 }: {
   label: string;
   value: string;
-  /** Shown in the picker while the typed code is not a full colour yet. */
-  fallback: string;
-  error?: string;
-  onPick: (value: string) => void;
-  input: ReturnType<ReturnType<typeof useForm<BrandValues>>["register"]>;
+  onChange: (value: string) => void;
 }) {
+  const [text, setText] = useState(value);
+  const [shown, setShown] = useState(value);
+  // A colour chosen elsewhere, such as a palette, replaces what was typed.
+  if (shown !== value) {
+    setShown(value);
+    setText(value);
+  }
+  const invalid = !isHexColor(text);
   return (
-    <Field label={label} error={error} hint="Código da cor com 6 dígitos, começando com #">
+    <Field label={label} error={invalid ? "Use um código de 6 dígitos começando com #" : undefined}>
       {(field) => (
         <div className="flex gap-2">
           <input
             type="color"
             aria-label={`${label}: escolher na paleta`}
-            value={isHexColor(value) ? value : fallback}
-            onChange={(event) => onPick(event.target.value)}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
             className="h-(--c-control-height-md) w-(--c-control-height-md) shrink-0 cursor-pointer rounded-md border border-border bg-surface p-1 focus-ring"
           />
-          <Input placeholder={fallback} {...field} className="font-mono" {...input} />
+          <Input
+            {...field}
+            value={text}
+            placeholder={value}
+            className="font-mono"
+            onChange={(event) => {
+              setText(event.target.value);
+              if (isHexColor(event.target.value)) onChange(event.target.value.toLowerCase());
+            }}
+          />
         </div>
       )}
     </Field>
   );
 }
 
+/**
+ * The store's look: palette, colours, page tone, fonts, corners and buttons.
+ * Each choice applies at once to the storefront open in this browser and to
+ * the preview beside it, and can be undone.
+ */
 export function BrandForm({ store }: { store: Store }) {
   const base = getTheme(store.themeId);
   const saved = useDashboardStore((state) => state.themeDrafts[store.id]);
   const saveThemeDraft = useDashboardStore((state) => state.saveThemeDraft);
   const resetThemeDraft = useDashboardStore((state) => state.resetThemeDraft);
-  const {
-    register,
-    control,
-    handleSubmit,
-    setValue,
-    reset,
-    formState: { errors },
-  } = useForm<BrandValues>({
-    resolver: zodResolver(brandSchema),
-    mode: "onChange",
-    defaultValues: saved ?? base,
-  });
-  const values = useWatch({ control });
 
-  // The preview follows the form, and keeps the last valid look while a colour is half typed.
-  const candidate = storeThemeSchema.safeParse({ ...base, ...toDraft({ ...base, ...values }) });
-  const preview = candidate.success ? candidate.data : { ...base, ...saved };
+  const current: Required<Omit<BrandChoice, "headingFont" | "bodyFont">> = {
+    brand: saved?.brand ?? base.brand,
+    accent: saved?.accent ?? base.accent,
+    headingFontName: saved?.headingFontName ?? base.headingFontName,
+    bodyFontName: saved?.bodyFontName ?? base.bodyFontName ?? "Inter",
+    radius: saved?.radius ?? base.radius,
+    buttonShape: saved?.buttonShape ?? base.buttonShape ?? "default",
+    tone: saved?.tone ?? toneOf(base),
+  };
+
+  const apply = (change: Partial<typeof current>, message?: string) => {
+    const next = { ...current, ...change };
+    const draft: ThemeDraft = {
+      ...next,
+      headingFont:
+        headingFonts.find((font) => font.name === next.headingFontName)?.value ?? base.headingFont,
+      bodyFont: bodyFonts.find((font) => font.name === next.bodyFontName)?.value,
+    };
+    saveThemeDraft(store.id, draft);
+    if (!message) return;
+    const before = saved;
+    toast(
+      message,
+      <Button
+        variant="secondary"
+        size="sm"
+        onClick={() => {
+          if (before) saveThemeDraft(store.id, before);
+          else resetThemeDraft(store.id);
+          dismissToasts();
+        }}
+      >
+        Desfazer
+      </Button>,
+    );
+  };
+
+  const paletteChosen = palettes.find(
+    (palette) => palette.brand === current.brand && palette.accent === current.accent,
+  );
 
   return (
-    <div className="grid gap-6 lg:grid-cols-2">
-      <form
-        noValidate
-        onSubmit={handleSubmit((data) => {
-          saveThemeDraft(store.id, toDraft(data));
-          toast("Marca salva");
-        })}
-        className="flex min-w-0 flex-col gap-5"
-      >
-        <ColorField
-          label="Cor da marca"
-          value={values.brand ?? base.brand}
-          fallback={base.brand}
-          error={errors.brand ? "Use um código de 6 dígitos começando com #" : undefined}
-          onPick={(value) => setValue("brand", value, { shouldValidate: true })}
-          input={register("brand")}
-        />
-        <ColorField
-          label="Cor de apoio"
-          value={values.accent ?? base.accent}
-          fallback={base.accent}
-          error={errors.accent ? "Use um código de 6 dígitos começando com #" : undefined}
-          onPick={(value) => setValue("accent", value, { shouldValidate: true })}
-          input={register("accent")}
-        />
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Fonte dos títulos">
-            {(field) => (
-              <Select {...field} {...register("headingFontName")}>
-                {fonts.map((font) => (
-                  <option key={font.name} value={font.name}>
-                    {font.name}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-          <Field label="Cantos">
-            {(field) => (
-              <Select {...field} {...register("radius")}>
-                {radiusOptions.map((radius) => (
-                  <option key={radius} value={radius}>
-                    {radiusLabel[radius]}
-                  </option>
-                ))}
-              </Select>
-            )}
-          </Field>
-        </div>
-        <p className="text-body-sm text-text-muted">
-          O sistema ajusta sozinho as cores de texto, o modo escuro e os tons claros para manter a
-          leitura.
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="max-w-prose text-body-sm text-text-muted">
+          Tudo muda na hora, na prévia e na vitrine. O sistema ajusta sozinho as cores de texto, o
+          modo escuro e os tons claros para manter a leitura.
         </p>
-        <div className="flex gap-2">
-          <Button type="submit">Salvar a marca</Button>
+        {saved ? (
           <Button
             variant="ghost"
             onClick={() => {
+              const before = saved;
               resetThemeDraft(store.id);
-              reset(base);
+              toast(
+                "A marca voltou ao original",
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    saveThemeDraft(store.id, before);
+                    dismissToasts();
+                  }}
+                >
+                  Desfazer
+                </Button>,
+              );
             }}
           >
             Voltar ao original
           </Button>
-        </div>
-      </form>
-      <div className="flex min-w-0 flex-col gap-2">
-        <p className="text-body-sm font-semibold text-text-muted">Prévia</p>
-        <Preview store={store} theme={preview} />
+        ) : null}
       </div>
+
+      <SettingsBlock
+        id="paletas"
+        title="Paletas prontas"
+        hint="Um ponto de partida. Depois dá para ajustar cada cor."
+      >
+        <RadioGroup.Root
+          aria-labelledby="paletas"
+          value={paletteChosen?.name ?? ""}
+          onValueChange={(name) => {
+            const palette = palettes.find((item) => item.name === name);
+            if (palette)
+              apply(
+                { brand: palette.brand, accent: palette.accent, tone: palette.tone },
+                `Paleta ${palette.name}`,
+              );
+          }}
+          className="grid grid-cols-2 gap-2 2xl:grid-cols-4"
+        >
+          {palettes.map((palette) => (
+            <RadioGroup.Item
+              key={palette.name}
+              value={palette.name}
+              className="group flex items-center gap-2.5 rounded-md border border-border bg-surface px-3 py-2.5 text-left focus-ring transition-colors duration-fast hover:border-border-strong data-[state=checked]:border-brand data-[state=checked]:ring-1 data-[state=checked]:ring-brand"
+            >
+              <Swatch brand={palette.brand} accent={palette.accent} />
+              <span className="min-w-0 flex-1 truncate text-body-sm font-semibold">
+                {palette.name}
+              </span>
+              <Check
+                className="hidden size-4 shrink-0 text-brand-text group-data-[state=checked]:block"
+                aria-hidden
+              />
+            </RadioGroup.Item>
+          ))}
+        </RadioGroup.Root>
+      </SettingsBlock>
+
+      <SettingsBlock
+        id="cores"
+        title="Cores"
+        hint="A da marca vai nos botões e títulos; a de apoio, nos selos e destaques."
+      >
+        <div className="grid gap-3 sm:grid-cols-2">
+          <ColorField
+            label="Cor da marca"
+            value={current.brand}
+            onChange={(brand) => apply({ brand })}
+          />
+          <ColorField
+            label="Cor de apoio"
+            value={current.accent}
+            onChange={(accent) => apply({ accent })}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <p className="text-body-sm font-semibold">Fundo da página</p>
+          <RadioGroup.Root
+            aria-label="Fundo da página"
+            value={current.tone}
+            onValueChange={(tone) =>
+              apply(
+                { tone: tone as PageTone },
+                `Fundo ${toneOptions.find((item) => item.value === tone)?.label.toLowerCase()}`,
+              )
+            }
+            className="grid grid-cols-3 gap-2 sm:max-w-(--c-showcase-segmented-width)"
+          >
+            {toneOptions.map((option) => (
+              <RadioGroup.Item
+                key={option.value}
+                value={option.value}
+                className="flex items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 text-body-sm font-semibold focus-ring hover:border-border-strong data-[state=checked]:border-brand data-[state=checked]:ring-1 data-[state=checked]:ring-brand"
+              >
+                <span
+                  aria-hidden
+                  className="size-(--c-swatch-size) shrink-0 rounded-full border border-border-strong bg-surface"
+                  style={
+                    option.value === "neutral"
+                      ? undefined
+                      : { background: pageToneColors[option.value].linen }
+                  }
+                />
+                {option.label}
+              </RadioGroup.Item>
+            ))}
+          </RadioGroup.Root>
+        </div>
+      </SettingsBlock>
+
+      <SettingsBlock id="fontes" title="Fontes" hint="Uma para os títulos e outra para os textos.">
+        <div className="flex flex-col gap-1.5">
+          <p className="text-body-sm font-semibold">Títulos</p>
+          <RadioGroup.Root
+            aria-label="Fonte dos títulos"
+            value={current.headingFontName}
+            onValueChange={(headingFontName) =>
+              apply({ headingFontName }, `Títulos em ${headingFontName}`)
+            }
+            className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+          >
+            {headingFonts.map((font) => (
+              <RadioGroup.Item
+                key={font.name}
+                value={font.name}
+                className="flex h-(--c-font-sample-height) flex-col items-start justify-center gap-0.5 rounded-md border border-border bg-surface px-3 text-left focus-ring hover:border-border-strong data-[state=checked]:border-brand data-[state=checked]:ring-1 data-[state=checked]:ring-brand"
+              >
+                <span className="truncate text-heading" style={{ fontFamily: font.value }}>
+                  {store.name.split(" ")[0]}
+                </span>
+                <span className="text-caption text-text-muted">{font.name}</span>
+              </RadioGroup.Item>
+            ))}
+          </RadioGroup.Root>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <p className="text-body-sm font-semibold">Textos</p>
+          <RadioGroup.Root
+            aria-label="Fonte dos textos"
+            value={current.bodyFontName}
+            onValueChange={(bodyFontName) => apply({ bodyFontName }, `Textos em ${bodyFontName}`)}
+            className="grid grid-cols-2 gap-2 sm:grid-cols-4"
+          >
+            {bodyFonts.map((font) => (
+              <RadioGroup.Item
+                key={font.name}
+                value={font.name}
+                className="flex flex-col items-start gap-0.5 rounded-md border border-border bg-surface px-3 py-2 text-left focus-ring hover:border-border-strong data-[state=checked]:border-brand data-[state=checked]:ring-1 data-[state=checked]:ring-brand"
+              >
+                <span className="text-body whitespace-nowrap" style={{ fontFamily: font.value }}>
+                  Aa Bb 123
+                </span>
+                <span className="text-caption text-text-muted">{font.name}</span>
+              </RadioGroup.Item>
+            ))}
+          </RadioGroup.Root>
+        </div>
+      </SettingsBlock>
+
+      <SettingsBlock
+        id="formas"
+        title="Formas"
+        hint="Cantos de fotos, cartões e campos, e o formato dos botões."
+      >
+        <div className="grid gap-3 2xl:grid-cols-2">
+          <div className="flex flex-col gap-1.5">
+            <p className="text-body-sm font-semibold">Cantos</p>
+            <Segmented
+              label="Cantos"
+              value={current.radius}
+              onChange={(radius) => apply({ radius }, "Cantos trocados")}
+              options={radiusOptions}
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <p className="text-body-sm font-semibold">Botões</p>
+            <Segmented
+              label="Botões"
+              value={current.buttonShape}
+              onChange={(buttonShape) => apply({ buttonShape }, "Botões trocados")}
+              options={buttonOptions}
+            />
+          </div>
+        </div>
+      </SettingsBlock>
     </div>
   );
 }

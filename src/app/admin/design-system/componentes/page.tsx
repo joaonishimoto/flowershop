@@ -318,6 +318,35 @@ export default function ComponentsPage() {
             <CartFlightDemo />
           </Demo>
           <Demo
+            title="Cartão de produto: Clássico, Etiqueta e Com descrição"
+            note="A loja escolhe em Configurações › Vitrine › Catálogo, com ideias tiradas dos sites catálogo. Clássico: preço embaixo do nome e botão cheio. Etiqueta: o preço numa etiqueta tracejada sobre a foto (a partir de, quando há tamanhos) e botão leve (--c-price-tag-radius). Com descrição: uma frase do produto em duas linhas. O primeiro produto em destaque ocupa duas colunas e duas linhas, com a foto crescendo para preencher (--c-featured-photo-min-height). Também dá para escolher 3 ou 4 por linha, filtros por ocasião, categoria ou nenhum (com quantidade opcional), a ordem ao abrir, o bloco de ajuda na grade e o título e a frase do catálogo."
+          >
+            <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
+              {(["classic", "tag", "story"] as const).map((look) => (
+                <ProductCard
+                  key={look}
+                  look={look}
+                  product={sampleProducts[0]}
+                  href={routes.designSystemComponents}
+                />
+              ))}
+            </div>
+          </Demo>
+          <Demo
+            title="Dobras da página e prévia ao vivo"
+            note="Configurações › Vitrine lista as dobras de cima para baixo. Banner, catálogo e rodapé têm cadeado e sempre aparecem; as outras têm um interruptor, e as que vêm depois do catálogo (Como funciona, Avaliações, A loja, Dúvidas) sobem e descem. Uma dobra desligada também some dos links do topo e do rodapé. Ao lado de Marca, Vitrine e Produtos › Vitrines fica a prévia ao vivo: a própria loja num quadro, reduzida, em computador ou celular, que muda sozinha quando o painel salva (evento storage). Em telas menores ela abre num botão Ver prévia. Medidas em --c-preview-* e --c-fold-row-height."
+          >
+            <p className="text-body-sm text-text-muted">
+              Veja em Configurações › Vitrine e Configurações › Marca.
+            </p>
+          </Demo>
+          <Demo
+            title="Marca"
+            note="Paletas prontas (cor da marca, de apoio e fundo que combina), cores por código ou na paleta, fundo branco, quente ou frio, fonte dos títulos (Gloock, Playfair Display, Fraunces, Sora, Nunito, Inter) e dos textos (Figtree, Inter, Nunito, Sora), cantos e botões padrão ou pílula. Cada escolha vale na hora, com Desfazer, e a vitrine aberta neste navegador já usa a marca nova. Amostras em --c-swatch-size e --c-font-sample-height."
+          >
+            <p className="text-body-sm text-text-muted">Veja em Configurações › Marca.</p>
+          </Demo>
+          <Demo
             title="Capa de vitrine temática"
             note="Quando uma vitrine temática está no ar (Produtos › Vitrines), a capa entra no lugar do título do catálogo: nome e frase sobre a imagem, com uma sombra embaixo para o texto ler em qualquer foto, ou na cor da marca quando não há imagem. No computador é larga (--c-showcase-cover-ratio-lg); no celular ganha altura mínima (--c-showcase-cover-min-height). O formulário do painel mostra a mesma capa, menor (size preview, --c-showcase-cover-ratio). Sombra em --c-showcase-cover-shade."
           >

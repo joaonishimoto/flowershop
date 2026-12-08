@@ -19,9 +19,25 @@ import {
   type SiteOption,
   type SiteSection,
 } from "@/features/storefront/site-options";
-import { heroImageWasKept, useHeroImages, useSiteStore } from "@/features/storefront/site-store";
+import type { OptionalSection } from "@/features/storefront/page-sections";
+import {
+  heroImageWasKept,
+  useHeroImages,
+  usePageSections,
+  useSiteStore,
+} from "@/features/storefront/site-store";
 import { BANNER_SIDE, readPhoto } from "@/lib/read-photo";
 import { routes } from "@/lib/routes";
+
+import { CatalogLookForm, PageFoldsForm, SettingsBlock } from "./settings-catalog";
+
+/** The fold each look belongs to, when the shop can switch that fold off. */
+const foldOf: Partial<Record<SiteSection, OptionalSection>> = {
+  categories: "categories",
+  howItWorks: "howItWorks",
+  reviews: "reviews",
+  faq: "faq",
+};
 
 /** What each section is, for a shop owner who never heard the word "section". */
 const sectionHint: Record<SiteSection, string> = {
@@ -60,9 +76,9 @@ function SectionChoice({ store, section }: { store: Store; section: SiteSection 
   return (
     <section className="flex flex-col gap-3 border-t border-border pt-5 first:border-t-0 first:pt-0">
       <div>
-        <h2 id={`dobra-${section}`} className="font-semibold">
+        <h3 id={`dobra-${section}`} className="font-semibold">
           {siteSectionLabel[section]}
-        </h2>
+        </h3>
         <p className="text-body-sm text-text-muted">{sectionHint[section]}</p>
       </div>
       <RadioGroup.Root
@@ -204,6 +220,8 @@ function BannerPhoto({ store, slide }: { store: Store; slide: HeroSlide }) {
 /** The look of the storefront: one choice per main section, and the banner's photos. */
 export function SiteForm({ store }: { store: Store }) {
   const [slides, setSlides] = useState<HeroSlide[]>([]);
+  const [catalogText, setCatalogText] = useState<{ title: string; text: string } | null>(null);
+  const { hidden } = usePageSections(store.id);
 
   // The choices live in the browser, and the storefront reads the same place.
   useEffect(() => {
@@ -213,7 +231,9 @@ export function SiteForm({ store }: { store: Store }) {
     let cancelled = false;
     getStorefrontContent(store.id).then(
       (content) => {
-        if (!cancelled) setSlides(content.hero);
+        if (cancelled) return;
+        setSlides(content.hero);
+        setCatalogText(content.catalog);
       },
       () => undefined,
     );
@@ -226,7 +246,8 @@ export function SiteForm({ store }: { store: Store }) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="max-w-prose text-body-sm text-text-muted">
-          Escolha o estilo de cada parte da vitrine. A troca vale na hora e dá para desfazer.
+          Escolha o que aparece na vitrine e o estilo de cada parte. A troca vale na hora e dá para
+          desfazer.
         </p>
         <a
           href={routes.storefront(store.slug)}
@@ -238,9 +259,24 @@ export function SiteForm({ store }: { store: Store }) {
           Abrir a vitrine
         </a>
       </div>
-      {siteSections.map((section) => (
-        <SectionChoice key={section} store={store} section={section} />
-      ))}
+      <PageFoldsForm store={store} />
+      {catalogText ? <CatalogLookForm store={store} defaults={catalogText} /> : null}
+      <SettingsBlock
+        id="estilos"
+        title="Estilo de cada dobra"
+        hint="As dobras desligadas não aparecem aqui."
+      >
+        <div className="flex flex-col gap-5">
+          {siteSections
+            .filter((section) => {
+              const fold = foldOf[section];
+              return !fold || !hidden.includes(fold);
+            })
+            .map((section) => (
+              <SectionChoice key={section} store={store} section={section} />
+            ))}
+        </div>
+      </SettingsBlock>
       {slides.length > 0 ? (
         <section className="flex flex-col gap-3 border-t border-border pt-5">
           <div>

@@ -6,7 +6,8 @@ import { useEffect, useState, useSyncExternalStore, type CSSProperties } from "r
 const SEEN_KEY = "flowershop:intro";
 
 /** Runs before the page paints: marks <html> when this visit already saw the opening. */
-export const introInitScript = `try{if(sessionStorage.getItem("${SEEN_KEY}"))document.documentElement.dataset.introSeen=""}catch(e){}`;
+// Inside the panel's preview (a frame) the opening never plays.
+export const introInitScript = `try{if(sessionStorage.getItem("${SEEN_KEY}")||window.self!==window.top)document.documentElement.dataset.introSeen=""}catch(e){}`;
 
 let seenBefore: boolean | undefined;
 
@@ -14,7 +15,7 @@ let seenBefore: boolean | undefined;
 function readSeen(): boolean {
   if (seenBefore === undefined) {
     try {
-      seenBefore = window.sessionStorage.getItem(SEEN_KEY) !== null;
+      seenBefore = window.sessionStorage.getItem(SEEN_KEY) !== null || window.self !== window.top;
       window.sessionStorage.setItem(SEEN_KEY, "1");
     } catch {
       seenBefore = false;

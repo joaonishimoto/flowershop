@@ -8,6 +8,7 @@ import { HeroCarousel } from "@/features/storefront/hero-carousel";
 import { HowItWorks } from "@/features/storefront/how-it-works";
 import { Perks, QuizTeaser } from "@/features/storefront/quiz-teaser";
 import { Reviews } from "@/features/storefront/reviews";
+import { Fold, FoldsAfter } from "@/features/storefront/page-folds";
 import { loadStorefrontData } from "@/features/storefront/storefront-data";
 import { CATALOG_ID } from "@/features/storefront/storefront-ui-store";
 import { Visit } from "@/features/storefront/visit";
@@ -24,13 +25,19 @@ export default async function StorefrontHomePage({ params }: PageProps<"/loja/[s
       <div className="mx-auto flex w-full max-w-content flex-col px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-3 pt-4 lg:pt-6">
           <HeroCarousel />
-          <QuizTeaser />
-          <Perks />
+          <Fold id="quiz">
+            <QuizTeaser />
+          </Fold>
+          <Fold id="perks">
+            <Perks />
+          </Fold>
         </div>
 
-        <div className="pt-8 lg:pt-12">
-          <CategoryRow />
-        </div>
+        <Fold id="categories">
+          <div className="pt-8 lg:pt-12">
+            <CategoryRow />
+          </div>
+        </Fold>
 
         <section
           id={CATALOG_ID}
@@ -41,10 +48,14 @@ export default async function StorefrontHomePage({ params }: PageProps<"/loja/[s
           <Catalog />
         </section>
       </div>
-      <HowItWorks content={content} storeName={data.storeName} />
-      <Reviews content={content} storeName={data.storeName} />
-      <Visit />
-      <Faq />
+      <FoldsAfter
+        folds={{
+          howItWorks: <HowItWorks content={content} storeName={data.storeName} />,
+          reviews: <Reviews content={content} storeName={data.storeName} />,
+          visit: <Visit />,
+          faq: <Faq />,
+        }}
+      />
     </>
   );
 }

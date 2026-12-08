@@ -1,4 +1,4 @@
-import { Figtree, Gloock, Inter, Playfair_Display, Sora } from "next/font/google";
+import { Figtree, Fraunces, Gloock, Inter, Nunito, Playfair_Display, Sora } from "next/font/google";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
@@ -20,6 +20,10 @@ const gloock = Gloock({
 
 const figtree = Figtree({ subsets: ["latin"], variable: "--font-figtree", display: "swap" });
 
+/* More choices for a shop's own look: a soft modern serif and a rounded sans. */
+const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces", display: "swap" });
+const nunito = Nunito({ subsets: ["latin"], variable: "--font-nunito", display: "swap" });
+
 /** Exposes every font as a CSS variable; themes pick theirs through headingFont and bodyFont. */
 export const fontVariables = [
   inter.variable,
@@ -27,4 +31,6 @@ export const fontVariables = [
   sora.variable,
   gloock.variable,
   figtree.variable,
+  fraunces.variable,
+  nunito.variable,
 ].join(" ");
