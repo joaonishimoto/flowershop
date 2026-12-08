@@ -1,7 +1,16 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Copy, MoreHorizontal, Palette, Pencil, Store, Trash2, Truck } from "lucide-react";
+import {
+  Copy,
+  MoreHorizontal,
+  Palette,
+  Pencil,
+  Store,
+  Trash2,
+  TriangleAlert,
+  Truck,
+} from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -32,13 +41,16 @@ import { Field } from "@/design-system/components/field";
 import { FormSection } from "@/design-system/components/form-section";
 import { Input } from "@/design-system/components/input";
 import { Select } from "@/design-system/components/select";
+import { Switch } from "@/design-system/components/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system/components/tabs";
+import { CatalogCard, CatalogGrid, NewCard } from "@/features/dashboard/catalog-card";
 import { OrderTimeline } from "@/features/orders/order-timeline";
 import { CardMessageField, type CardMessage } from "@/features/storefront/card-message-field";
 import {
   DeliverySlotPicker,
   type DeliveryChoice,
 } from "@/features/storefront/delivery-slot-picker";
+import { formatPrice } from "@/lib/format";
 
 const recipientSchema = z.object({
   name: z.string().trim().min(3, "Informe o nome de quem vai receber"),
@@ -295,6 +307,90 @@ export function FormSectionDemo() {
   );
 }
 
+const photo = (name: string, alt: string) => ({ src: `/photos/produto-${name}.webp`, alt });
+
+/** The panel's catalogue card in each state, with the filters that sit above the grid. */
+export function CatalogCardsDemo() {
+  const [show, setShow] = useState("all");
+  const [onSale, setOnSale] = useState(true);
+  const menu = (
+    <DropdownMenuItem>
+      <Pencil aria-hidden />
+      Editar
+    </DropdownMenuItem>
+  );
+  const base = { menu, menuLabel: "Mais ações", onOpen: () => {}, openLabel: "Editar" };
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Mostrar">
+        {[
+          { value: "all", label: "Todos", count: 12 },
+          { value: "onSale", label: "À venda", count: 11, dot: "bg-brand" },
+          { value: "soldOut", label: "Esgotados", count: 1, dot: "bg-accent-solid" },
+        ].map((filter) => (
+          <Chip
+            key={filter.value}
+            pressed={show === filter.value}
+            onClick={() => setShow(filter.value)}
+            className="group gap-2 px-3.5"
+          >
+            {filter.dot ? (
+              <span
+                className={`size-2 rounded-full group-aria-pressed:bg-on-brand ${filter.dot}`}
+                aria-hidden
+              />
+            ) : null}
+            {filter.label}
+            <span className="tabular-nums opacity-70">{filter.count}</span>
+          </Chip>
+        ))}
+      </div>
+      <CatalogGrid>
+        <CatalogCard
+          {...base}
+          name="Buquê Primavera"
+          image={photo("rose", "Buquê de rosas")}
+          price={formatPrice(18900)}
+          meta="Buquês · 3 tamanhos"
+          status={onSale ? undefined : { tone: "off", label: "Esgotado" }}
+          control={<Switch label="À venda" checked={onSale} onCheckedChange={setOnSale} />}
+        />
+        <CatalogCard
+          {...base}
+          name="Centro de Mesa Outonal"
+          image={photo("tropical", "Arranjo tropical")}
+          price={formatPrice(19900)}
+          meta="Arranjos"
+          status={{ tone: "off", label: "Volta amanhã" }}
+          control={<Switch label="À venda" checked={false} />}
+        />
+        <CatalogCard
+          {...base}
+          name="Mini Jardim"
+          price={formatPrice(11900)}
+          meta="Plantas"
+          warning={
+            <p className="flex items-center gap-1 text-caption font-semibold text-warning">
+              <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
+              Sem foto
+            </p>
+          }
+          control={<Switch label="À venda" checked />}
+        />
+        <CatalogCard
+          {...base}
+          name="Caixa de bombons"
+          image={photo("chocolates", "Caixa de bombons")}
+          price={formatPrice(4500)}
+          meta="Caixa com 12"
+        />
+        <NewCard label="Novo produto" onClick={() => {}} />
+      </CatalogGrid>
+    </div>
+  );
+}
+
 /** The two looks of the board's order card, as picked in Configurações › Painel. */
 export function OrderCardStylesDemo() {
   const faces: CardFace[] = [
@@ -309,6 +405,7 @@ export function OrderCardStylesDemo() {
       unpaid: false,
       hasCardMessage: true,
       action: "Começar a produção",
+      actionShort: "Iniciar",
     },
     {
       when: "Hoje 13h às 18h",
@@ -321,6 +418,7 @@ export function OrderCardStylesDemo() {
       unpaid: true,
       hasCardMessage: false,
       action: "Começar a produção",
+      actionShort: "Iniciar",
     },
   ];
   return (
