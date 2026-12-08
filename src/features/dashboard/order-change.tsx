@@ -10,6 +10,7 @@ import { Checkbox } from "@/design-system/components/checkbox";
 import { ChoiceCards } from "@/design-system/components/choice-cards";
 import { Dialog, DialogContent } from "@/design-system/components/dialog";
 import { Field } from "@/design-system/components/field";
+import { ItemPhoto } from "@/design-system/components/item-photo";
 import { Input, Textarea } from "@/design-system/components/input";
 import { QuantityStepper } from "@/design-system/components/quantity-stepper";
 import { Select } from "@/design-system/components/select";
@@ -18,6 +19,7 @@ import { formatPrice } from "@/lib/format";
 
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
+import { useItemPhoto } from "./use-item-photo";
 
 type ChangeProps = { order: Order; open: boolean; onClose: () => void };
 
@@ -27,6 +29,7 @@ export function CancelOrder({ order, open, onClose }: ChangeProps) {
   const reopenOrder = useDashboardStore((state) => state.reopenOrder);
   const [reason, setReason] = useState<string>(cancelReasons[0]);
   const [note, setNote] = useState("");
+  const photoOf = useItemPhoto();
 
   const confirm = () => {
     cancelOrder(order.id, [reason, note.trim()].filter(Boolean).join(": "));
@@ -66,6 +69,7 @@ export function CancelOrder({ order, open, onClose }: ChangeProps) {
         }
       >
         <div className="flex items-center gap-3 rounded-md border border-border bg-surface p-3 text-body-sm">
+          <ItemPhoto image={photoOf(order.items[0]?.productId ?? "")} size="sm" />
           <span className="flex min-w-0 flex-1 flex-col">
             <span className="truncate font-semibold">
               {order.items[0]?.name}
@@ -111,6 +115,7 @@ export function CancelOrder({ order, open, onClose }: ChangeProps) {
 const PICKUP_AREA = "Retirada na loja";
 
 function EditFields({ order, onClose }: Omit<ChangeProps, "open">) {
+  const photoOf = useItemPhoto();
   const { delivery, today } = useDashboard();
   const saved = useDashboardStore((state) => state.orderEdits[order.id]);
   const saveOrderEdit = useDashboardStore((state) => state.saveOrderEdit);
@@ -203,6 +208,7 @@ function EditFields({ order, onClose }: Omit<ChangeProps, "open">) {
           <ul className="flex flex-col gap-2">
             {items.map((item, index) => (
               <li key={`${item.productId}-${item.variant}`} className="flex items-center gap-2">
+                <ItemPhoto image={photoOf(item.productId)} size="sm" />
                 <span className="flex min-w-0 flex-1 flex-col text-body-sm">
                   <span className="truncate font-semibold">{item.name}</span>
                   <span className="text-text-muted">

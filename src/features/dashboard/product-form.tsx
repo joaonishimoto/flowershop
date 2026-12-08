@@ -13,6 +13,7 @@ import { ChoiceCards } from "@/design-system/components/choice-cards";
 import { Dialog, SheetContent } from "@/design-system/components/dialog";
 import { Field } from "@/design-system/components/field";
 import { Input, Textarea } from "@/design-system/components/input";
+import { ItemPhoto } from "@/design-system/components/item-photo";
 import { Select } from "@/design-system/components/select";
 import { StepHeading } from "@/design-system/components/step-heading";
 import { SwitchField } from "@/design-system/components/switch";
@@ -210,7 +211,7 @@ function Form({ storeId, product, products, addOns, categories, onDone }: FormPr
       footer={
         <div className="flex w-full items-center gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-2.5" aria-live="polite">
-            <ProductThumb image={photo ? { src: photo, alt: "" } : undefined} className="size-10" />
+            <ItemPhoto image={photo ? { src: photo, alt: "" } : undefined} size="sm" />
             <span className="flex min-w-0 flex-col text-body-sm">
               <span className="truncate font-semibold">{name.trim() || "Produto sem nome"}</span>
               <span className="text-text-muted tabular-nums">
