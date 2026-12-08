@@ -36,7 +36,7 @@ type CatalogCardProps = {
   warning?: ReactNode;
   /** A control at the right of the name, such as the on-sale switch. */
   control?: ReactNode;
-  /** A one-tap action shown beside the menu, such as marking a best seller. */
+  /** A one-tap action at the top left of the photo, such as marking a best seller. */
   quickAction?: ReactNode;
   /** Items of the "more actions" menu. */
   menu: ReactNode;
@@ -64,7 +64,7 @@ export function CatalogCard({
   const off = status?.tone === "off";
 
   return (
-    <li className="group relative flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-surface transition-[translate,box-shadow,border-color] duration-slow ease-soft focus-within:border-border-strong hover:-translate-y-1 hover:border-border-strong hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0">
+    <li className="group @container relative flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-surface transition-[translate,box-shadow,border-color] duration-slow ease-soft focus-within:border-border-strong hover:-translate-y-1 hover:border-border-strong hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <button
         type="button"
         onClick={onOpen}
@@ -76,7 +76,7 @@ export function CatalogCard({
             src={image.src}
             alt=""
             fill
-            sizes="(min-width: 1024px) 260px, 50vw"
+            sizes="(min-width: 1024px) 280px, (min-width: 768px) 33vw, 50vw"
             // A photo just chosen on the device is still inside the page, not on a server.
             unoptimized={image.src.startsWith("data:")}
             className={cn(
@@ -102,12 +102,14 @@ export function CatalogCard({
         </span>
       </button>
 
-      {status || highlight ? (
-        <div className="pointer-events-none absolute top-2 left-2 flex flex-wrap gap-1.5 pr-12">
+      {/* Top left: the one-tap action (such as the best-seller star), then the badges. */}
+      {quickAction || status || highlight ? (
+        <div className="absolute top-2 left-2 flex flex-wrap items-center gap-1.5 pr-12">
+          {quickAction}
           {status ? (
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full bg-surface px-2 py-0.5 text-caption font-semibold shadow-sm",
+                "pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-surface px-2 py-0.5 text-caption font-semibold shadow-sm",
                 off ? "text-accent-text" : "text-text",
               )}
             >
@@ -118,12 +120,12 @@ export function CatalogCard({
               {status.label}
             </span>
           ) : null}
-          {highlight}
+          {highlight ? <span className="pointer-events-none contents">{highlight}</span> : null}
         </div>
       ) : null}
 
-      <div className="absolute top-2 right-2 flex gap-1.5">
-        {quickAction}
+      {/* Top right: the "more actions" menu. */}
+      <div className="absolute top-2 right-2">
         <DropdownMenu>
           <DropdownMenuTrigger
             aria-label={menuLabel}
@@ -135,19 +137,25 @@ export function CatalogCard({
         </DropdownMenu>
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 px-3 pt-3 pb-3.5 sm:px-4 sm:pb-4">
+      <div className="flex flex-1 flex-col gap-2 p-(--c-catalog-body-padding)">
         <div className="flex min-w-0 flex-col">
           <p
-            className="line-clamp-2 font-heading text-subheading font-semibold sm:text-heading"
+            className="line-clamp-2 font-heading text-(length:--c-catalog-title-size) leading-(--s-leading-heading) font-semibold"
             title={name}
           >
             {name}
           </p>
-          {meta ? <p className="truncate text-body-sm text-text-muted">{meta}</p> : null}
+          {meta ? (
+            <p className="truncate text-(length:--c-catalog-meta-size) leading-(--s-leading-body) text-text-muted">
+              {meta}
+            </p>
+          ) : null}
           {warning}
         </div>
         <div className="mt-auto flex items-center justify-between gap-2">
-          <span className="text-subheading font-bold tabular-nums sm:text-heading">{price}</span>
+          <span className="text-(length:--c-catalog-title-size) leading-(--s-leading-heading) font-bold tabular-nums">
+            {price}
+          </span>
           {control}
         </div>
       </div>
@@ -173,7 +181,7 @@ export function NewCard({ label, onClick }: { label: string; onClick: () => void
   );
 }
 
-/** Grid the cards sit in: the storefront's columns, and its card width once the screen is wide. */
+/** Grid the cards sit in: two or three columns on small screens, then as many as fit once the screen is wide. */
 export function CatalogGrid({ children }: { children: ReactNode }) {
   return (
     <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-(--c-catalog-grid-columns) lg:gap-6">

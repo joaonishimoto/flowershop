@@ -303,7 +303,7 @@ function CatalogTab({ onNew, onEdit }: { onNew: () => void; onEdit: (product: Pr
                 key={filter.value}
                 pressed={show === filter.value}
                 onClick={() => setShow(filter.value)}
-                className="group gap-2 px-3.5"
+                className="group gap-2"
               >
                 {filter.dot ? <Dot className={filter.dot} /> : null}
                 {filter.label}
