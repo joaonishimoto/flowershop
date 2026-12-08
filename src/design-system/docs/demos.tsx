@@ -344,6 +344,7 @@ export function OrderCardStylesDemo() {
       unpaid: false,
       hasCardMessage: true,
       action: "Começar a produção",
+      actionShort: "Iniciar",
     },
     {
       when: "Hoje 13h às 18h",
@@ -356,6 +357,7 @@ export function OrderCardStylesDemo() {
       unpaid: true,
       hasCardMessage: false,
       action: "Começar a produção",
+      actionShort: "Iniciar",
     },
   ];
   return (
