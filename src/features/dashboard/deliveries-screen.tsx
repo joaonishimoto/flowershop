@@ -163,7 +163,7 @@ function DeliveryRow({ order, city, couriersId }: RowProps) {
 }
 
 type View = "map" | "list";
-type Show = "all" | "todo" | "done";
+type Show = "todo" | "done";
 
 const isDone = (order: Order) => order.status === "delivered";
 
@@ -252,7 +252,7 @@ export function DeliveriesScreen() {
   const { orders, today, delivery, store } = useDashboard();
   const [which, setWhich] = useState<WhichDay>("today");
   const [view, setView] = useState<View>("map");
-  const [show, setShow] = useState<Show>("all");
+  const [show, setShow] = useState<Show>("todo");
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const day = today ? (which === "today" ? today : shiftDay(today, 1)) : "";
   const ofDay = orders.filter((order) => order.deliveryDate === day);
@@ -279,7 +279,7 @@ export function DeliveriesScreen() {
   );
   const numberOf = new Map(route.map((order, index) => [order.id, index + 1]));
   const visible = (order: Order) =>
-    show === "all" || (show === "done" ? isDone(order) : !isDone(order));
+    show === "done" ? isDone(order) : !isDone(order);
   const stops: MapStop[] = route.filter(visible).map((order) => ({
     id: order.id,
     title: `${numberOf.get(order.id)}. ${order.recipientName} · Nº ${order.number}`,
@@ -378,7 +378,6 @@ export function DeliveriesScreen() {
                       setSelectedId(null);
                     }}
                     options={[
-                      { value: "all", label: "Todas" },
                       { value: "todo", label: "A entregar" },
                       { value: "done", label: "Entregues" },
                     ]}

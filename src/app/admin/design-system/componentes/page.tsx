@@ -338,7 +338,7 @@ export default function ComponentsPage() {
         >
           <Demo
             title="Pinos do mapa de entregas"
-            note="Mapa Leaflet + OpenStreetMap nas Entregas. Loja na cor da marca, entrega a fazer na cor de apoio com o número da parada, entregue apagado; a parada escolhida na lista cresce e ganha contorno. Zoom suave (roda, pinça) e botões próprios: aproximar, afastar e centralizar. Mapa base do OpenStreetMap (gratuito, sem chave) atenuado em cinza no claro e escurecido no escuro. Tokens: --c-map-pin-size, --c-map-height, --c-map-height-lg, --c-map-tile-filter, --c-map-tile-filter-dark; na visão de mapa das Entregas, --c-deliveries-list-width e --c-deliveries-map-height."
+            note="Mapa Leaflet + OpenStreetMap nas Entregas. Loja na cor da marca, entrega a fazer na cor de apoio com o número da parada, entregue apagado; a parada escolhida na lista cresce e ganha contorno. A lista ao lado do mapa abre em A entregar e alterna só com Entregues, sem Todas. Zoom suave (roda, pinça) e botões próprios: aproximar, afastar e centralizar. Mapa base do OpenStreetMap (gratuito, sem chave) atenuado em cinza no claro e escurecido no escuro. Tokens: --c-map-pin-size, --c-map-height, --c-map-height-lg, --c-map-tile-filter, --c-map-tile-filter-dark; na visão de mapa das Entregas, --c-deliveries-list-width e --c-deliveries-map-height."
           >
             <div className="flex items-center gap-10 p-4">
               {(
