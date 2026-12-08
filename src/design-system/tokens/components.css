@@ -84,12 +84,33 @@
   /* How cards slide to open room for a dragged one. */
   --c-kanban-move-duration: var(--p-duration-200);
   --c-kanban-move-ease: var(--p-ease-out);
+  /* A faint tint per step on the board's columns, over the sunken background. */
+  --c-kanban-tint-strength: 7%;
+  --c-kanban-tint-new: color-mix(
+    in oklab,
+    var(--s-color-accent) var(--c-kanban-tint-strength),
+    var(--s-color-surface-sunken)
+  );
+  --c-kanban-tint-in_production: color-mix(
+    in oklab,
+    var(--s-color-warning) var(--c-kanban-tint-strength),
+    var(--s-color-surface-sunken)
+  );
+  --c-kanban-tint-ready: color-mix(
+    in oklab,
+    var(--s-color-brand) var(--c-kanban-tint-strength),
+    var(--s-color-surface-sunken)
+  );
+  --c-kanban-tint-out_for_delivery: color-mix(
+    in oklab,
+    var(--s-color-info) var(--c-kanban-tint-strength),
+    var(--s-color-surface-sunken)
+  );
+  --c-kanban-tint-delivered: var(--s-color-surface-sunken);
   /* Order card of the board, in the styles a shop can pick (Etiqueta, Pétala). */
   --c-order-card-radius: var(--s-radius-xl);
   --c-order-card-padding: calc(var(--p-space-unit) * 3.5);
   --c-order-tag-hole: calc(var(--p-space-unit) * 3);
-  --c-order-petal-size: calc(var(--p-space-unit) * 20);
-  --c-order-petal-offset: calc(var(--p-space-unit) * -8);
   --c-order-action-size: var(--p-size-8);
   --c-chart-height: calc(var(--p-space-unit) * 40);
 
