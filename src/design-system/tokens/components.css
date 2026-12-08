@@ -47,6 +47,8 @@
   --c-order-card-width: calc(var(--p-space-unit) * 76);
 
   --c-sidebar-width: calc(var(--p-space-unit) * 60);
+  /* Room between the titled sections of the side navigation. */
+  --c-nav-section-gap: calc(var(--p-space-unit) * 5);
   --c-kanban-column-width: calc(var(--p-space-unit) * 76);
   /* How cards slide to open room for a dragged one. */
   --c-kanban-move-duration: var(--p-duration-200);

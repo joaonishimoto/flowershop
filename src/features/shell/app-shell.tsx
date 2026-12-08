@@ -19,7 +19,22 @@ export type NavItem = {
   exact?: boolean;
   /** A small count beside the label, with the words a screen reader adds to it. */
   count?: { value: number; label: string };
+  /** Title of the group this item belongs to. Items with the same title sit together. */
+  section?: string;
 };
+
+type NavGroup = { title?: string; items: NavItem[] };
+
+/** Groups neighbouring items that share a section, keeping the order they came in. */
+export function groupNavItems(items: NavItem[]): NavGroup[] {
+  const groups: NavGroup[] = [];
+  for (const item of items) {
+    const last = groups.at(-1);
+    if (last && last.title === item.section) last.items.push(item);
+    else groups.push({ title: item.section, items: [item] });
+  }
+  return groups;
+}
 
 const navLinkClassName =
   "flex items-center gap-2.5 rounded-md px-2.5 py-2 text-body-sm focus-ring transition-colors duration-fast";
@@ -27,34 +42,49 @@ const idleClassName = "text-text-muted hover:bg-surface-sunken hover:text-text";
 
 type NavProps = { label: string; items: NavItem[]; footer?: ReactNode; onNavigate?: () => void };
 
-function Nav({ label, items, footer, onNavigate }: NavProps) {
+/** Side navigation: links in order, split into titled sections when the items name one. */
+export function Nav({ label, items, footer, onNavigate }: NavProps) {
   const pathname = usePathname();
 
   return (
-    <nav aria-label={label} className="flex flex-1 flex-col gap-0.5">
-      {items.map((item) => {
-        const active = isActive(item, pathname);
-        return (
-          <Link
-            key={item.href}
-            href={item.href}
-            onClick={onNavigate}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              navLinkClassName,
-              active ? "bg-brand-subtle font-semibold text-brand-text" : idleClassName,
-            )}
-          >
-            <item.icon className="size-4 shrink-0" aria-hidden />
-            {item.label}
-            {item.count && item.count.value > 0 ? (
-              <span className="ml-auto flex">
-                <CountBadge value={item.count.value} label={item.count.label} />
-              </span>
-            ) : null}
-          </Link>
-        );
-      })}
+    <nav aria-label={label} className="flex flex-1 flex-col gap-(--c-nav-section-gap)">
+      {groupNavItems(items).map((group) => (
+        <div
+          key={group.title ?? group.items[0].href}
+          role={group.title ? "group" : undefined}
+          aria-label={group.title}
+          className="flex flex-col gap-0.5"
+        >
+          {group.title ? (
+            <p aria-hidden className="px-2.5 pb-1 text-caption font-medium text-text-muted">
+              {group.title}
+            </p>
+          ) : null}
+          {group.items.map((item) => {
+            const active = isActive(item, pathname);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={onNavigate}
+                aria-current={active ? "page" : undefined}
+                className={cn(
+                  navLinkClassName,
+                  active ? "bg-brand-subtle font-semibold text-brand-text" : idleClassName,
+                )}
+              >
+                <item.icon className="size-4 shrink-0" aria-hidden />
+                {item.label}
+                {item.count && item.count.value > 0 ? (
+                  <span className="ml-auto flex">
+                    <CountBadge value={item.count.value} label={item.count.label} />
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
+        </div>
+      ))}
       {footer ? <div className="mt-auto flex flex-col gap-0.5">{footer}</div> : null}
     </nav>
   );
