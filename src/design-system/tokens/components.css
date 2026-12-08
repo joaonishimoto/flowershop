@@ -20,6 +20,10 @@
   --c-focus-ring-offset: var(--p-border-2);
 
   --c-dialog-width: calc(var(--p-space-unit) * 120);
+  /* Roomy modal for a whole form, such as a product with its photo beside the fields. */
+  --c-dialog-width-lg: calc(var(--p-space-unit) * 200);
+  /* A modal never grows past the screen: its body scrolls instead. */
+  --c-dialog-max-height: calc(100dvh - var(--p-space-unit) * 8);
   /* Round icon that opens a modal and says what kind of moment it is. */
   --c-dialog-icon-size: calc(var(--p-space-unit) * 11);
   /* Coloured strip on top of a modal, in the tone of its icon. */
@@ -37,8 +41,10 @@
   --c-choice-card-min-height: calc(var(--p-space-unit) * 16);
   /* Product picked with one tap in a grid. */
   --c-quick-pick-photo-height: calc(var(--p-space-unit) * 18);
-  /* Big photo at the top of the product drawer. */
-  --c-product-photo-height: calc(var(--p-space-unit) * 52);
+  /* Photo column of the product modal, in the storefront card's 4:5 shape. */
+  --c-product-form-photo-width: calc(var(--p-space-unit) * 60);
+  /* The same photo on a phone, small beside its buttons. */
+  --c-product-form-photo-width-sm: calc(var(--p-space-unit) * 28);
   /* Little round cuts on the edge of a receipt. */
   --c-perforation-size: calc(var(--p-space-unit) * 2.5);
   --c-menu-min-width: calc(var(--p-space-unit) * 44);

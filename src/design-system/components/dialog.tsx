@@ -60,9 +60,14 @@ type DialogContentProps = OverlayContentProps & {
   tone?: DialogTone;
   /** A short line on the left of the footer, such as a shortcut or what happens next. */
   footerNote?: ReactNode;
+  /**
+   * "lg" is a roomy modal for a form that is filled in, such as a product with its photo:
+   * it is wider, never taller than the screen, and its body scrolls under a fixed header and footer.
+   */
+  size?: "md" | "lg";
 };
 
-/** Centred modal for short decisions and confirmations. */
+/** Centred modal for short decisions and confirmations, or with size "lg" for a whole form. */
 export function DialogContent({
   title,
   description,
@@ -70,6 +75,7 @@ export function DialogContent({
   icon,
   tone = "brand",
   footerNote,
+  size = "md",
   className,
   children,
   ...props
@@ -80,7 +86,10 @@ export function DialogContent({
       <DialogPrimitive.Overlay className="fixed inset-0 z-modal grid animate-fade-in place-items-center overflow-y-auto bg-overlay p-4">
         <DialogPrimitive.Content
           className={cn(
-            "relative flex w-full max-w-(--c-dialog-width) min-w-0 animate-pop-in flex-col gap-5 overflow-hidden rounded-lg bg-surface-raised p-6 shadow-lg focus-ring",
+            "relative flex w-full min-w-0 animate-pop-in flex-col gap-5 overflow-hidden rounded-lg bg-surface-raised p-6 shadow-lg focus-ring",
+            size === "lg"
+              ? "max-h-(--c-dialog-max-height) max-w-(--c-dialog-width-lg)"
+              : "max-w-(--c-dialog-width)",
             footer && "pb-0",
             className,
           )}
@@ -111,7 +120,11 @@ export function DialogContent({
               <Header title={title} description={description} />
             </div>
           </div>
-          {children}
+          {size === "lg" ? (
+            <div className="-mx-6 min-h-0 flex-1 overflow-y-auto px-6">{children}</div>
+          ) : (
+            children
+          )}
           {footer ? (
             <div className="-mx-6 flex items-center justify-end gap-2 border-t border-border bg-surface-sunken px-6 py-4">
               {footerNote ? (
