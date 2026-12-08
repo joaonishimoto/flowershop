@@ -271,7 +271,7 @@ function Body({ order }: { order: Order }) {
       {order.cancelled ? null : (
         <>
           <Block title="Andamento">
-            <div className="pt-1">
+            <div className="pt-1 pb-4">
               <OrderTimeline status={order.status} times={reached} />
             </div>
             <Field label="Corrigir a etapa">
