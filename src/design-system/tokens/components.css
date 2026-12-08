@@ -42,6 +42,18 @@
 
   --c-swatch-height: calc(var(--p-space-unit) * 14);
 
+  /* Settings: side navigation of the sections (desktop). */
+  --c-settings-nav-width: calc(var(--p-space-unit) * 52);
+
+  /* Delivery map (Leaflet + OpenStreetMap). */
+  --c-map-height: calc(var(--p-space-unit) * 72);
+  --c-map-height-lg: calc(var(--p-space-unit) * 96);
+  --c-map-pin-size: calc(var(--p-space-unit) * 9);
+  --c-map-pin-border: var(--p-border-2);
+  /* Turns the light map tiles dark in dark mode. */
+  --c-map-tile-filter-dark: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)
+    saturate(0.6);
+
   --c-chip-height: calc(var(--p-space-unit) * 9.5);
 
   /* Panel catalogue: product and extra cards */

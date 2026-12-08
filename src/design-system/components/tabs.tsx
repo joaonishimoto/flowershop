@@ -7,22 +7,47 @@ import { cn } from "@/lib/cn";
 
 export const Tabs = TabsPrimitive.Root;
 
-export function TabsList({ className, ...props }: ComponentProps<typeof TabsPrimitive.List>) {
+/**
+ * "line": tabs over the content, underlined when active.
+ * "side": the same on small screens; from `lg` a vertical list beside the
+ * content, like the settings menu of Notion or ClickUp.
+ */
+type TabsVariant = "line" | "side";
+
+export function TabsList({
+  className,
+  variant = "line",
+  ...props
+}: ComponentProps<typeof TabsPrimitive.List> & { variant?: TabsVariant }) {
   return (
     <TabsPrimitive.List
-      className={cn("flex gap-1 overflow-x-auto border-b border-border", className)}
+      className={cn(
+        "flex gap-1 overflow-x-auto border-b border-border",
+        variant === "side" &&
+          "lg:sticky lg:top-6 lg:w-(--c-settings-nav-width) lg:shrink-0 lg:flex-col lg:gap-0.5 lg:border-b-0",
+        className,
+      )}
       {...props}
     />
   );
 }
 
-export function TabsTrigger({ className, ...props }: ComponentProps<typeof TabsPrimitive.Trigger>) {
+export function TabsTrigger({
+  className,
+  variant = "line",
+  ...props
+}: ComponentProps<typeof TabsPrimitive.Trigger> & { variant?: TabsVariant }) {
   return (
     <TabsPrimitive.Trigger
       className={cn(
         "-mb-px border-b-2 border-transparent px-3 py-2 text-body-sm font-semibold whitespace-nowrap text-text-muted",
         "focus-ring transition-colors duration-fast hover:text-text",
         "data-[state=active]:border-brand data-[state=active]:text-text",
+        variant === "side" && [
+          "flex items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0",
+          "lg:mb-0 lg:rounded-md lg:border-b-0 lg:text-left lg:hover:bg-surface-sunken",
+          "lg:data-[state=active]:bg-brand-subtle lg:data-[state=active]:text-brand-text",
+        ],
         className,
       )}
       {...props}
