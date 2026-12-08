@@ -55,6 +55,55 @@ function createdAt(now: Date, offset: number, index: number): Date {
   return created > now ? new Date(now.getTime() - (index + 1) * 60_000) : created;
 }
 
+/** Real streets of each sample area, so the addresses (and the map) look like a real day. */
+const streetsByArea: Record<string, string[]> = {
+  Moema: ["Av. Ibirapuera", "Alameda dos Maracatins", "Rua Canário", "Av. Jamaris"],
+  "Vila Mariana": [
+    "Rua Domingos de Morais",
+    "Rua Joaquim Távora",
+    "Rua Vergueiro",
+    "Rua França Pinto",
+  ],
+  Pinheiros: [
+    "Rua dos Pinheiros",
+    "Rua Teodoro Sampaio",
+    "Rua Cardeal Arcoverde",
+    "Rua Fradique Coutinho",
+  ],
+  "Itaim Bibi": [
+    "Rua Joaquim Floriano",
+    "Rua Tabapuã",
+    "Rua Bandeira Paulista",
+    "Rua Pedroso Alvarenga",
+  ],
+  Santana: [
+    "Rua Voluntários da Pátria",
+    "Av. Cruzeiro do Sul",
+    "Rua Dr. César",
+    "Rua Alfredo Pujol",
+  ],
+  "Zona Sul de BH": ["Rua Pernambuco", "Rua Antônio de Albuquerque", "Rua Curitiba", "Rua Paraíba"],
+  "Demais regiões de BH": ["Av. Afonso Pena", "Rua da Bahia", "Av. Amazonas", "Rua Espírito Santo"],
+  "Nova Lima": ["Alameda Oscar Niemeyer", "Rua Bento Freitas", "Av. José Bernardo de Barros"],
+  Centro: [
+    "Rua XV de Novembro",
+    "Rua Marechal Deodoro",
+    "Rua Emiliano Perneta",
+    "Rua Voluntários da Pátria",
+  ],
+  Batel: ["Av. do Batel", "Rua Comendador Araújo", "Rua Bispo Dom José", "Alameda Dom Pedro II"],
+  "Água Verde": ["Av. República Argentina", "Rua Chile", "Av. Água Verde", "Rua Brasílio Itiberê"],
+  Cabral: ["Rua Mateus Leme", "Av. Paraná", "Rua Augusto Stresser", "Rua Holanda"],
+};
+const fallbackStreets = ["Rua das Flores", "Av. Brasil", "Rua São Paulo", "Rua Santos Dumont"];
+
+/** A varied street and number for a delivery in an area. */
+function sampleAddress(area: string, turn: number): string {
+  const streets = streetsByArea[area] ?? fallbackStreets;
+  const street = streets[(turn * 3 + Math.floor(turn / streets.length)) % streets.length];
+  return `${street}, ${80 + ((turn * 137) % 1900)}`;
+}
+
 /**
  * Builds sample orders around the current date, so the dashboard always has
  * something due today. The same store and day always give the same orders.
@@ -132,7 +181,7 @@ export function buildMockOrders(storeId: string, now: Date): Order[] {
       buyerPhone: customer.phone,
       recipientName: `${recipients[turn % recipients.length]} ${customer.name.split(" ")[1]}`,
       neighborhood: pickup ? "Retirada na loja" : hood.name,
-      address: pickup ? undefined : `Rua das Acácias, ${120 + turn * 7}`,
+      address: pickup ? undefined : sampleAddress(hood.name, turn),
       fulfillment: pickup ? "pickup" : "delivery",
       source: turn % 5 === 4 ? "whatsapp" : "storefront",
       deliveryDate: toIsoDay(day),

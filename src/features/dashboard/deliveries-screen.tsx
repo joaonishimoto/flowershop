@@ -163,7 +163,6 @@ function DeliveryRow({ order, city, couriersId }: RowProps) {
 }
 
 type View = "map" | "list";
-type Show = "todo" | "done";
 
 const isDone = (order: Order) => order.status === "delivered";
 
@@ -250,12 +249,21 @@ function StopRow({
 /** What leaves the shop on a day: on a map beside the list of stops, or as a list by area. */
 export function DeliveriesScreen() {
   const { orders, today, delivery, store } = useDashboard();
-  const [which, setWhich] = useState<WhichDay>("today");
+  const [chosenDay, setWhich] = useState<WhichDay | null>(null);
   const [view, setView] = useState<View>("map");
-  const [show, setShow] = useState<Show>("todo");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  // Only what still has to leave the shop: a delivered order is done and drops off the screen.
+  const pendingOn = (date: string) =>
+    orders.filter((order) => order.deliveryDate === date && !isDone(order));
+  // Opens on today while something is left, otherwise on tomorrow when it has work.
+  const which: WhichDay =
+    chosenDay ??
+    (today && pendingOn(today).length === 0 && pendingOn(shiftDay(today, 1)).length > 0
+      ? "tomorrow"
+      : "today");
   const day = today ? (which === "today" ? today : shiftDay(today, 1)) : "";
   const ofDay = orders.filter((order) => order.deliveryDate === day);
+  const pending = ofDay.filter((order) => !isDone(order));
   const windows = [
     ...new Set([
       ...(delivery?.slots.map((slot) => slot.window) ?? []),
@@ -265,9 +273,9 @@ export function DeliveriesScreen() {
   const couriersId = useId();
   // Names already used, offered again so each driver is typed once.
   const couriers = [...new Set(orders.flatMap((order) => (order.courier ? [order.courier] : [])))];
-  const deliveries = ofDay.filter((order) => !isPickup(order));
-  const pickups = ofDay.filter(isPickup);
-  const toDrive = deliveries.filter((order) => !isDone(order));
+  const deliveries = pending.filter((order) => !isPickup(order));
+  const pickups = pending.filter(isPickup);
+  const toDrive = deliveries;
   const onTheWay = deliveries.filter((order) => order.status === "out_for_delivery");
 
   // Route order: by window, then by area, so the numbers follow the driver's list.
@@ -278,8 +286,7 @@ export function DeliveriesScreen() {
       a.number - b.number,
   );
   const numberOf = new Map(route.map((order, index) => [order.id, index + 1]));
-  const visible = (order: Order) => (show === "done" ? isDone(order) : !isDone(order));
-  const stops: MapStop[] = route.filter(visible).map((order) => ({
+  const stops: MapStop[] = route.map((order) => ({
     id: order.id,
     title: `${numberOf.get(order.id)}. ${order.recipientName} · Nº ${order.number}`,
     detail: [order.address, order.neighborhood, order.deliveryWindow].filter(Boolean).join(" · "),
@@ -292,7 +299,6 @@ export function DeliveriesScreen() {
   const stats = [
     ["Para entregar", toDrive.length],
     ["Em rota", onTheWay.length],
-    ["Entregues", deliveries.length - toDrive.length],
     ["Retiradas", pickups.length],
   ] as const;
 
@@ -354,9 +360,15 @@ export function DeliveriesScreen() {
           title="Nenhuma entrega neste dia"
           description="As entregas e retiradas marcadas aparecem aqui, no mapa e na lista."
         />
+      ) : pending.length === 0 ? (
+        <EmptyState
+          icon={Check}
+          title="Tudo entregue"
+          description="Não falta nada para sair neste dia. Veja o próximo dia em Amanhã."
+        />
       ) : (
         <>
-          <dl className="grid grid-cols-2 divide-border overflow-hidden rounded-lg border border-border bg-surface sm:grid-cols-4 sm:divide-x">
+          <dl className="grid grid-cols-2 divide-border overflow-hidden rounded-lg border border-border bg-surface sm:grid-cols-3 sm:divide-x">
             {stats.map(([label, value]) => (
               <div key={label} className="flex flex-col gap-0.5 px-4 py-3">
                 <dt className="text-caption text-text-muted">{label}</dt>
@@ -368,25 +380,9 @@ export function DeliveriesScreen() {
           {view === "map" ? (
             <div className="grid gap-4 lg:grid-cols-[var(--c-deliveries-list-width)_minmax(0,1fr)]">
               <div className="flex min-h-0 flex-col overflow-hidden rounded-lg border border-border bg-surface lg:order-first lg:h-(--c-deliveries-map-height)">
-                <div className="border-b border-border p-2">
-                  <Segmented
-                    label="Mostrar"
-                    value={show}
-                    onChange={(next) => {
-                      setShow(next);
-                      setSelectedId(null);
-                    }}
-                    options={[
-                      { value: "todo", label: "A entregar" },
-                      { value: "done", label: "Entregues" },
-                    ]}
-                  />
-                </div>
                 <div className="flex-1 overflow-y-auto">
                   {windows.map((window) => {
-                    const inWindow = route.filter(
-                      (order) => order.deliveryWindow === window && visible(order),
-                    );
+                    const inWindow = route.filter((order) => order.deliveryWindow === window);
                     if (inWindow.length === 0) return null;
                     return (
                       <section key={window}>
@@ -407,13 +403,13 @@ export function DeliveriesScreen() {
                       </section>
                     );
                   })}
-                  {pickups.filter(visible).length > 0 ? (
+                  {pickups.length > 0 ? (
                     <section>
                       <h3 className="sticky top-0 z-sticky bg-surface-sunken px-3 py-1.5 text-caption font-semibold text-text-muted">
-                        {PICKUPS} · {pickups.filter(visible).length}
+                        {PICKUPS} · {pickups.length}
                       </h3>
                       <ul className="divide-y divide-border">
-                        {pickups.filter(visible).map((order) => (
+                        {pickups.map((order) => (
                           <StopRow
                             key={order.id}
                             order={order}
@@ -423,11 +419,6 @@ export function DeliveriesScreen() {
                         ))}
                       </ul>
                     </section>
-                  ) : null}
-                  {stops.length === 0 && pickups.filter(visible).length === 0 ? (
-                    <p className="p-6 text-center text-body-sm text-text-muted">
-                      Nada aqui com este filtro.
-                    </p>
                   ) : null}
                 </div>
               </div>
@@ -443,9 +434,8 @@ export function DeliveriesScreen() {
             </div>
           ) : (
             windows.map((window) => {
-              const inWindow = ofDay.filter((order) => order.deliveryWindow === window);
+              const inWindow = pending.filter((order) => order.deliveryWindow === window);
               if (inWindow.length === 0) return null;
-              const done = inWindow.filter(isDone).length;
               // Areas with something still to leave come first; pickups stay at the end.
               const areas = [...new Set(inWindow.map(areaOf))].sort(
                 (a, b) => Number(a === PICKUPS) - Number(b === PICKUPS) || a.localeCompare(b),
@@ -453,7 +443,7 @@ export function DeliveriesScreen() {
               return (
                 <Section
                   key={window}
-                  title={`${window} · ${formatCount(inWindow.length, "pedido", "pedidos")} · ${done} ${done === 1 ? "entregue" : "entregues"}`}
+                  title={`${window} · ${formatCount(inWindow.length, "pedido", "pedidos")}`}
                 >
                   <div className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
                     {areas.map((area) => {
