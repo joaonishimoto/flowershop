@@ -7,6 +7,7 @@ import type { CashEntry } from "@/data/schemas/cash";
 import type { Customer, ImportantDate } from "@/data/schemas/customer";
 import type { Order, OrderEdit, OrderStatus } from "@/data/schemas/order";
 import type { Product } from "@/data/schemas/product";
+import type { StoreAddress } from "@/data/schemas/store";
 import type { AddOn, Coupon, DeliveryConfig, SpecialDay } from "@/data/schemas/store-config";
 import type { StoreTheme } from "@/design-system/themes";
 
@@ -61,7 +62,13 @@ export function applyDeliveryEdit(
 /** What the shop wrote down about a customer. */
 export type CustomerEdit = { importantDates?: ImportantDate[]; notes?: string };
 /** What the shop says about itself, changed in the settings. */
-export type StoreEdit = { name: string; tagline: string; city: string; whatsapp: string };
+export type StoreEdit = {
+  name: string;
+  tagline: string;
+  city: string;
+  whatsapp: string;
+  address?: StoreAddress;
+};
 export type FirstSteps = { storefrontOpened?: boolean; linkShared?: boolean };
 type Register = { openedAt: string; openingAmount: number } | null;
 /** How the last day ended: what the drawer should hold against what was counted. */

@@ -13,6 +13,7 @@ import { formatCount, formatLongDate } from "@/lib/format";
 
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
+import { DeliveriesMap, type MapStop } from "./deliveries-map";
 import { DayToggle, type WhichDay } from "./day-toggle";
 import { advanceLabelFor, shiftDay } from "./metrics";
 import { useAdvanceOrder } from "./order-actions";
@@ -176,6 +177,16 @@ export function DeliveriesScreen() {
   // Names already used, offered again so each driver is typed once.
   const couriers = [...new Set(orders.flatMap((order) => (order.courier ? [order.courier] : [])))];
   const toDrive = ofDay.filter((order) => !isPickup(order) && order.status !== "delivered");
+  const stops: MapStop[] = ofDay
+    .filter((order) => !isPickup(order))
+    .map((order) => ({
+      id: order.id,
+      title: `${order.recipientName} · Nº ${order.number}`,
+      detail: [order.address, order.neighborhood, order.deliveryWindow].filter(Boolean).join(" · "),
+      street: order.address,
+      district: order.neighborhood,
+      done: order.status === "delivered",
+    }));
 
   return (
     <Screen
@@ -210,48 +221,55 @@ export function DeliveriesScreen() {
           description="As entregas e retiradas marcadas aparecem aqui, separadas por horário e por região."
         />
       ) : (
-        windows.map((window) => {
-          const inWindow = ofDay.filter((order) => order.deliveryWindow === window);
-          if (inWindow.length === 0) return null;
-          const done = inWindow.filter((order) => order.status === "delivered").length;
-          // Areas with something still to leave come first; pickups stay at the end.
-          const areas = [...new Set(inWindow.map(areaOf))].sort(
-            (a, b) => Number(a === PICKUPS) - Number(b === PICKUPS) || a.localeCompare(b),
-          );
-          return (
-            <Section
-              key={window}
-              title={`${window} · ${formatCount(inWindow.length, "pedido", "pedidos")} · ${done} ${done === 1 ? "entregue" : "entregues"}`}
-            >
-              <div className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
-                {areas.map((area) => {
-                  const Icon = area === PICKUPS ? Store : Truck;
-                  return (
-                    <div key={area} className="flex flex-col">
-                      <h3 className="flex items-center gap-2 bg-surface-sunken px-4 py-1.5 text-caption font-semibold text-text-muted first:rounded-t-lg">
-                        <Icon className="size-3.5" aria-hidden />
-                        {area}
-                      </h3>
-                      <ul className="divide-y divide-border">
-                        {inWindow
-                          .filter((order) => areaOf(order) === area)
-                          .sort((a, b) => a.number - b.number)
-                          .map((order) => (
-                            <DeliveryRow
-                              key={order.id}
-                              order={order}
-                              city={store.city}
-                              couriersId={couriersId}
-                            />
-                          ))}
-                      </ul>
-                    </div>
-                  );
-                })}
-              </div>
+        <>
+          {stops.length > 0 ? (
+            <Section title={`Mapa · ${formatCount(stops.length, "entrega", "entregas")}`}>
+              <DeliveriesMap store={store} stops={stops} />
             </Section>
-          );
-        })
+          ) : null}
+          {windows.map((window) => {
+            const inWindow = ofDay.filter((order) => order.deliveryWindow === window);
+            if (inWindow.length === 0) return null;
+            const done = inWindow.filter((order) => order.status === "delivered").length;
+            // Areas with something still to leave come first; pickups stay at the end.
+            const areas = [...new Set(inWindow.map(areaOf))].sort(
+              (a, b) => Number(a === PICKUPS) - Number(b === PICKUPS) || a.localeCompare(b),
+            );
+            return (
+              <Section
+                key={window}
+                title={`${window} · ${formatCount(inWindow.length, "pedido", "pedidos")} · ${done} ${done === 1 ? "entregue" : "entregues"}`}
+              >
+                <div className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
+                  {areas.map((area) => {
+                    const Icon = area === PICKUPS ? Store : Truck;
+                    return (
+                      <div key={area} className="flex flex-col">
+                        <h3 className="flex items-center gap-2 bg-surface-sunken px-4 py-1.5 text-caption font-semibold text-text-muted first:rounded-t-lg">
+                          <Icon className="size-3.5" aria-hidden />
+                          {area}
+                        </h3>
+                        <ul className="divide-y divide-border">
+                          {inWindow
+                            .filter((order) => areaOf(order) === area)
+                            .sort((a, b) => a.number - b.number)
+                            .map((order) => (
+                              <DeliveryRow
+                                key={order.id}
+                                order={order}
+                                city={store.city}
+                                couriersId={couriersId}
+                              />
+                            ))}
+                        </ul>
+                      </div>
+                    );
+                  })}
+                </div>
+              </Section>
+            );
+          })}
+        </>
       )}
     </Screen>
   );

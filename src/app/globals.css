@@ -60,3 +60,71 @@
   background: Canvas;
   color: CanvasText;
 }
+
+/* Delivery map (Leaflet + OpenStreetMap). */
+.delivery-map {
+  font-family: var(--s-font-body);
+}
+
+.delivery-pin {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--s-color-surface);
+  border-radius: var(--s-radius-full);
+  box-shadow: var(--s-shadow-md);
+}
+
+.delivery-pin svg {
+  width: 55%;
+  height: 55%;
+}
+
+.delivery-pin-store {
+  background: var(--s-color-brand);
+  color: var(--s-color-on-brand);
+}
+
+.delivery-pin-flower {
+  background: var(--s-color-accent-solid);
+  color: var(--s-color-on-accent-solid);
+}
+
+.delivery-pin-done {
+  background: var(--s-color-surface-raised);
+  color: var(--s-color-text-muted);
+}
+
+.delivery-map .leaflet-popup-content-wrapper,
+.delivery-map .leaflet-popup-tip {
+  background: var(--s-color-surface-raised);
+  color: var(--s-color-text);
+  box-shadow: var(--s-shadow-lg);
+}
+
+.delivery-map .leaflet-popup-content {
+  font-size: var(--s-text-body-sm);
+  line-height: var(--s-leading-body);
+}
+
+.delivery-map .leaflet-control-attribution {
+  background: color-mix(in srgb, var(--s-color-surface) 85%, transparent);
+  color: var(--s-color-text-muted);
+}
+
+.delivery-map .leaflet-control-attribution a {
+  color: var(--s-color-text-muted);
+}
+
+/* The map's light tiles, turned dark with the rest of the panel. */
+:root[data-mode="dark"] .delivery-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.6);
+}
+
+.delivery-map .leaflet-bar a {
+  background: var(--s-color-surface-raised);
+  color: var(--s-color-text);
+  border-color: var(--s-color-border);
+}
