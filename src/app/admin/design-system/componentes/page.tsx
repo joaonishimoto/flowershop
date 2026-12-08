@@ -379,7 +379,7 @@ export default function ComponentsPage() {
         >
           <Demo
             title="Pinos do mapa de entregas"
-            note="Mapa MapLibre + OpenFreeMap nas Entregas, igual ao da NishiStack. Loja na cor da marca, entrega a fazer na cor de apoio com o número da parada, entregue apagado; a parada escolhida na lista cresce e ganha contorno. A lista ao lado do mapa abre em A entregar e alterna só com Entregues, sem Todas. Zoom suave (roda, pinça) e botões próprios: aproximar, afastar e centralizar. Fundo limpo (Positron no claro, Dark no escuro), gratuito e sem chave. Pinos perto demais da loja ou entre si são afastados. Tokens: --c-map-pin-size, --c-map-height, --c-map-height-lg; na visão de mapa das Entregas, --c-deliveries-list-width e --c-deliveries-map-height."
+            note="Mapa MapLibre + OpenFreeMap nas Entregas, igual ao da NishiStack. Loja na cor da marca, entrega a fazer na cor de apoio com o número da parada, entregue apagado; a parada escolhida na lista cresce e ganha contorno. A lista e o mapa mostram só o que falta entregar: entregues saem da tela. Zoom suave (roda, pinça) e botões próprios: aproximar, afastar e centralizar. Fundo limpo (Positron no claro, Dark no escuro), gratuito e sem chave. Pinos perto demais da loja ou entre si são afastados. Tokens: --c-map-pin-size, --c-map-height, --c-map-height-lg; na visão de mapa das Entregas, --c-deliveries-list-width e --c-deliveries-map-height."
           >
             <div className="flex items-center gap-10 p-4">
               {(

@@ -384,10 +384,6 @@ export function DeliveriesMap({
         <span className="flex items-center gap-1.5">
           <span className="size-2.5 rounded-full bg-accent-solid" aria-hidden />A entregar
         </span>
-        <span className="flex items-center gap-1.5">
-          <span className="size-2.5 rounded-full bg-text-muted" aria-hidden />
-          Entregue
-        </span>
         <span className="ml-auto" aria-live="polite">
           {searching
             ? `Localizando endereços… ${found?.located.length ?? 0} de ${stops.length}`
