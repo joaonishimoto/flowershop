@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Order } from "@/data/schemas/order";
 import { Button, buttonVariants } from "@/design-system/components/button";
 import { Progress } from "@/design-system/components/progress";
+import { CountCard } from "@/design-system/components/count-card";
 import { toast } from "@/design-system/components/toast";
 import { cn } from "@/lib/cn";
 import { formatCount, formatLongDate, formatPrice } from "@/lib/format";
@@ -29,23 +30,12 @@ function Queues({ orders, now, today }: { orders: Order[]; now: Date; today: str
         const count = counts[queue];
         return (
           <li key={queue} className="flex last:col-span-2 sm:last:col-span-1">
-            <Link
+            <CountCard
+              count={count}
+              label={queueLabel[queue]}
+              tone={queue === "atrasados" ? "danger" : queue === "novos" ? "accent" : "neutral"}
               href={`${routes.dashboardOrders}?${queue === "atrasados" || queue === "a-pagar" ? "filtro" : "fila"}=${queue}`}
-              className={cn(
-                // Solid like the sidebar badge (same colour and contrast), without a border.
-                "flex min-w-0 flex-1 flex-col gap-0.5 rounded-lg p-3 focus-ring transition-colors duration-fast",
-                count === 0 && "bg-surface text-text-muted hover:bg-surface-sunken",
-                count > 0 &&
-                  (queue === "atrasados"
-                    ? "bg-danger text-text-inverse hover:opacity-90"
-                    : queue === "novos"
-                      ? "bg-accent-solid text-on-accent-solid hover:opacity-90"
-                      : "bg-surface text-text hover:bg-surface-sunken"),
-              )}
-            >
-              <span className="text-title font-semibold tabular-nums">{count}</span>
-              <span className="text-body-sm">{queueLabel[queue]}</span>
-            </Link>
+            />
           </li>
         );
       })}

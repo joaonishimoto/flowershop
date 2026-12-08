@@ -325,6 +325,7 @@ export function DeliveryForm({ store, delivery }: { store: Store; delivery: Deli
                 </div>
                 <div className="w-24">
                   <Input
+                    placeholder="0,00"
                     aria-label={`Taxa de ${area.name || `região ${index + 1}`}, em reais`}
                     inputMode="decimal"
                     className="text-right tabular-nums"
@@ -421,6 +422,7 @@ export function DeliveryForm({ store, delivery }: { store: Store; delivery: Deli
         >
           {(field) => (
             <Input
+              placeholder="Sem limite"
               {...field}
               inputMode="numeric"
               className="max-w-40 tabular-nums"

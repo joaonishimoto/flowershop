@@ -11,6 +11,7 @@ import { BrandForm } from "./settings-brand";
 import { DeliveryForm } from "./settings-delivery";
 import { StorefrontLink } from "./settings-link";
 import { MessagesForm } from "./settings-messages";
+import { PanelForm } from "./settings-panel";
 import { OffersForm } from "./settings-offers";
 import { SiteForm } from "./settings-site";
 import { StoreForm } from "./settings-store";
@@ -22,6 +23,7 @@ const sections = [
   ["marca", "Marca"],
   ["vitrine", "Vitrine"],
   ["mensagens", "Mensagens"],
+  ["painel", "Painel"],
   ["link", "Link da vitrine"],
 ] as const;
 type SectionId = (typeof sections)[number][0];
@@ -66,11 +68,14 @@ export function SettingsScreen() {
         <TabsContent value="mensagens">
           <MessagesForm key={store.id} store={store} />
         </TabsContent>
+        <TabsContent value="painel">
+          <PanelForm key={store.id} store={store} />
+        </TabsContent>
         <TabsContent value="link">
           <StorefrontLink key={store.id} store={store} />
         </TabsContent>
       </Tabs>
-      {section === "link" || section === "vitrine" ? null : (
+      {section === "link" || section === "vitrine" || section === "painel" ? null : (
         <Alert tone="info" title="Fica salvo neste navegador">
           {section === "entrega" || section === "ofertas"
             ? "Nesta versão de demonstração isto vale para o painel e para a vitrine aberta neste navegador. Chega aos clientes quando o sistema tiver servidor."

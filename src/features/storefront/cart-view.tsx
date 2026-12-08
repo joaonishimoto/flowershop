@@ -63,6 +63,7 @@ function CouponForm({ data, applied }: { data: StorefrontData; applied: string |
         {(control) => (
           <div className="flex gap-2">
             <Input
+              placeholder="Código do cupom"
               {...control}
               value={code}
               onChange={(event) => setCode(event.target.value)}
