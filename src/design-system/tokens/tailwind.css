@@ -291,6 +291,15 @@
     --c-petal-spin: -220deg;
   }
 }
+/* Top edge cut like a till receipt: a row of half circles. */
+@utility edge-perforated {
+  mask: radial-gradient(
+      circle at 50% 0,
+      transparent calc(var(--c-perforation-size) / 2),
+      black calc(var(--c-perforation-size) / 2 + 0.5px)
+    )
+    top / calc(var(--c-perforation-size) * 2) 100% repeat-x;
+}
 /* Horizontal lists that scroll without showing a bar. */
 @utility scrollbar-none {
   scrollbar-width: none;
