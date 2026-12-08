@@ -34,7 +34,7 @@
   --c-order-tag-hole: calc(var(--p-space-unit) * 3);
   --c-order-petal-size: calc(var(--p-space-unit) * 20);
   --c-order-petal-offset: calc(var(--p-space-unit) * -8);
-  --c-order-action-size: var(--p-size-10);
+  --c-order-action-size: var(--p-size-8);
   --c-chart-height: calc(var(--p-space-unit) * 40);
 
   --c-swatch-height: calc(var(--p-space-unit) * 14);

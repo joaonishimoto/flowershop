@@ -301,7 +301,7 @@ export default function ComponentsPage() {
             </Demo>
             <Demo
               title="Cartão do quadro: Etiqueta e Pétala"
-              note="Cada floricultura escolhe o estilo em Configurações › Painel. Mostra só o primeiro nome, e “a pagar” só quando falta pagar. Medidas em --c-order-*."
+              note="Cada floricultura escolhe o estilo em Configurações › Painel. Mostra só o primeiro nome, e “a pagar” só quando falta pagar. O próximo passo é uma palavra (Iniciar, Pronto, Enviar, Entregue) e uma seta verde em círculo; o texto completo fica na dica. O card inteiro arrasta, sem ícone de arrastar (a alça aparece só no foco do teclado), e levanta de leve no hover. Medidas em --c-order-*."
             >
               <OrderCardStylesDemo />
             </Demo>

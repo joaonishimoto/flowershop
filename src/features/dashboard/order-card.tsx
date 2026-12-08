@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Ellipsis, MessageSquareText, Store, Truck } from "lucide-react";
+import { ArrowRight, Ellipsis, MessageSquareText, Store, Truck } from "lucide-react";
 
 import { orderStatusLabel, orderStatuses, type Order } from "@/data/schemas/order";
 import {
@@ -20,7 +20,7 @@ import { whatsappLink, whatsappNumber } from "@/lib/whatsapp";
 import { useDashboard } from "./dashboard-provider";
 import { defaultOrderCardStyle, useDashboardStore, type OrderCardStyle } from "./dashboard-store";
 import { momentFor, orderMessage } from "./messages";
-import { advanceLabelFor } from "./metrics";
+import { advanceLabelFor, advanceShortLabelFor } from "./metrics";
 import { useAdvanceOrder } from "./order-actions";
 import { useMessageTemplates } from "./use-messages";
 
@@ -114,6 +114,8 @@ export type CardFace = {
   tools?: React.ReactNode;
   /** The words of the next step; null when the order has none. */
   action: string | null;
+  /** The same step in one word, shown beside the arrow. */
+  actionShort: string | null;
   onOpen?: () => void;
   onAdvance?: () => void;
 };
@@ -151,6 +153,30 @@ const Title = ({ face, className }: { face: CardFace; className?: string }) => (
 const Unpaid = ({ className }: { className?: string }) => (
   <span className={cn("font-semibold whitespace-nowrap text-warning", className)}>a pagar</span>
 );
+
+/**
+ * The next step: one word and a green arrow in a circle. The full wording
+ * ("Começar a produção") stays in the hint and for screen readers.
+ */
+function Advance({ face, className }: { face: CardFace; className?: string }) {
+  if (!face.action) return null;
+  return (
+    <Press
+      onClick={face.onAdvance}
+      aria-label={face.action}
+      title={face.action}
+      className={cn(
+        "group/advance flex shrink-0 items-center gap-2 rounded-full font-semibold text-brand-text focus-ring",
+        className,
+      )}
+    >
+      {face.actionShort}
+      <span className="flex size-(--c-order-action-size) items-center justify-center rounded-full bg-brand text-on-brand transition-colors duration-fast group-hover/advance:bg-brand-hover">
+        <ArrowRight className="size-4" aria-hidden />
+      </span>
+    </Press>
+  );
+}
 
 /** Florist's tag: punched hole, dashed tear line, the next step on the stub. */
 function TagFace({ face }: { face: CardFace }) {
@@ -190,15 +216,7 @@ function TagFace({ face }: { face: CardFace }) {
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-dashed border-border-strong px-(--c-order-card-padding) py-2.5">
         <span className="font-mono whitespace-nowrap tabular-nums">{face.price}</span>
         {face.unpaid ? <Unpaid className="font-mono text-caption uppercase" /> : null}
-        {face.action ? (
-          <Press
-            onClick={face.onAdvance}
-            className="ml-auto flex items-center gap-1 rounded-sm font-semibold text-brand-text focus-ring hover:underline"
-          >
-            {face.action}
-            <ArrowRight className="size-4 shrink-0" aria-hidden />
-          </Press>
-        ) : null}
+        <Advance face={face} className="ml-auto" />
       </div>
     </>
   );
@@ -254,16 +272,7 @@ function PetalFace({ face }: { face: CardFace }) {
             )}
           </span>
         </span>
-        {face.action ? (
-          <Press
-            onClick={face.onAdvance}
-            aria-label={face.action}
-            title={face.action}
-            className="flex size-(--c-order-action-size) shrink-0 items-center justify-center rounded-full bg-brand text-on-brand focus-ring transition-colors duration-fast hover:bg-brand-hover"
-          >
-            <ArrowUpRight className="size-5" aria-hidden />
-          </Press>
-        ) : null}
+        <Advance face={face} />
       </div>
     </>
   );
@@ -274,11 +283,11 @@ export function OrderCardFace({ style, face }: { style: OrderCardStyle; face: Ca
   return style === "petal" ? <PetalFace face={face} /> : <TagFace face={face} />;
 }
 
-/** The shell that goes with each face. */
+/** The shell that goes with each face, with a quiet lift on hover. */
 export const orderCardClassName = (style: OrderCardStyle) =>
   style === "petal"
-    ? "relative flex flex-col gap-2 overflow-hidden rounded-(--c-order-card-radius) bg-surface p-(--c-order-card-padding) text-body-sm shadow-sm"
-    : "flex flex-col rounded-(--c-order-card-radius) bg-surface text-body-sm shadow-sm";
+    ? "relative flex flex-col gap-2 overflow-hidden rounded-(--c-order-card-radius) bg-surface p-(--c-order-card-padding) text-body-sm shadow-sm transition-shadow duration-fast hover:shadow-md hover:ring-1 hover:ring-border-strong"
+    : "flex flex-col rounded-(--c-order-card-radius) bg-surface text-body-sm shadow-sm transition-shadow duration-fast hover:shadow-md hover:ring-1 hover:ring-border-strong";
 
 /** The style of the open shop. */
 export function useOrderCardStyle(): OrderCardStyle {
@@ -319,6 +328,7 @@ export function OrderCardBody({ order, now, onOpen, handle }: OrderCardProps) {
           </>
         ),
         action: advanceLabelFor(order),
+        actionShort: advanceShortLabelFor(order),
         onOpen: () => onOpen(order),
         onAdvance: () => advance(order),
       }}
