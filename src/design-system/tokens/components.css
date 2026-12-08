@@ -92,7 +92,18 @@
   --c-item-photo-sm: var(--p-size-8);
   --c-item-photo-md: var(--p-size-12);
   --c-item-photo-lg: calc(var(--p-space-unit) * 20);
-  --c-catalog-grid-columns: repeat(auto-fill, var(--c-product-card-width));
+  /* The panel grid is fluid: as many columns as fit at this minimum width, each one stretched to
+     fill the row. A wide screen gets more, smaller cards instead of empty space at the right. */
+  --c-catalog-card-min-width: calc(var(--p-space-unit) * 50);
+  --c-catalog-grid-columns: repeat(auto-fill, minmax(var(--c-catalog-card-min-width), 1fr));
+  /* Text and padding follow the card's own width (cqi), so a smaller card shrinks as a whole. */
+  --c-catalog-title-size: clamp(var(--s-text-body), 7.5cqi, var(--s-text-heading));
+  --c-catalog-meta-size: clamp(var(--s-text-caption), 5.2cqi, var(--s-text-body-sm));
+  --c-catalog-body-padding: clamp(
+    calc(var(--p-space-unit) * 3),
+    6cqi,
+    calc(var(--p-space-unit) * 4)
+  );
   --c-catalog-photo-ratio: var(--c-product-photo-ratio);
   --c-catalog-action-size: var(--p-size-8);
   --c-catalog-new-min-height: calc(var(--p-space-unit) * 48);
