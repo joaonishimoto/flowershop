@@ -95,7 +95,7 @@ export default function ComponentsPage() {
         >
           <Demo
             title="Botão"
-            note="accent usa a segunda cor da marca, para a ação que espelha a principal: no Caixa, Saída (rosa) ao lado de Entrada (verde)."
+            note="accent usa a segunda cor da marca, para a ação que espelha a principal. No Caixa, Saída usa danger (vermelho) ao lado de Entrada (verde): saída de dinheiro é sempre vermelha."
           >
             <div className="flex flex-wrap items-center gap-3">
               <Button>Primário</Button>
@@ -560,11 +560,11 @@ export default function ComponentsPage() {
         <Section
           id="dinheiro"
           title="Dinheiro e gráficos"
-          lead="Caixa e Financeiro falam a mesma língua: o que entra é verde, o que sai é rosa, em toda loja e nos dois modos. Os gráficos seguem regras fixas: barras finas com ponta arredondada, grade de linha fina, legenda quando há mais de uma série, dica ao passar o mouse ou focar e os mesmos números numa tabela."
+          lead="Caixa e Financeiro falam a mesma língua: o que entra é verde, o que sai é vermelho, em toda loja e nos dois modos. Os gráficos seguem regras fixas: barras finas com ponta arredondada, grade de linha fina, legenda quando há mais de uma série, dica ao passar o mouse ou focar e os mesmos números numa tabela."
         >
           <Demo
             title="Cores do dinheiro"
-            note="--s-color-money-in (verde) e --s-color-money-out (rosa), com versões suaves (-subtle) para o fundo da marca redonda. Categorias de gráfico em ordem fixa: --s-color-chart-1 (Pix, verde), chart-2 (Cartão, violeta), chart-3 (Dinheiro, rosa). As três foram conferidas para daltonismo no claro (fundo branco) e no escuro (--p-neutral-900). O texto nunca usa a cor do dado: o valor fica na cor do texto e a cor vai na marca ao lado."
+            note="--s-color-money-in (verde) e --s-color-money-out (vermelho, o mesmo tom de --s-color-danger), com versões suaves (-subtle) para o fundo da marca redonda. Categorias de gráfico em ordem fixa: --s-color-chart-1 (Pix, verde), chart-2 (Cartão, violeta), chart-3 (Dinheiro, rosa próprio, para não parecer saída). As três foram conferidas para daltonismo no claro (fundo branco) e no escuro (--p-neutral-900). O texto nunca usa a cor do dado: o valor fica na cor do texto e a cor vai na marca ao lado."
           >
             <MoneyRowsDemo />
           </Demo>
@@ -588,7 +588,7 @@ export default function ComponentsPage() {
           </Demo>
           <Demo
             title="Ranking"
-            note="BarList: nome em cima, valor na ponta e uma barra fina (--c-bar-list-height) proporcional ao maior. Verde para o que vendeu, rosa para para onde foi o dinheiro."
+            note="BarList: nome em cima, valor na ponta e uma barra fina (--c-bar-list-height) proporcional ao maior. Verde para o que vendeu, vermelho para onde foi o dinheiro."
           >
             <BarListDemo />
           </Demo>
