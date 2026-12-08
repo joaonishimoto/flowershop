@@ -42,6 +42,20 @@ A loja atual é resolvida em um único lugar: `src/lib/current-store.ts`.
 
 `eslint-rules/no-hardcoded-design-values.mjs` reprova cores e medidas escritas à mão, valores arbitrários do Tailwind, classes numéricas de duração e camada, e o uso de tokens primitivos fora do design system.
 
+### Regras de formulário
+
+- Todo campo de texto (`Input`, `Textarea`) tem `placeholder` com um exemplo real, como "Como Caixa de bombons" ou "129,90".
+- Medida que se repete ou que define a cara de um componente vira token `--c-*` em `components.css`, em vez de classe numérica solta.
+
+### Histórico de alterações
+
+Toda mudança no design system entra aqui, com a data e o PR. A página `/admin/design-system/componentes` mostra a peça ao vivo.
+
+| Data       | O que mudou                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | PR  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --- |
+| 08/12/2026 | Cartão do catálogo do painel com a mesma largura e foto do cartão da vitrine: tokens `--c-product-card-width` (largura do cartão da vitrine com a tela cheia), `--c-product-photo-ratio` (4:5, usado também pelo `ProductCard` da vitrine) e `--c-catalog-grid-columns`. Outros tokens: `--c-catalog-photo-ratio`, `--c-catalog-action-size`, `--c-catalog-new-min-height`, `--c-catalog-search-width`, `--c-catalog-price-width`. Hover igual ao da vitrine (cartão sobe, foto aproxima) mais a dica "Editar" na foto; ações rápidas `cardActionClass` e `hiddenUntilHover`, com estrela de mais vendido em um toque. Seção "Catálogo do painel" na página de componentes. Placeholders nos campos de produto, adicional e ofertas. | #34 |
+| 08/12/2026 | Novo `CatalogCard` (cartão com foto para produtos e adicionais), `NewCard` (cartão tracejado de novo item) e `CatalogGrid`. Selo rosa só no que está fora de venda; filtros em pílula com ponto de cor e contagem.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | #30 |
+
 ## Comandos
 
 | Comando             | O que faz                                                                 |

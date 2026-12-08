@@ -163,6 +163,20 @@ export function nextStepFor(order: Step): OrderStatus | null {
   return nextStatus(order.status);
 }
 
+/** The same step in one word, for the round button of the order card. */
+const advanceShortLabel: Record<OrderStatus, string | null> = {
+  new: "Iniciar",
+  in_production: "Pronto",
+  ready: "Enviar",
+  out_for_delivery: "Entregue",
+  delivered: null,
+};
+
+export function advanceShortLabelFor(order: Step): string | null {
+  if (order.fulfillment === "pickup" && order.status === "ready") return "Entregar";
+  return advanceShortLabel[order.status];
+}
+
 /** What the button that moves an order forward says. */
 export function advanceLabelFor(order: Step): string | null {
   if (order.fulfillment === "pickup" && order.status === "ready") return "Entregar ao cliente";

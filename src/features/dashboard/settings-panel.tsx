@@ -16,11 +16,11 @@ import { OrderCardFace, orderCardClassName, type CardFace } from "./order-card";
 const styleInfo: Record<OrderCardStyle, { name: string; text: string }> = {
   tag: {
     name: "Etiqueta",
-    text: "Como a etiqueta do buquê: prazo em cima e o próximo passo no canhoto.",
+    text: "Como a etiqueta do buquê: prazo em cima e o próximo passo no canhoto, numa seta verde.",
   },
   petal: {
     name: "Pétala",
-    text: "Prazo em destaque nas cores da marca e um botão redondo para avançar.",
+    text: "Prazo em destaque nas cores da marca e a mesma seta verde para avançar.",
   },
 };
 
@@ -37,6 +37,7 @@ const samples: CardFace[] = [
     unpaid: false,
     hasCardMessage: true,
     action: "Começar a produção",
+    actionShort: "Iniciar",
   },
   {
     when: "Hoje 13h às 18h",
@@ -49,6 +50,7 @@ const samples: CardFace[] = [
     unpaid: true,
     hasCardMessage: false,
     action: "Começar a produção",
+    actionShort: "Iniciar",
   },
 ];
 

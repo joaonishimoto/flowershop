@@ -1,6 +1,6 @@
 "use client";
 
-import { Ellipsis, ImageOff, Plus } from "lucide-react";
+import { Ellipsis, ImageOff, Pencil, Plus } from "lucide-react";
 import Image from "next/image";
 import type { ReactNode } from "react";
 
@@ -12,6 +12,14 @@ import {
 import { cn } from "@/lib/cn";
 
 export type CardStatus = { tone: "on" | "off"; label: string };
+
+/** Round button over the photo, for the card's quick actions. */
+export const cardActionClass =
+  "flex size-(--c-catalog-action-size) items-center justify-center rounded-full bg-surface text-text-muted shadow-sm focus-ring transition-[color,background-color,opacity,scale] duration-base ease-soft hover:scale-110 hover:text-text motion-reduce:transition-none";
+
+/** With a mouse, a quick action shows only while the card is pointed at or focused. */
+export const hiddenUntilHover =
+  "data-[state=open]:opacity-100 pointer-fine:opacity-0 pointer-fine:group-focus-within:opacity-100 pointer-fine:group-hover:opacity-100";
 
 type CatalogCardProps = {
   name: string;
@@ -28,6 +36,8 @@ type CatalogCardProps = {
   warning?: ReactNode;
   /** A control at the right of the name, such as the on-sale switch. */
   control?: ReactNode;
+  /** A one-tap action shown beside the menu, such as marking a best seller. */
+  quickAction?: ReactNode;
   /** Items of the "more actions" menu. */
   menu: ReactNode;
   menuLabel: string;
@@ -45,6 +55,7 @@ export function CatalogCard({
   highlight,
   warning,
   control,
+  quickAction,
   menu,
   menuLabel,
   onOpen,
@@ -53,12 +64,12 @@ export function CatalogCard({
   const off = status?.tone === "off";
 
   return (
-    <li className="group relative flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-surface transition-[border-color,box-shadow] duration-base hover:border-border-strong hover:shadow-md">
+    <li className="group relative flex min-w-0 flex-col overflow-hidden rounded-md border border-border bg-surface transition-[translate,box-shadow,border-color] duration-slow ease-soft focus-within:border-border-strong hover:-translate-y-1 hover:border-border-strong hover:shadow-lg motion-reduce:transition-none motion-reduce:hover:translate-y-0">
       <button
         type="button"
         onClick={onOpen}
         aria-label={openLabel}
-        className="relative block aspect-4/3 w-full overflow-hidden bg-surface-sunken focus-ring"
+        className="relative block aspect-(--c-catalog-photo-ratio) w-full overflow-hidden bg-surface-sunken focus-ring"
       >
         {image ? (
           <Image
@@ -69,7 +80,7 @@ export function CatalogCard({
             // A photo just chosen on the device is still inside the page, not on a server.
             unoptimized={image.src.startsWith("data:")}
             className={cn(
-              "object-cover transition-[transform,filter,opacity] duration-slow group-hover:scale-105",
+              "object-cover transition-[scale,filter,opacity] duration-slower ease-soft group-hover:scale-105 motion-reduce:transition-none",
               off && "opacity-60 grayscale",
             )}
           />
@@ -79,6 +90,16 @@ export function CatalogCard({
             <span className="text-caption font-medium">Sem foto</span>
           </span>
         )}
+        {/* On hover the photo darkens at the foot and says what a click does. */}
+        <span
+          className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 justify-center bg-linear-to-t from-overlay to-transparent pt-10 pb-3 opacity-0 transition-[opacity,translate] duration-slow ease-soft group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
+          aria-hidden
+        >
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-caption font-semibold text-text shadow-sm">
+            <Pencil className="size-3.5" />
+            Editar
+          </span>
+        </span>
       </button>
 
       {status || highlight ? (
@@ -101,26 +122,32 @@ export function CatalogCard({
         </div>
       ) : null}
 
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={menuLabel}
-          className="absolute top-2 right-2 flex size-8 items-center justify-center rounded-full bg-surface text-text-muted shadow-sm focus-ring transition-colors duration-fast hover:text-text"
-        >
-          <Ellipsis className="size-4" aria-hidden />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">{menu}</DropdownMenuContent>
-      </DropdownMenu>
+      <div className="absolute top-2 right-2 flex gap-1.5">
+        {quickAction}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            aria-label={menuLabel}
+            className={cn(cardActionClass, hiddenUntilHover)}
+          >
+            <Ellipsis className="size-4" aria-hidden />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">{menu}</DropdownMenuContent>
+        </DropdownMenu>
+      </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-3">
+      <div className="flex flex-1 flex-col gap-2 px-3 pt-3 pb-3.5 sm:px-4 sm:pb-4">
         <div className="flex min-w-0 flex-col">
-          <p className="line-clamp-2 font-semibold" title={name}>
+          <p
+            className="line-clamp-2 font-heading text-subheading font-semibold sm:text-heading"
+            title={name}
+          >
             {name}
           </p>
           {meta ? <p className="truncate text-body-sm text-text-muted">{meta}</p> : null}
           {warning}
         </div>
         <div className="mt-auto flex items-center justify-between gap-2">
-          <span className="font-semibold tabular-nums">{price}</span>
+          <span className="text-subheading font-bold tabular-nums sm:text-heading">{price}</span>
           {control}
         </div>
       </div>
@@ -131,11 +158,11 @@ export function CatalogCard({
 /** The last card of a grid: a dashed slot that starts a new item. */
 export function NewCard({ label, onClick }: { label: string; onClick: () => void }) {
   return (
-    <li className="min-h-48">
+    <li className="min-h-(--c-catalog-new-min-height)">
       <button
         type="button"
         onClick={onClick}
-        className="flex size-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border-strong text-body-sm font-semibold text-text-muted focus-ring transition-colors duration-base hover:border-brand hover:bg-brand-subtle hover:text-brand-text"
+        className="flex size-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-border-strong text-body-sm font-semibold text-text-muted focus-ring transition-colors duration-base hover:border-brand hover:bg-brand-subtle hover:text-brand-text [&>span]:transition-transform [&>span]:duration-slow [&>span]:ease-soft hover:[&>span]:scale-110 hover:[&>span]:rotate-90 motion-reduce:[&>span]:transition-none"
       >
         <span className="flex size-10 items-center justify-center rounded-full bg-brand-subtle text-brand-text">
           <Plus className="size-5" aria-hidden />
@@ -146,9 +173,11 @@ export function NewCard({ label, onClick }: { label: string; onClick: () => void
   );
 }
 
-/** Grid the cards sit in, two across on a phone. */
+/** Grid the cards sit in: the storefront's columns, and its card width once the screen is wide. */
 export function CatalogGrid({ children }: { children: ReactNode }) {
   return (
-    <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">{children}</ul>
+    <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-(--c-catalog-grid-columns) lg:gap-6">
+      {children}
+    </ul>
   );
 }

@@ -20,6 +20,7 @@ import {
 import {
   CardMessageDemo,
   CartFlightDemo,
+  CatalogCardsDemo,
   ChipsDemo,
   DeliverySlotPickerDemo,
   FormDemo,
@@ -55,6 +56,7 @@ const sections = [
   { id: "retorno", label: "Retorno" },
   { id: "vitrine", label: "Vitrine" },
   { id: "pedidos", label: "Pedidos" },
+  { id: "catalogo", label: "Catálogo do painel" },
 ] as const;
 
 export default function ComponentsPage() {
@@ -308,7 +310,7 @@ export default function ComponentsPage() {
             </Demo>
             <Demo
               title="Cartão do quadro: Etiqueta e Pétala"
-              note="Cada floricultura escolhe o estilo em Configurações › Painel. Mostra só o primeiro nome, e “a pagar” só quando falta pagar. Medidas em --c-order-*."
+              note="Cada floricultura escolhe o estilo em Configurações › Painel. Mostra só o primeiro nome, e “a pagar” só quando falta pagar. O próximo passo é uma palavra (Iniciar, Pronto, Enviar, Entregue) e uma seta verde em círculo; o texto completo fica na dica. O card inteiro arrasta, sem ícone de arrastar (a alça aparece só no foco do teclado), e levanta de leve no hover. Ao arrastar, o card fica inclinado, a coluna de destino abre um espaço tracejado onde ele vai ficar, os outros deslizam (--c-kanban-move-*) e ele pousa com suavidade. O envelope indica mensagem de cartão. Medidas em --c-order-*."
             >
               <OrderCardStylesDemo />
             </Demo>
@@ -337,6 +339,19 @@ export default function ComponentsPage() {
               </Card>
             </Demo>
           </div>
+        </Section>
+
+        <Section
+          id="catalogo"
+          title="Catálogo do painel"
+          lead="Produtos e adicionais usam o mesmo cartão com foto. Só o que está fora de venda ganha selo rosa e foto em cinza; o que pede atenção aparece em amarelo."
+        >
+          <Demo
+            title="Cartão do catálogo"
+            note="Mesma largura e foto do cartão da vitrine. À venda, volta amanhã, sem foto, adicional sem botão de venda e o cartão de novo item. Medidas em --c-product-* e --c-catalog-*."
+          >
+            <CatalogCardsDemo />
+          </Demo>
         </Section>
       </div>
     </>

@@ -31,7 +31,13 @@ import { formatCount, formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
 import { AddOnForm } from "./addon-form";
-import { CatalogCard, CatalogGrid, NewCard } from "./catalog-card";
+import {
+  CatalogCard,
+  CatalogGrid,
+  NewCard,
+  cardActionClass,
+  hiddenUntilHover,
+} from "./catalog-card";
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { ProductForm } from "./product-form";
@@ -119,6 +125,16 @@ function ProductCard({ product, today, storeSlug, onEdit, onDuplicate }: Product
     withUndo(`${product.name} está esgotado só por hoje`, () => saveProduct(product));
   };
 
+  const toggleBestSeller = () => {
+    saveProduct({ ...product, bestSeller: !product.bestSeller });
+    withUndo(
+      product.bestSeller
+        ? `${product.name} saiu dos mais vendidos`
+        : `${product.name} agora aparece como mais vendido`,
+      () => saveProduct(product),
+    );
+  };
+
   const setAvailable = (available: boolean) => {
     saveProduct({ ...product, available, soldOutOn: undefined });
     withUndo(available ? `${product.name} voltou à venda` : `${product.name} está esgotado`, () =>
@@ -134,14 +150,6 @@ function ProductCard({ product, today, storeSlug, onEdit, onDuplicate }: Product
       meta={metaOf(product)}
       // Only what is off sale gets a badge: the exception is what the eye should find.
       status={onSale ? undefined : { tone: "off", label: outToday ? "Volta amanhã" : "Esgotado" }}
-      highlight={
-        product.bestSeller ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-accent-solid px-2 py-0.5 text-caption font-semibold text-on-accent-solid shadow-sm">
-            <Star className="size-3 fill-current" aria-hidden />
-            <span className="max-sm:sr-only">Mais vendido</span>
-          </span>
-        ) : null
-      }
       warning={
         warnings.length > 0 ? (
           <p className="flex items-center gap-1 text-caption font-semibold text-warning">
@@ -152,6 +160,23 @@ function ProductCard({ product, today, storeSlug, onEdit, onDuplicate }: Product
       }
       control={
         <Switch label={`${product.name} à venda`} checked={onSale} onCheckedChange={setAvailable} />
+      }
+      quickAction={
+        <button
+          type="button"
+          onClick={toggleBestSeller}
+          aria-pressed={product.bestSeller}
+          aria-label={`Mais vendido: ${product.name}`}
+          title={product.bestSeller ? "Tirar de mais vendido" : "Marcar como mais vendido"}
+          className={cn(
+            cardActionClass,
+            product.bestSeller
+              ? "bg-accent-solid text-on-accent-solid hover:text-on-accent-solid"
+              : hiddenUntilHover,
+          )}
+        >
+          <Star className={cn("size-4", product.bestSeller && "fill-current")} aria-hidden />
+        </button>
       }
       onOpen={onEdit}
       openLabel={`Editar ${product.name}`}
@@ -168,6 +193,10 @@ function ProductCard({ product, today, storeSlug, onEdit, onDuplicate }: Product
               Esgotar só hoje
             </DropdownMenuItem>
           ) : null}
+          <DropdownMenuItem onSelect={toggleBestSeller}>
+            <Star aria-hidden />
+            {product.bestSeller ? "Tirar de mais vendido" : "Marcar como mais vendido"}
+          </DropdownMenuItem>
           <DropdownMenuItem onSelect={onDuplicate}>
             <Copy aria-hidden />
             Duplicar
@@ -267,7 +296,7 @@ function CatalogTab({ onNew, onEdit }: { onNew: () => void; onEdit: (product: Pr
             ))}
         </div>
         <div className="flex gap-2">
-          <div className="relative min-w-0 flex-1 lg:w-60 lg:flex-none">
+          <div className="relative min-w-0 flex-1 lg:w-(--c-catalog-search-width) lg:flex-none">
             <Search
               className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
               aria-hidden
