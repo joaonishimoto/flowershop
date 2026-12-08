@@ -278,8 +278,7 @@ export function DeliveriesScreen() {
       a.number - b.number,
   );
   const numberOf = new Map(route.map((order, index) => [order.id, index + 1]));
-  const visible = (order: Order) =>
-    show === "done" ? isDone(order) : !isDone(order);
+  const visible = (order: Order) => (show === "done" ? isDone(order) : !isDone(order));
   const stops: MapStop[] = route.filter(visible).map((order) => ({
     id: order.id,
     title: `${numberOf.get(order.id)}. ${order.recipientName} · Nº ${order.number}`,
