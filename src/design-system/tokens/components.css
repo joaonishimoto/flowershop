@@ -18,6 +18,8 @@
 
   --c-focus-ring-width: var(--p-border-2);
   --c-focus-ring-offset: var(--p-border-2);
+  /* Tabs sit in a strip that clips: their ring is drawn inside them. */
+  --c-tab-focus-offset: calc(var(--c-focus-ring-width) * -1);
 
   --c-dialog-width: calc(var(--p-space-unit) * 120);
   /* Roomy modal for a whole form, such as a product with its photo beside the fields. */

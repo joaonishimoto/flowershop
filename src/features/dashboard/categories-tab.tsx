@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowDown, ArrowUp, ImagePlus, Plus, Tags, Trash2 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useImperativeHandle, useRef, useState } from "react";
 
 import type { StorefrontCategory } from "@/data/schemas/storefront";
 import { Button } from "@/design-system/components/button";
@@ -15,6 +15,7 @@ import { readPhoto } from "@/lib/read-photo";
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { ProductThumb } from "./product-thumb";
+import type { TabHandleProps } from "./tab-handle";
 
 type RowProps = {
   category: StorefrontCategory;
@@ -133,10 +134,12 @@ function CategoryRow({
 }
 
 /** The store's own categories: the order here is the order of the storefront. */
-export function CategoriesTab() {
+export function CategoriesTab({ ref }: TabHandleProps) {
   const { store, products, categories } = useDashboard();
   const saveCategories = useDashboardStore((state) => state.saveCategories);
   const [draft, setDraft] = useState("");
+  const draftInput = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => ({ create: () => draftInput.current?.focus() }));
   const save = (next: StorefrontCategory[]) => saveCategories(store.id, next);
 
   const add = () => {
@@ -182,6 +185,7 @@ export function CategoriesTab() {
       }}
     >
       <Input
+        ref={draftInput}
         value={draft}
         onChange={(event) => setDraft(event.target.value)}
         placeholder="Nome da nova categoria"
@@ -211,7 +215,7 @@ export function CategoriesTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-body-sm text-text-muted">
+      <p className="max-w-prose text-body-sm text-text-muted">
         Viram os atalhos da vitrine, nesta ordem. Toque no nome para renomear e na foto para trocar.
       </p>
       <ul className="divide-y divide-border rounded-lg border border-border bg-surface">

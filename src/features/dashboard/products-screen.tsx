@@ -13,7 +13,7 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { isOnSale, type Product } from "@/data/schemas/product";
 import type { StorefrontCategory } from "@/data/schemas/storefront";
@@ -41,6 +41,7 @@ import {
   hiddenUntilHover,
 } from "./catalog-card";
 import { CategoriesTab } from "./categories-tab";
+import type { TabHandle } from "./tab-handle";
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { ProductForm } from "./product-form";
@@ -400,7 +401,7 @@ function AddOnsTab({ onNew, onEdit }: { onNew: () => void; onEdit: (addOn: AddOn
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-body-sm text-text-muted">
+      <p className="max-w-prose text-body-sm text-text-muted">
         O cliente pode somar a qualquer produto na cesta.
       </p>
       <CatalogGrid>
@@ -454,19 +455,23 @@ export function ProductsScreen() {
   const [product, setProduct] = useState<Editing<Product>>(null);
   const [addOn, setAddOn] = useState<Editing<AddOn>>(null);
 
-  const newItem = () =>
-    tab === "products" ? setProduct({ item: null }) : setAddOn({ item: null });
+  const tabHandle = useRef<TabHandle>(null);
+  const action: Record<Tab, { label: string; onClick: () => void }> = {
+    products: { label: "Novo produto", onClick: () => setProduct({ item: null }) },
+    addons: { label: "Novo adicional", onClick: () => setAddOn({ item: null }) },
+    categories: { label: "Nova categoria", onClick: () => tabHandle.current?.create() },
+    showcases: { label: "Nova vitrine", onClick: () => tabHandle.current?.create() },
+  };
 
   return (
     <Screen
       title="Produtos"
+      // Every tab keeps its main button in the same place, at the right of the title.
       actions={
-        tab === "categories" || tab === "showcases" ? null : (
-          <Button onClick={newItem}>
-            <Plus aria-hidden />
-            {tab === "products" ? "Novo produto" : "Novo adicional"}
-          </Button>
-        )
+        <Button onClick={action[tab].onClick}>
+          <Plus aria-hidden />
+          {action[tab].label}
+        </Button>
       }
     >
       <Tabs value={tab} onValueChange={(next) => setTab(next as Tab)}>
@@ -486,10 +491,10 @@ export function ProductsScreen() {
           <AddOnsTab onNew={() => setAddOn({ item: null })} onEdit={(item) => setAddOn({ item })} />
         </TabsContent>
         <TabsContent value="categories" className="pt-5">
-          <CategoriesTab />
+          <CategoriesTab ref={tabHandle} />
         </TabsContent>
         <TabsContent value="showcases" className="pt-5">
-          <ShowcasesTab />
+          <ShowcasesTab ref={tabHandle} />
         </TabsContent>
       </Tabs>
       <ProductForm

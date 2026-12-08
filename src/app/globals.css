@@ -5,6 +5,11 @@
 @import "../design-system/tokens/tailwind.css";
 
 @layer base {
+  /* Keeps the page from shifting sideways when a scrollbar appears. */
+  html {
+    scrollbar-gutter: stable;
+  }
+
   *,
   ::before,
   ::after {
