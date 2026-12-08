@@ -170,6 +170,8 @@ export function SheetContent({
           <div
             className={cn(
               "flex flex-wrap justify-end gap-2",
+              footerTone === "plain" &&
+                "-mx-6 -mb-6 border-t border-border bg-surface-sunken px-6 py-4",
               footerTone === "receipt" &&
                 "-mx-6 -mt-4 bg-surface-sunken px-6 pt-5 pb-6 edge-perforated",
             )}
