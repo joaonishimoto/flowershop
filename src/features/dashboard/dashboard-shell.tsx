@@ -40,13 +40,13 @@ const mobileBar = [
 
 const navItems: NavItem[] = [
   { href: routes.dashboard, label: "Início", icon: House, exact: true },
-  { href: routes.dashboardOrders, label: "Pedidos", icon: ClipboardList },
-  { href: routes.dashboardProduction, label: "Bancada", icon: Scissors },
-  { href: routes.dashboardDeliveries, label: "Entregas", icon: Truck },
-  { href: routes.dashboardProducts, label: "Produtos", icon: Flower2 },
-  { href: routes.dashboardCustomers, label: "Clientes", icon: Users },
-  { href: routes.dashboardCash, label: "Caixa", icon: Wallet },
-  { href: routes.dashboardSettings, label: "Configurações", icon: Settings },
+  { href: routes.dashboardOrders, label: "Pedidos", icon: ClipboardList, section: "Dia a dia" },
+  { href: routes.dashboardProduction, label: "Bancada", icon: Scissors, section: "Dia a dia" },
+  { href: routes.dashboardDeliveries, label: "Entregas", icon: Truck, section: "Dia a dia" },
+  { href: routes.dashboardProducts, label: "Produtos", icon: Flower2, section: "Loja" },
+  { href: routes.dashboardCustomers, label: "Clientes", icon: Users, section: "Loja" },
+  { href: routes.dashboardCash, label: "Caixa", icon: Wallet, section: "Loja" },
+  { href: routes.dashboardSettings, label: "Configurações", icon: Settings, section: "Loja" },
 ];
 
 function StoreSwitcher() {

@@ -33,6 +33,7 @@ import {
   DrawerPartsDemo,
   MoneyDialogDemo,
 } from "@/design-system/docs/demos";
+import { NavSectionsDemo } from "@/design-system/docs/nav-demo";
 import { Demo, Section, SectionNav } from "@/design-system/docs/parts";
 import {
   sampleDays,
@@ -373,6 +374,12 @@ export default function ComponentsPage() {
               note="Cada floricultura escolhe o estilo em Configurações › Painel. Mostra só o primeiro nome, e “a pagar” só quando falta pagar. O próximo passo é uma palavra (Iniciar, Pronto, Enviar, Entregue) e uma seta verde em círculo; o texto completo fica na dica. O card inteiro arrasta, sem ícone de arrastar (a alça aparece só no foco do teclado), e levanta de leve no hover. Ao arrastar, o card fica inclinado, a coluna de destino abre um espaço tracejado onde ele vai ficar, os outros deslizam (--c-kanban-move-*) e ele pousa com suavidade. O envelope indica mensagem de cartão. Medidas em --c-order-*."
             >
               <OrderCardStylesDemo />
+            </Demo>
+            <Demo
+              title="Barra lateral em seções"
+              note="Cada item pode dizer a que seção pertence (section). Itens vizinhos da mesma seção ficam juntos sob um título pequeno e apagado; item sem seção, como Início, fica solto no topo. No painel: Dia a dia (Pedidos, Bancada, Entregas) e Loja (Produtos, Clientes, Caixa, Configurações). O espaço entre seções é --c-nav-section-gap. A barra de baixo do celular não muda."
+            >
+              <NavSectionsDemo />
             </Demo>
             <Demo
               title="Card de contagem"
