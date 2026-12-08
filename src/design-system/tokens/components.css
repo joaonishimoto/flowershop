@@ -21,6 +21,11 @@
   /* Tabs sit in a strip that clips: their ring is drawn inside them. */
   --c-tab-focus-offset: calc(var(--c-focus-ring-width) * -1);
 
+  /* Page header: the same height on every page, eyebrow and context line included. */
+  --c-page-header-min-height: calc(var(--p-space-unit) * 17);
+  --c-page-header-icon-size: var(--p-size-10);
+  --c-page-header-glyph-size: calc(var(--p-space-unit) * 5);
+
   --c-dialog-width: calc(var(--p-space-unit) * 120);
   /* Roomy modal for a whole form, such as a product with its photo beside the fields. */
   --c-dialog-width-lg: calc(var(--p-space-unit) * 200);
