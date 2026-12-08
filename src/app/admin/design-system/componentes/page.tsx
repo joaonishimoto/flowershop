@@ -1,4 +1,4 @@
-import { Bell, BellOff, Flower2, Inbox, Store } from "lucide-react";
+import { Bell, BellOff, ClipboardList, Flower2, House, Inbox, Plus, Store } from "lucide-react";
 import type { Metadata } from "next";
 
 import { Alert } from "@/design-system/components/alert";
@@ -9,6 +9,7 @@ import { Card } from "@/design-system/components/card";
 import { Rating } from "@/design-system/components/rating";
 import { EmptyState } from "@/design-system/components/empty-state";
 import { ItemPhoto } from "@/design-system/components/item-photo";
+import { PageHeader as PanelPageHeader } from "@/design-system/components/page-header";
 import { Skeleton } from "@/design-system/components/skeleton";
 import { ShowcaseCover } from "@/features/storefront/showcase-cover";
 import {
@@ -64,6 +65,7 @@ const sections = [
   { id: "retorno", label: "Retorno" },
   { id: "vitrine", label: "Vitrine" },
   { id: "pedidos", label: "Pedidos" },
+  { id: "cabecalho", label: "Cabeçalho do painel" },
   { id: "catalogo", label: "Catálogo do painel" },
 ] as const;
 
@@ -447,6 +449,49 @@ export default function ComponentsPage() {
               </Card>
             </Demo>
           </div>
+        </Section>
+
+        <Section
+          id="cabecalho"
+          title="Cabeçalho do painel"
+          lead="Toda página do painel abre igual, como uma página do Notion: ícone, grupo, título e uma linha de contexto à esquerda, e as ações à direita, com a principal por último."
+        >
+          <Demo
+            title="PageHeader"
+            note="O ícone e o grupo vêm do menu (dashboard-nav.ts), então a página se reconhece pelo mesmo desenho da barra lateral. Rosa para o trabalho do dia (Pedidos, Entregas), como o selo de pedido novo; verde para a loja. Altura fixa em --c-page-header-min-height, para nada pular entre páginas e abas. Ícone em --c-page-header-icon-size. A descrição é contexto vivo, como a data, e fica de fora quando o título basta."
+          >
+            <div className="flex flex-col gap-8">
+              <PanelPageHeader
+                title="Início"
+                icon={House}
+                eyebrow="Boa tarde"
+                description="Terça-feira, 8 de dezembro"
+              />
+              <PanelPageHeader
+                title="Pedidos"
+                icon={ClipboardList}
+                tone="accent"
+                eyebrow="Dia a dia"
+                actions={
+                  <Button>
+                    <Plus aria-hidden />
+                    Novo pedido
+                  </Button>
+                }
+              />
+              <PanelPageHeader
+                title="Produtos"
+                icon={Flower2}
+                eyebrow="Loja"
+                actions={
+                  <Button>
+                    <Plus aria-hidden />
+                    Novo produto
+                  </Button>
+                }
+              />
+            </div>
+          </Demo>
         </Section>
 
         <Section

@@ -260,6 +260,14 @@ function SoundToggle() {
   );
 }
 
+/** A warm hello above the title, by the time of day. */
+function greeting(now: Date): string {
+  const hour = now.getHours();
+  if (hour >= 5 && hour < 12) return "Bom dia";
+  if (hour >= 12 && hour < 18) return "Boa tarde";
+  return "Boa noite";
+}
+
 export function Overview() {
   const { orders, today, loading } = useDashboard();
   const now = useNow();
@@ -268,7 +276,12 @@ export function Overview() {
   const open = orders.filter((order) => order.status !== "delivered").length;
 
   return (
-    <Screen title="Início" description={formatLongDate(today)} actions={<SoundToggle />}>
+    <Screen
+      title="Início"
+      eyebrow={greeting(now)}
+      description={formatLongDate(today)}
+      actions={<SoundToggle />}
+    >
       {orders.length === 0 ? <FirstSteps /> : null}
 
       <Section title="Agora">

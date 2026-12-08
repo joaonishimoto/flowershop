@@ -1,16 +1,6 @@
 "use client";
 
-import {
-  ChevronsUpDown,
-  ClipboardList,
-  ExternalLink,
-  Flower2,
-  House,
-  Settings,
-  Truck,
-  Users,
-  Wallet,
-} from "lucide-react";
+import { ChevronsUpDown, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -22,25 +12,16 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/design-system/components/dropdown-menu";
-import { AppShell, NavFooterLink, type NavItem } from "@/features/shell/app-shell";
+import { AppShell, NavFooterLink } from "@/features/shell/app-shell";
 import { routes } from "@/lib/routes";
 
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
+import { navItems } from "./dashboard-nav";
 import { useNewOrderAlert } from "./new-order-alert";
 
 /** The screens used all day, which stay on the phone's bottom bar. */
 const mobileBar = [routes.dashboard, routes.dashboardOrders, routes.dashboardDeliveries];
-
-const navItems: NavItem[] = [
-  { href: routes.dashboard, label: "Início", icon: House, exact: true },
-  { href: routes.dashboardOrders, label: "Pedidos", icon: ClipboardList, section: "Dia a dia" },
-  { href: routes.dashboardDeliveries, label: "Entregas", icon: Truck, section: "Dia a dia" },
-  { href: routes.dashboardProducts, label: "Produtos", icon: Flower2, section: "Loja" },
-  { href: routes.dashboardCustomers, label: "Clientes", icon: Users, section: "Loja" },
-  { href: routes.dashboardCash, label: "Caixa", icon: Wallet, section: "Loja" },
-  { href: routes.dashboardSettings, label: "Configurações", icon: Settings, section: "Loja" },
-];
 
 function StoreSwitcher() {
   const { stores, store } = useDashboard();
