@@ -1,9 +1,8 @@
-import type { Metadata } from "next";
+import { redirect } from "next/navigation";
 
-import { ProductionScreen } from "@/features/dashboard/production-screen";
+import { routes } from "@/lib/routes";
 
-export const metadata: Metadata = { title: "Bancada" };
-
+/** The bench became a view inside Pedidos; old links and bookmarks still land on it. */
 export default function ProductionPage() {
-  return <ProductionScreen />;
+  redirect(routes.dashboardBench);
 }

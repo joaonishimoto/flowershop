@@ -1,6 +1,6 @@
 "use client";
 
-import { ClipboardList, Flower2, House, Scissors, Users } from "lucide-react";
+import { ClipboardList, Flower2, House, Truck, Users } from "lucide-react";
 
 import { Nav } from "@/features/shell/app-shell";
 
@@ -19,7 +19,7 @@ export function NavSectionsDemo() {
             section: "Dia a dia",
             count: { value: 3, label: "novos" },
           },
-          { href: "#bancada", label: "Bancada", icon: Scissors, section: "Dia a dia" },
+          { href: "#entregas", label: "Entregas", icon: Truck, section: "Dia a dia" },
           { href: "#produtos", label: "Produtos", icon: Flower2, section: "Loja" },
           { href: "#clientes", label: "Clientes", icon: Users, section: "Loja" },
         ]}

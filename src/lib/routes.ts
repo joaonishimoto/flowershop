@@ -6,6 +6,7 @@ export const routes = {
   dashboard: "/painel",
   dashboardOrders: "/painel/pedidos",
   dashboardProduction: "/painel/producao",
+  dashboardBench: "/painel/pedidos?ver=bancada",
   dashboardDeliveries: "/painel/entregas",
   dashboardProducts: "/painel/produtos",
   dashboardCustomers: "/painel/clientes",

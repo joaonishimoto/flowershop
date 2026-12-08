@@ -10,6 +10,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/design-system/components/dropdown-menu";
+import { ItemPhoto } from "@/design-system/components/item-photo";
 import { WhatsAppIcon } from "@/design-system/components/icons";
 import { toast } from "@/design-system/components/toast";
 import { cn } from "@/lib/cn";
@@ -22,6 +23,7 @@ import { defaultOrderCardStyle, useDashboardStore, type OrderCardStyle } from ".
 import { momentFor, orderMessage } from "./messages";
 import { advanceLabelFor, advanceShortLabelFor } from "./metrics";
 import { useAdvanceOrder } from "./order-actions";
+import { useItemPhoto } from "./use-item-photo";
 import { useMessageTemplates } from "./use-messages";
 
 /** Items of an order in one line: "2× Buquê Primavera +1". */
@@ -110,6 +112,8 @@ export type CardFace = {
   price: string;
   unpaid: boolean;
   hasCardMessage: boolean;
+  /** Small photo of the first item, beside the title. */
+  photo?: React.ReactNode;
   /** Top right: drag handle and menu. */
   tools?: React.ReactNode;
   /** The words of the next step; null when the order has none. */
@@ -136,6 +140,17 @@ function Press({
     </button>
   );
 }
+
+/** Photo and title side by side; without a photo, the title alone. */
+const Headline = ({ face, className }: { face: CardFace; className?: string }) =>
+  face.photo ? (
+    <span className={cn("flex items-center gap-2.5", className)}>
+      {face.photo}
+      <Title face={face} className="min-w-0" />
+    </span>
+  ) : (
+    <Title face={face} className={className} />
+  );
 
 const Title = ({ face, className }: { face: CardFace; className?: string }) => (
   <Press
@@ -210,7 +225,7 @@ function TagFace({ face }: { face: CardFace }) {
           </span>
           <span className="ml-auto flex shrink-0 items-center gap-1">{face.tools}</span>
         </div>
-        <Title face={face} />
+        <Headline face={face} />
         <span className="flex items-center gap-1.5 text-text-muted">
           <Way className="size-3.5 shrink-0" aria-hidden />
           <span className="sr-only">{face.pickup ? "Retirada: " : "Entrega: "}</span>
@@ -255,7 +270,7 @@ function PetalFace({ face }: { face: CardFace }) {
         </span>
         <span className="ml-auto flex shrink-0 items-center gap-1">{face.tools}</span>
       </div>
-      <Title face={face} className="relative" />
+      <Headline face={face} className="relative" />
       <div className="relative flex items-end gap-2">
         <span className="flex min-w-0 flex-1 flex-col text-text-muted">
           <span className="flex items-center gap-1.5">
@@ -308,6 +323,7 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
 export function OrderCardBody({ order, now, onOpen, handle }: OrderCardProps) {
   const advance = useAdvanceOrder();
   const style = useOrderCardStyle();
+  const photoOf = useItemPhoto();
   const pickup = order.fulfillment === "pickup";
   const [first, ...rest] = order.items;
 
@@ -324,6 +340,7 @@ export function OrderCardBody({ order, now, onOpen, handle }: OrderCardProps) {
         price: formatPrice(order.total),
         unpaid: order.paid === false,
         hasCardMessage: Boolean(order.cardMessage),
+        photo: <ItemPhoto image={photoOf(first.productId)} size="sm" />,
         tools: (
           <>
             {handle}
