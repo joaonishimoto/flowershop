@@ -79,7 +79,8 @@ function DraggableCard(props: CardProps) {
             {...listeners}
             type="button"
             aria-label={`Mover o pedido ${order.number}`}
-            className="flex size-8 items-center justify-center rounded-md text-text-muted focus-ring hover:text-text"
+            // No icon: the whole card drags. This stays for the keyboard and shows only when focused.
+            className="sr-only items-center justify-center rounded-md text-text-muted focus-ring focus-visible:not-sr-only focus-visible:flex focus-visible:size-8"
           >
             <GripVertical className="size-3.5" aria-hidden />
           </button>
