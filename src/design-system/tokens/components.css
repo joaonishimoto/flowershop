@@ -78,6 +78,9 @@
     calc(100dvh - var(--p-space-unit) * 52)
   );
   --c-map-pin-border: var(--p-border-2);
+  /* Softens the OpenStreetMap tiles so the pins stand out: grey in light mode, dark in dark mode. */
+  --c-map-tile-filter: grayscale(1) contrast(0.9) brightness(1.04);
+  --c-map-tile-filter-dark: grayscale(1) invert(1) contrast(0.85) brightness(0.9);
 
   --c-chip-height: calc(var(--p-space-unit) * 9.5);
 

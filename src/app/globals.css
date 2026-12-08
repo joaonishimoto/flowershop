@@ -125,6 +125,15 @@
   color: var(--s-color-text-muted);
 }
 
+/* The base map, softened so only the shop and the deliveries stand out. */
+.delivery-map .leaflet-tile-pane {
+  filter: var(--c-map-tile-filter);
+}
+
+:root[data-mode="dark"] .delivery-map .leaflet-tile-pane {
+  filter: var(--c-map-tile-filter-dark);
+}
+
 .delivery-map .leaflet-bar a {
   background: var(--s-color-surface-raised);
   color: var(--s-color-text);

@@ -9,7 +9,6 @@ import { useEffect, useRef, useState } from "react";
 
 import type { Store } from "@/data/schemas/store";
 import { buttonVariants } from "@/design-system/components/button";
-import { useMode } from "@/design-system/mode";
 import { addressLine, geocode, searchesFor, type Point } from "@/lib/geocode";
 import { cn } from "@/lib/cn";
 import { routes } from "@/lib/routes";
@@ -93,9 +92,7 @@ export function DeliveriesMap({
 }: DeliveriesMapProps) {
   const markers = useRef(new Map<string, Marker>());
   const fitAll = useRef<() => void>(() => {});
-  const mode = useMode();
   const tiles = useRef<TileLayer | null>(null);
-  const tileMode = useRef<string | null>(null);
   const select = useRef(onSelect);
   useEffect(() => {
     select.current = onSelect;
@@ -166,21 +163,14 @@ export function DeliveriesMap({
           attributionControl: true,
         });
       }
-      // A clean base map (CARTO Positron / Dark Matter, free, no key): streets and
-      // a few names, no shops or points of interest, so only the shop and the
-      // deliveries stand out. It follows the panel's light or dark mode.
-      if (tileMode.current !== mode) {
-        tiles.current?.remove();
-        tiles.current = L.tileLayer(
-          `https://{s}.basemaps.cartocdn.com/${mode === "dark" ? "dark_all" : "light_all"}/{z}/{x}/{y}{r}.png`,
-          {
-            maxZoom: 19,
-            subdomains: "abcd",
-            attribution:
-              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-          },
-        ).addTo(map.current);
-        tileMode.current = mode;
+      // OpenStreetMap's own tiles: free and with no key. The panel softens them
+      // with a CSS filter (grey in light mode, dark in dark mode) so that only
+      // the shop and the deliveries stand out.
+      if (!tiles.current) {
+        tiles.current = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+          maxZoom: 19,
+          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+        }).addTo(map.current);
       }
       const current = map.current;
       current.eachLayer((layer) => {
@@ -229,7 +219,7 @@ export function DeliveriesMap({
     return () => {
       live = false;
     };
-  }, [found, store.name, address, mode]);
+  }, [found, store.name, address]);
 
   // The stop picked in the list: raise its pin, open its card and bring it into view.
   useEffect(() => {
