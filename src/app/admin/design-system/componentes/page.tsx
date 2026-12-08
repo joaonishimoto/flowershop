@@ -35,6 +35,11 @@ import {
   OrderCardDemo,
   DrawerPartsDemo,
   MoneyDialogDemo,
+  MoneyRowsDemo,
+  StatTilesDemo,
+  ColumnChartDemo,
+  SegmentBarDemo,
+  BarListDemo,
 } from "@/design-system/docs/demos";
 import { NavSectionsDemo } from "@/design-system/docs/nav-demo";
 import { Demo, Section, SectionNav } from "@/design-system/docs/parts";
@@ -67,6 +72,7 @@ const sections = [
   { id: "pedidos", label: "Pedidos" },
   { id: "cabecalho", label: "Cabeçalho do painel" },
   { id: "catalogo", label: "Catálogo do painel" },
+  { id: "dinheiro", label: "Dinheiro e gráficos" },
 ] as const;
 
 export default function ComponentsPage() {
@@ -87,9 +93,13 @@ export default function ComponentsPage() {
           title="Ações e estados"
           lead="Uma ação principal por tela. O resto é secundário ou discreto."
         >
-          <Demo title="Botão">
+          <Demo
+            title="Botão"
+            note="accent usa a segunda cor da marca, para a ação que espelha a principal: no Caixa, Saída (rosa) ao lado de Entrada (verde)."
+          >
             <div className="flex flex-wrap items-center gap-3">
               <Button>Primário</Button>
+              <Button variant="accent">Acento</Button>
               <Button variant="secondary">Secundário</Button>
               <Button variant="ghost">Discreto</Button>
               <Button variant="outline">Contorno</Button>
@@ -420,7 +430,7 @@ export default function ComponentsPage() {
             </Demo>
             <Demo
               title="Barra lateral em seções"
-              note="Cada item pode dizer a que seção pertence (section). Itens vizinhos da mesma seção ficam juntos sob um título pequeno e apagado; item sem seção, como Início, fica solto no topo. No painel: Dia a dia (Pedidos, Entregas; a Bancada é uma visão dentro de Pedidos) e Loja (Produtos, Clientes, Caixa, Configurações). O espaço entre seções é --c-nav-section-gap. A barra de baixo do celular não muda."
+              note="Cada item pode dizer a que seção pertence (section). Itens vizinhos da mesma seção ficam juntos sob um título pequeno e apagado; item sem seção, como Início, fica solto no topo. No painel: Dia a dia (Pedidos, Entregas; a Bancada é uma visão dentro de Pedidos), Finanças (Caixa para a operação do dia, Financeiro para a análise) e Loja (Produtos, Clientes, Configurações). O espaço entre seções é --c-nav-section-gap. A barra de baixo do celular não muda."
             >
               <NavSectionsDemo />
             </Demo>
@@ -515,6 +525,43 @@ export default function ComponentsPage() {
             note="Grade fluida: cabem quantos cartões der com largura mínima --c-catalog-card-min-width, e texto e espaçamento acompanham a largura do cartão (cqi), então tudo diminui junto. Estrela de mais vendido no canto superior esquerdo e menu de ações no direito. Foto na proporção da vitrine. À venda, volta amanhã, sem foto, adicional sem botão de venda e o cartão de novo item. Medidas em --c-product-* e --c-catalog-*."
           >
             <CatalogCardsDemo />
+          </Demo>
+        </Section>
+
+        <Section
+          id="dinheiro"
+          title="Dinheiro e gráficos"
+          lead="Caixa e Financeiro falam a mesma língua: o que entra é verde, o que sai é rosa, em toda loja e nos dois modos. Os gráficos seguem regras fixas: barras finas com ponta arredondada, grade de linha fina, legenda quando há mais de uma série, dica ao passar o mouse ou focar e os mesmos números numa tabela."
+        >
+          <Demo
+            title="Cores do dinheiro"
+            note="--s-color-money-in (verde) e --s-color-money-out (rosa), com versões suaves (-subtle) para o fundo da marca redonda. Categorias de gráfico em ordem fixa: --s-color-chart-1 (Pix, verde), chart-2 (Cartão, violeta), chart-3 (Dinheiro, rosa). As três foram conferidas para daltonismo no claro (fundo branco) e no escuro (--p-neutral-900). O texto nunca usa a cor do dado: o valor fica na cor do texto e a cor vai na marca ao lado."
+          >
+            <MoneyRowsDemo />
+          </Demo>
+          <Demo
+            title="Número com comparação"
+            note="StatTile: rótulo, valor e a variação contra o período anterior. goodWhen diz qual direção é boa notícia (Saídas caindo fica verde). mark põe o quadradinho da cor do lado do dinheiro. O número principal da tela, um só, usa --c-hero-figure-size."
+          >
+            <StatTilesDemo />
+          </Demo>
+          <Demo
+            title="Colunas por dia"
+            note="ColumnChart: uma ou mais séries lado a lado, coluna de no máximo --c-chart-bar-max, ponta com --c-chart-bar-radius, vão de --c-chart-gap, altura --c-chart-height. Eixo em valores redondos (niceCeiling). Cada dia é focável e mostra a dica; Ver em tabela abre os números."
+          >
+            <ColumnChartDemo />
+          </Demo>
+          <Demo
+            title="Partes de um todo"
+            note="SegmentBar com SliceLegend: a barra só mostra as proporções (altura --c-segment-bar-height, ou thin com --c-segment-bar-height-thin) e a lista ao lado dá nome, porcentagem e valor, que leem igual no claro e no escuro."
+          >
+            <SegmentBarDemo />
+          </Demo>
+          <Demo
+            title="Ranking"
+            note="BarList: nome em cima, valor na ponta e uma barra fina (--c-bar-list-height) proporcional ao maior. Verde para o que vendeu, rosa para para onde foi o dinheiro."
+          >
+            <BarListDemo />
           </Demo>
         </Section>
       </div>

@@ -36,6 +36,14 @@
   --p-blue-700: #1d5bb8;
   --p-blue-900: #14253f;
 
+  /* Money charts: checked for colour-blind separation on white and on the dark surface */
+  --p-chart-green-600: #0b8a42;
+  --p-chart-green-400: #26b86a;
+  --p-chart-violet-600: #5b5bd6;
+  --p-chart-violet-400: #8b8bff;
+  --p-chart-pink-500: #f0479a;
+  --p-chart-pink-400: #e84d96;
+
   /* Messaging green, for every "talk to the shop" action */
   --p-whatsapp-400: #58c98a;
   --p-whatsapp-600: #1b7d45;

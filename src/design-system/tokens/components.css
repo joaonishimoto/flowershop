@@ -72,6 +72,20 @@
   --c-showcase-picker-height: calc(var(--p-space-unit) * 72);
   /* Width of the showcase form's choices, so they don't stretch across the modal. */
   --c-showcase-segmented-width: calc(var(--p-space-unit) * 100);
+  /* Charts: thin columns that never fill their slot, 4px rounded tips, 2px gaps */
+  --c-chart-height: calc(var(--p-space-unit) * 48);
+  --c-chart-bar-max: calc(var(--p-space-unit) * 6);
+  --c-chart-bar-radius: var(--p-radius-sm);
+  --c-chart-gap: var(--p-border-2);
+  /* Track of a horizontal bar in a ranked list */
+  --c-bar-list-height: calc(var(--p-space-unit) * 2);
+  /* One whole split in parts: tall with its shares inside, thin as a meter */
+  --c-segment-bar-height: calc(var(--p-space-unit) * 7);
+  --c-segment-bar-height-thin: calc(var(--p-space-unit) * 2);
+  /* The one number a money screen leads with */
+  --c-hero-figure-size: clamp(var(--p-font-size-4xl), 6vw, var(--p-font-size-5xl));
+  /* Round mark of a money line: arrow in, arrow out */
+  --c-money-mark-size: calc(var(--p-space-unit) * 8);
   --c-menu-min-width: calc(var(--p-space-unit) * 44);
   --c-textarea-min-height: calc(var(--p-space-unit) * 24);
   --c-day-chip-width: calc(var(--p-space-unit) * 16);

@@ -74,7 +74,15 @@ export type StoreEdit = {
 export type FirstSteps = { storefrontOpened?: boolean; linkShared?: boolean };
 type Register = { openedAt: string; openingAmount: number } | null;
 /** How the last day ended: what the drawer should hold against what was counted. */
-export type Closing = { closedAt: string; expectedCash: number; countedCash: number };
+export type Closing = {
+  closedAt: string;
+  expectedCash: number;
+  countedCash: number;
+  /** When the register was opened, and what came in and went out until it closed. */
+  openedAt?: string;
+  totalIn?: number;
+  totalOut?: number;
+};
 
 type DashboardState = {
   /** Which store the dashboard is showing. A real login will decide this. */
@@ -99,6 +107,10 @@ type DashboardState = {
   registers: Record<string, Register>;
   /** The last time each store closed its register, by store id. */
   closings: Record<string, Closing>;
+  /** Every closing, newest first, by store id. */
+  closingHistory: Record<string, Closing[]>;
+  /** When the shop marked each order as paid here, by order id. */
+  paidTimes: Record<string, string>;
   themeDrafts: Record<string, ThemeDraft>;
   deliveryEdits: Record<string, DeliveryEdit>;
   /** The extras each shop sells, when it changed the list, by store id. */
@@ -120,6 +132,8 @@ type DashboardState = {
   setStoreId: (storeId: string) => void;
   setOrderStatus: (orderId: string, status: OrderStatus) => void;
   markOrderPaid: (orderId: string) => void;
+  /** Writes down when an order placed on the storefront was paid. */
+  notePaid: (orderId: string) => void;
   recordStep: (orderId: string, status: OrderStatus) => void;
   cancelOrder: (orderId: string, reason: string) => void;
   /** Puts a cancelled order back in the queue. */
@@ -166,6 +180,8 @@ export const useDashboardStore = create<DashboardState>()(
       cashEntries: [],
       registers: {},
       closings: {},
+      closingHistory: {},
+      paidTimes: {},
       themeDrafts: {},
       deliveryEdits: {},
       addOnEdits: {},
@@ -194,7 +210,14 @@ export const useDashboardStore = create<DashboardState>()(
       setOrderStatus: (orderId, status) =>
         set((state) => ({ statusOverrides: { ...state.statusOverrides, [orderId]: status } })),
       markOrderPaid: (orderId) =>
-        set((state) => ({ paidOverrides: { ...state.paidOverrides, [orderId]: true } })),
+        set((state) => ({
+          paidOverrides: { ...state.paidOverrides, [orderId]: true },
+          paidTimes: { ...state.paidTimes, [orderId]: new Date().toISOString() },
+        })),
+      notePaid: (orderId) =>
+        set((state) => ({
+          paidTimes: { ...state.paidTimes, [orderId]: new Date().toISOString() },
+        })),
       recordStep: (orderId, status) =>
         set((state) => ({
           stepTimes: {
@@ -261,15 +284,24 @@ export const useDashboardStore = create<DashboardState>()(
             [storeId]: { openedAt: new Date().toISOString(), openingAmount },
           },
         })),
+      // The lines stay, so the finance screen can count what was spent; the
+      // register screen only shows those written since it was opened.
       closeRegister: (storeId, closing) =>
-        set((state) => ({
-          registers: { ...state.registers, [storeId]: null },
-          closings: {
-            ...state.closings,
-            [storeId]: { ...closing, closedAt: new Date().toISOString() },
-          },
-          cashEntries: state.cashEntries.filter((entry) => entry.storeId !== storeId),
-        })),
+        set((state) => {
+          const done = {
+            ...closing,
+            openedAt: state.registers[storeId]?.openedAt,
+            closedAt: new Date().toISOString(),
+          };
+          return {
+            registers: { ...state.registers, [storeId]: null },
+            closings: { ...state.closings, [storeId]: done },
+            closingHistory: {
+              ...state.closingHistory,
+              [storeId]: [done, ...(state.closingHistory[storeId] ?? [])].slice(0, 60),
+            },
+          };
+        }),
       saveThemeDraft: (storeId, draft) =>
         set((state) => ({ themeDrafts: { ...state.themeDrafts, [storeId]: draft } })),
       resetThemeDraft: (storeId) =>
