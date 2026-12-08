@@ -1,14 +1,15 @@
 "use client";
 
-import "leaflet/dist/leaflet.css";
+import "maplibre-gl/dist/maplibre-gl.css";
 
-import type { Map as LeafletMap, Marker, TileLayer } from "leaflet";
+import type { Map as MapLibreMap, Marker } from "maplibre-gl";
 import { LocateFixed, MapPinOff, Minus, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import type { Store } from "@/data/schemas/store";
 import { buttonVariants } from "@/design-system/components/button";
+import { useMode } from "@/design-system/mode";
 import { addressLine, geocode, searchesFor, type Point } from "@/lib/geocode";
 import { cn } from "@/lib/cn";
 import { routes } from "@/lib/routes";
@@ -27,24 +28,53 @@ export type MapStop = {
 
 type Located = { stop: MapStop; point: Point };
 
-// Pins that land on the same spot (same district, street not found) are spread in a small circle.
+// Pins closer than this (in degrees, about 150 m) would cover each other.
+const TOO_CLOSE = 0.0015;
+
+/**
+ * Pins that land on the same spot (same district, street not found) are moved
+ * out in a small spiral, so every pin can be seen.
+ */
 function spread(located: Located[]): Located[] {
-  const seen = new Map<string, number>();
+  const placed: Point[] = [];
   return located.map((item) => {
-    const key = `${item.point.lat.toFixed(4)},${item.point.lng.toFixed(4)}`;
-    const turn = seen.get(key) ?? 0;
-    seen.set(key, turn + 1);
-    if (turn === 0) return item;
-    const angle = turn * 2.4;
-    const radius = 0.0012 * Math.sqrt(turn);
-    return {
-      ...item,
-      point: {
+    let point = item.point;
+    for (let turn = 1; placed.some((other) => near(other, point)) && turn < 40; turn += 1) {
+      const angle = turn * 2.4;
+      const radius = 0.0018 * Math.sqrt(turn);
+      point = {
         lat: item.point.lat + radius * Math.sin(angle),
         lng: item.point.lng + radius * Math.cos(angle),
-      },
-    };
+      };
+    }
+    placed.push(point);
+    return { ...item, point };
   });
+}
+
+// About 400 m: closer than this to the shop, a stop's pin is shifted aside.
+const SHOP_RADIUS = 0.004;
+const SIDE_OFFSET: [number, number] = [30, -26];
+const nearShop = (a: Point, shop: Point) =>
+  Math.abs(a.lat - shop.lat) < SHOP_RADIUS && Math.abs(a.lng - shop.lng) < SHOP_RADIUS;
+
+const near = (a: Point, b: Point) =>
+  Math.abs(a.lat - b.lat) < TOO_CLOSE && Math.abs(a.lng - b.lng) < TOO_CLOSE;
+
+/**
+ * The same base map as NishiStack's: OpenFreeMap's vector tiles (free, no key,
+ * OpenStreetMap data), in a clean style with streets and few labels.
+ */
+const MAP_STYLE = {
+  light: "https://tiles.openfreemap.org/styles/positron",
+  dark: "https://tiles.openfreemap.org/styles/dark",
+};
+
+/** MapLibre, loaded only when the map opens; its worker is served from /public. */
+async function loadMapLibre() {
+  const lib = await import("maplibre-gl");
+  lib.setWorkerUrl("/maplibre-gl-worker.mjs");
+  return lib;
 }
 
 const escape = (text: string) =>
@@ -54,7 +84,7 @@ const escape = (text: string) =>
       ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char] ?? char,
   );
 
-// Lucide's Store and Flower2 drawings, as text: Leaflet's pins are plain HTML.
+// Lucide's Store and Flower2 drawings, as text: the map's pins are plain HTML.
 const svg = (body: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 const storeSvg = svg(
@@ -64,6 +94,16 @@ const flowerSvg = svg(
   '<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/><circle cx="12" cy="8" r="2"/><path d="M12 10v12"/><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5"/><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5"/>',
 );
 const storePin = `<span class="delivery-pin delivery-pin-store">${storeSvg}</span>`;
+
+/** A pin's element. MapLibre moves this wrapper; the pin inside can grow when picked. */
+function pinElement(html: string, label: string): HTMLElement {
+  const wrapper = document.createElement("button");
+  wrapper.type = "button";
+  wrapper.className = "delivery-pin-anchor";
+  wrapper.setAttribute("aria-label", label);
+  wrapper.innerHTML = html;
+  return wrapper;
+}
 const flowerPin = (done: boolean, number?: number) =>
   `<span class="delivery-pin ${done ? "delivery-pin-done" : "delivery-pin-flower"}">${flowerSvg}${
     number ? `<span class="delivery-pin-number">${number}</span>` : ""
@@ -92,7 +132,7 @@ export function DeliveriesMap({
 }: DeliveriesMapProps) {
   const markers = useRef(new Map<string, Marker>());
   const fitAll = useRef<() => void>(() => {});
-  const tiles = useRef<TileLayer | null>(null);
+  const mode = useMode();
   const select = useRef(onSelect);
   useEffect(() => {
     select.current = onSelect;
@@ -142,100 +182,123 @@ export function DeliveriesMap({
   }, [address, stopsKey]);
 
   // Draws the map once, then redraws the pins as addresses are found.
-  const map = useRef<LeafletMap | null>(null);
+  const map = useRef<MapLibreMap | null>(null);
+  const lib = useRef<typeof import("maplibre-gl") | null>(null);
+  const shopMarker = useRef<Marker | null>(null);
+  const [ready, setReady] = useState(false);
+  const initialMode = useRef(mode);
+
   useEffect(() => {
-    if (!found?.shop || !element.current) return;
+    if (!found?.shop || !element.current || map.current) return;
     let live = true;
     (async () => {
-      const L = await import("leaflet");
+      const maplibre = await loadMapLibre();
       if (!live || !element.current) return;
-      if (!map.current) {
-        map.current = L.map(element.current, {
-          // Smooth zoom: half steps, with the wheel, a pinch or the buttons over the map.
-          zoomControl: false,
-          scrollWheelZoom: true,
-          wheelPxPerZoomLevel: 90,
-          wheelDebounceTime: 20,
-          zoomSnap: 0.25,
-          zoomDelta: 0.5,
-          touchZoom: true,
-          bounceAtZoomLimits: false,
-          attributionControl: true,
-        });
-      }
-      // OpenStreetMap's own tiles: free and with no key. The panel softens them
-      // with a CSS filter (grey in light mode, dark in dark mode) so that only
-      // the shop and the deliveries stand out.
-      if (!tiles.current) {
-        tiles.current = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        }).addTo(map.current);
-      }
-      const current = map.current;
-      current.eachLayer((layer) => {
-        if (layer instanceof L.Marker) layer.remove();
+      lib.current = maplibre;
+      const created = new maplibre.Map({
+        container: element.current,
+        style: MAP_STYLE[initialMode.current],
+        center: [found.shop!.lng, found.shop!.lat],
+        zoom: 13,
+        attributionControl: { compact: true },
+        dragRotate: false,
+        pitchWithRotate: false,
+        cooperativeGestures: false,
       });
-      markers.current.clear();
-      const icon = (html: string) =>
-        L.divIcon({
-          html,
-          className: "delivery-pin-anchor",
-          iconSize: undefined,
-          popupAnchor: [0, -16],
-        });
-      const shop = found.shop!;
-      L.marker([shop.lat, shop.lng], {
-        icon: icon(storePin),
-        zIndexOffset: 1000,
-        title: store.name,
-      })
-        .bindPopup(
-          `<strong>${escape(store.name)}</strong><br>${escape(address ? addressLine(address) : "")}`,
-        )
-        .addTo(current);
-      const pins = spread(found.located);
-      for (const { stop, point } of pins) {
-        const marker = L.marker([point.lat, point.lng], {
-          icon: icon(flowerPin(stop.done, stop.number)),
-          title: stop.title,
-        })
-          .bindPopup(`<strong>${escape(stop.title)}</strong><br>${escape(stop.detail)}`)
-          .on("click", () => select.current?.(stop.id))
-          .addTo(current);
-        markers.current.set(stop.id, marker);
-      }
-      const all = [shop, ...pins.map((pin) => pin.point)];
-      fitAll.current = () => {
-        if (all.length === 1) current.setView([shop.lat, shop.lng], 15);
-        else
-          current.fitBounds(L.latLngBounds(all.map((p) => [p.lat, p.lng])), {
-            padding: [40, 40],
-            maxZoom: 15,
-          });
-      };
-      fitAll.current();
+      created.touchZoomRotate.disableRotation();
+      created.keyboard.disableRotation();
+      map.current = created;
+      setReady(true);
     })();
     return () => {
       live = false;
     };
-  }, [found, store.name, address]);
+  }, [found]);
+
+  // The base map follows the panel's light or dark mode.
+  useEffect(() => {
+    if (ready && initialMode.current !== mode) {
+      map.current?.setStyle(MAP_STYLE[mode]);
+      initialMode.current = mode;
+    }
+  }, [mode, ready]);
+
+  // The pins: the shop, then each delivery found so far.
+  useEffect(() => {
+    const current = map.current;
+    const maplibre = lib.current;
+    if (!ready || !current || !maplibre || !found?.shop) return;
+    const shop = found.shop;
+    shopMarker.current?.remove();
+    const shopElement = pinElement(storePin, store.name);
+    // The shop sits under the deliveries, so a stop next door is never hidden.
+    shopElement.style.zIndex = "0";
+    shopMarker.current = new maplibre.Marker({ element: shopElement })
+      .setLngLat([shop.lng, shop.lat])
+      .setPopup(
+        new maplibre.Popup({ offset: 22, closeButton: false, className: "delivery-popup" }).setHTML(
+          `<strong>${escape(store.name)}</strong><br>${escape(address ? addressLine(address) : "")}`,
+        ),
+      )
+      .addTo(current);
+
+    markers.current.forEach((marker) => marker.remove());
+    markers.current.clear();
+    const pins = spread(found.located);
+    for (const { stop, point } of pins) {
+      const element = pinElement(flowerPin(stop.done, stop.number), stop.title);
+      element.style.zIndex = "1";
+      element.addEventListener("click", () => select.current?.(stop.id));
+      // A stop next to the shop is drawn a little to the side, at any zoom, so
+      // the two pins never cover each other.
+      const besideShop = nearShop(point, shop);
+      const marker = new maplibre.Marker({ element, offset: besideShop ? SIDE_OFFSET : [0, 0] })
+        .setLngLat([point.lng, point.lat])
+        .setPopup(
+          new maplibre.Popup({
+            offset: 22,
+            closeButton: false,
+            className: "delivery-popup",
+          }).setHTML(`<strong>${escape(stop.title)}</strong><br>${escape(stop.detail)}`),
+        )
+        .addTo(current);
+      markers.current.set(stop.id, marker);
+    }
+
+    const all = [shop, ...pins.map((pin) => pin.point)];
+    fitAll.current = () => {
+      if (all.length === 1) {
+        current.easeTo({ center: [shop.lng, shop.lat], zoom: 15 });
+        return;
+      }
+      const bounds = new maplibre.LngLatBounds();
+      for (const point of all) bounds.extend([point.lng, point.lat]);
+      current.fitBounds(bounds, { padding: 56, maxZoom: 15, duration: 600 });
+    };
+    fitAll.current();
+  }, [ready, found, store.name, address]);
 
   // The stop picked in the list: raise its pin, open its card and bring it into view.
   useEffect(() => {
     for (const [id, marker] of markers.current) {
       const picked = id === selectedId;
-      marker.getElement()?.classList.toggle("is-selected", picked);
-      marker.setZIndexOffset(picked ? 2000 : 0);
+      const element = marker.getElement();
+      element.classList.toggle("is-selected", picked);
+      element.style.zIndex = picked ? "2" : "1";
+      const popup = marker.getPopup();
       if (picked) {
-        marker.openPopup();
-        map.current?.panTo(marker.getLatLng());
+        if (popup && !popup.isOpen()) marker.togglePopup();
+        map.current?.easeTo({ center: marker.getLngLat(), duration: 500 });
+      } else if (popup?.isOpen()) {
+        marker.togglePopup();
       }
     }
-  }, [selectedId, found]);
+  }, [selectedId, found, ready]);
 
   useEffect(
     () => () => {
+      markers.current.forEach((marker) => marker.remove());
+      shopMarker.current?.remove();
       map.current?.remove();
       map.current = null;
     },
@@ -279,7 +342,7 @@ export function DeliveriesMap({
               <button
                 type="button"
                 aria-label="Aproximar"
-                onClick={() => map.current?.zoomIn(1)}
+                onClick={() => map.current?.zoomIn()}
                 className={mapButton}
               >
                 <Plus aria-hidden />
@@ -287,7 +350,7 @@ export function DeliveriesMap({
               <button
                 type="button"
                 aria-label="Afastar"
-                onClick={() => map.current?.zoomOut(1)}
+                onClick={() => map.current?.zoomOut()}
                 className={cn(mapButton, "border-t border-border")}
               >
                 <Minus aria-hidden />

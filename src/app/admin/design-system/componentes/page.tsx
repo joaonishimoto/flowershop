@@ -338,7 +338,7 @@ export default function ComponentsPage() {
         >
           <Demo
             title="Pinos do mapa de entregas"
-            note="Mapa Leaflet + OpenStreetMap nas Entregas. Loja na cor da marca, entrega a fazer na cor de apoio com o número da parada, entregue apagado; a parada escolhida na lista cresce e ganha contorno. A lista ao lado do mapa abre em A entregar e alterna só com Entregues, sem Todas. Zoom suave (roda, pinça) e botões próprios: aproximar, afastar e centralizar. Mapa base do OpenStreetMap (gratuito, sem chave) atenuado em cinza no claro e escurecido no escuro. Tokens: --c-map-pin-size, --c-map-height, --c-map-height-lg, --c-map-tile-filter, --c-map-tile-filter-dark; na visão de mapa das Entregas, --c-deliveries-list-width e --c-deliveries-map-height."
+            note="Mapa MapLibre + OpenFreeMap nas Entregas, igual ao da NishiStack. Loja na cor da marca, entrega a fazer na cor de apoio com o número da parada, entregue apagado; a parada escolhida na lista cresce e ganha contorno. A lista ao lado do mapa abre em A entregar e alterna só com Entregues, sem Todas. Zoom suave (roda, pinça) e botões próprios: aproximar, afastar e centralizar. Fundo limpo (Positron no claro, Dark no escuro), gratuito e sem chave. Pinos perto demais da loja ou entre si são afastados. Tokens: --c-map-pin-size, --c-map-height, --c-map-height-lg; na visão de mapa das Entregas, --c-deliveries-list-width e --c-deliveries-map-height."
           >
             <div className="flex items-center gap-10 p-4">
               {(
@@ -349,8 +349,8 @@ export default function ComponentsPage() {
                 ] as const
               ).map(([tone, label, Icon]) => (
                 <div key={tone} className="flex flex-col items-center gap-3">
-                  <span className="relative size-(--c-map-pin-size)">
-                    <span className={`delivery-pin ${tone} absolute top-1/2 left-1/2`}>
+                  <span className="flex size-(--c-map-pin-size) items-center justify-center">
+                    <span className={`delivery-pin ${tone}`}>
                       <Icon aria-hidden />
                       {tone === "delivery-pin-flower" ? (
                         <span className="delivery-pin-number">3</span>

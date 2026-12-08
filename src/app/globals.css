@@ -61,27 +61,30 @@
   color: CanvasText;
 }
 
-/* Delivery map (Leaflet + OpenStreetMap). */
+/* Delivery map (MapLibre + OpenFreeMap). */
 .delivery-map {
   font-family: var(--s-font-body);
 }
 
-/* Leaflet places this empty box on the point; the pin is centred on it. */
+/* MapLibre moves this wrapper to the point; the pin inside is centred on it. */
 .delivery-pin-anchor {
-  background: none;
+  padding: 0;
   border: none;
+  background: none;
+  cursor: pointer;
 }
 
 .delivery-pin {
+  position: relative;
   display: flex;
   width: var(--c-map-pin-size);
   height: var(--c-map-pin-size);
-  transform: translate(-50%, -50%);
   align-items: center;
   justify-content: center;
   border: var(--c-map-pin-border) solid var(--s-color-surface);
   border-radius: var(--s-radius-full);
   box-shadow: var(--s-shadow-md);
+  transition: transform var(--s-duration-fast);
 }
 
 .delivery-pin svg {
@@ -104,49 +107,8 @@
   color: var(--s-color-text-muted);
 }
 
-.delivery-map .leaflet-popup-content-wrapper,
-.delivery-map .leaflet-popup-tip {
-  background: var(--s-color-surface-raised);
-  color: var(--s-color-text);
-  box-shadow: var(--s-shadow-lg);
-}
-
-.delivery-map .leaflet-popup-content {
-  font-size: var(--s-text-body-sm);
-  line-height: var(--s-leading-body);
-}
-
-.delivery-map .leaflet-control-attribution {
-  background: color-mix(in srgb, var(--s-color-surface) 85%, transparent);
-  color: var(--s-color-text-muted);
-}
-
-.delivery-map .leaflet-control-attribution a {
-  color: var(--s-color-text-muted);
-}
-
-/* The base map, softened so only the shop and the deliveries stand out. */
-.delivery-map .leaflet-tile-pane {
-  filter: var(--c-map-tile-filter);
-}
-
-:root[data-mode="dark"] .delivery-map .leaflet-tile-pane {
-  filter: var(--c-map-tile-filter-dark);
-}
-
-.delivery-map .leaflet-bar a {
-  background: var(--s-color-surface-raised);
-  color: var(--s-color-text);
-  border-color: var(--s-color-border);
-}
-
-.delivery-pin {
-  position: relative;
-  transition: transform var(--s-duration-fast);
-}
-
 .is-selected .delivery-pin {
-  transform: translate(-50%, -50%) scale(1.25);
+  transform: scale(1.25);
   outline: var(--c-map-pin-border) solid var(--s-color-accent-solid);
   outline-offset: var(--c-map-pin-border);
 }
@@ -167,4 +129,23 @@
   font-weight: 700;
   line-height: 1;
   box-shadow: var(--s-shadow-sm);
+}
+
+.delivery-popup .maplibregl-popup-content {
+  padding: calc(var(--p-space-unit) * 2.5) calc(var(--p-space-unit) * 3);
+  border-radius: var(--s-radius-md);
+  background: var(--s-color-surface-raised);
+  color: var(--s-color-text);
+  font-family: var(--s-font-body);
+  font-size: var(--s-text-body-sm);
+  line-height: var(--s-leading-body);
+  box-shadow: var(--s-shadow-lg);
+}
+
+.delivery-popup.maplibregl-popup-anchor-bottom .maplibregl-popup-tip {
+  border-top-color: var(--s-color-surface-raised);
+}
+
+.delivery-popup.maplibregl-popup-anchor-top .maplibregl-popup-tip {
+  border-bottom-color: var(--s-color-surface-raised);
 }

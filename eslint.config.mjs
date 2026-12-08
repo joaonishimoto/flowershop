@@ -31,7 +31,13 @@ const eslintConfig = defineConfig([
       "design-system/no-hardcoded-design-values": ["error", { allowPrimitives: true }],
     },
   },
-  globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts"]),
+  globalIgnores([
+    ".next/**",
+    "out/**",
+    "build/**",
+    "next-env.d.ts",
+    "public/maplibre-gl-worker.mjs",
+  ]),
 ]);
 
 export default eslintConfig;
