@@ -2,16 +2,20 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
+  ArrowDownLeft,
+  Ban,
   Copy,
   MoreHorizontal,
   Palette,
   Pencil,
+  Plus,
+  ShoppingBag,
   Store,
   Trash2,
   TriangleAlert,
   Truck,
 } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
@@ -19,6 +23,12 @@ import { orderCardStyles } from "@/features/dashboard/dashboard-store";
 import { OrderCardFace, orderCardClassName, type CardFace } from "@/features/dashboard/order-card";
 import type { DeliveryDay, DeliverySlot } from "@/data/schemas/order";
 import { Alert } from "@/design-system/components/alert";
+import { Badge } from "@/design-system/components/badge";
+import { ChoiceCards } from "@/design-system/components/choice-cards";
+import { Kbd } from "@/design-system/components/kbd";
+import { MoneyInput } from "@/design-system/components/money-input";
+import { StepHeading } from "@/design-system/components/step-heading";
+import { SwitchField } from "@/design-system/components/switch";
 import { Button } from "@/design-system/components/button";
 import { Checkbox } from "@/design-system/components/checkbox";
 import { Chip } from "@/design-system/components/chip";
@@ -50,6 +60,8 @@ import {
   DeliverySlotPicker,
   type DeliveryChoice,
 } from "@/features/storefront/delivery-slot-picker";
+import { FlowerArt } from "@/features/storefront/flower-art";
+import { FLIGHT_PHOTO, flyToCart, useFlightsInAir } from "@/features/storefront/fly-to-cart";
 import { formatPrice } from "@/lib/format";
 
 const recipientSchema = z.object({
@@ -130,13 +142,16 @@ export function OverlaysDemo() {
         <DialogContent
           title="Cancelar o pedido Nº 1042?"
           description="O cliente é avisado e o valor é devolvido. Esta ação não pode ser desfeita."
+          icon={<Ban />}
+          tone="danger"
+          footerNote="Não dá para desfazer."
           footer={
             <>
               <DialogClose asChild>
                 <Button variant="secondary">Manter pedido</Button>
               </DialogClose>
               <DialogClose asChild>
-                <Button>Cancelar pedido</Button>
+                <Button variant="danger">Cancelar pedido</Button>
               </DialogClose>
             </>
           }
@@ -436,5 +451,135 @@ export function OrderCardStylesDemo() {
         </div>
       ))}
     </div>
+  );
+}
+
+/** The photo flying to the cart, as in the storefront, with a cart of its own. */
+export function CartFlightDemo() {
+  const cart = useRef<HTMLSpanElement>(null);
+  const [count, setCount] = useState(0);
+  const inAir = useFlightsInAir();
+  const [shown, setShown] = useState(count);
+  if (inAir === 0 && shown !== count) setShown(count);
+
+  return (
+    <div className="flex items-end justify-between gap-6 rounded-lg border border-border bg-surface p-4">
+      <div className="flex items-center gap-4">
+        <span
+          {...{ [FLIGHT_PHOTO]: "" }}
+          className="relative block aspect-4/5 w-24 overflow-hidden rounded-md bg-surface-sunken"
+        >
+          <FlowerArt seed="demo-voo" />
+        </span>
+        <Button
+          size="sm"
+          onClick={(event) => {
+            flyToCart(event.currentTarget, cart.current);
+            setCount((value) => value + 1);
+          }}
+        >
+          <Plus aria-hidden />
+          Adicionar à cesta
+        </Button>
+      </div>
+      <span
+        ref={cart}
+        className="relative inline-flex size-11 items-center justify-center self-start rounded-full bg-brand text-on-brand"
+      >
+        <ShoppingBag className="size-5" aria-hidden />
+        <span className="sr-only">Cesta, {count} itens</span>
+        {shown > 0 ? (
+          <span
+            key={shown}
+            aria-hidden
+            className="absolute -top-1 -right-1 flex h-5 min-w-5 animate-pop items-center justify-center rounded-full bg-accent-solid px-1 text-caption font-bold text-on-accent-solid ring-2 ring-bg"
+          >
+            {shown}
+          </span>
+        ) : null}
+      </span>
+    </div>
+  );
+}
+
+/** Parts of the long drawers (new order, customer, product): steps, choices, settings and keys. */
+export function DrawerPartsDemo() {
+  const [fulfillment, setFulfillment] = useState<"pickup" | "delivery">("pickup");
+  const [slot, setSlot] = useState("morning");
+  const [onSale, setOnSale] = useState(true);
+  return (
+    <div className="flex flex-col gap-5">
+      <div className="flex flex-col gap-3">
+        <StepHeading step={1} title="O que vai levar" done />
+        <StepHeading step={2} title="Para quem" aside={<Kbd className="text-text-muted">/</Kbd>} />
+      </div>
+      <ChoiceCards
+        label="Entrega ou retirada"
+        value={fulfillment}
+        onChange={setFulfillment}
+        options={[
+          { value: "pickup", label: "Retira na loja", description: "Sem taxa", icon: <Store /> },
+          { value: "delivery", label: "Entrega", description: "Taxa pela região", icon: <Truck /> },
+        ]}
+      />
+      <ChoiceCards
+        label="Horário"
+        layout="pills"
+        value={slot}
+        onChange={setSlot}
+        options={[
+          { value: "morning", label: "8h às 12h", description: "2/6" },
+          { value: "afternoon", label: "13h às 18h", description: "6/6", warn: true },
+        ]}
+      />
+      <SwitchField
+        icon={<Store />}
+        label="À venda na vitrine"
+        description="Desligue quando acabar. O produto aparece como esgotado."
+        checked={onSale}
+        onCheckedChange={setOnSale}
+      />
+      <div className="flex flex-wrap items-center gap-3">
+        <Badge tone="accentSoft">Cliente da casa</Badge>
+        <Button>
+          Criar pedido
+          <Kbd>⌘ ↵</Kbd>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+/** The money modal: icon and strip in the brand tone, the amount typed big. */
+export function MoneyDialogDemo() {
+  const [amount, setAmount] = useState("");
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button variant="secondary">Abrir modal de valor</Button>
+      </DialogTrigger>
+      <DialogContent
+        title="Venda no balcão"
+        description="Dinheiro que entrou no caixa."
+        icon={<ArrowDownLeft />}
+        footerNote={
+          <span className="flex items-center gap-1.5">
+            <Kbd>↵</Kbd> registra
+          </span>
+        }
+        footer={
+          <DialogClose asChild>
+            <Button>Registrar</Button>
+          </DialogClose>
+        }
+      >
+        <MoneyInput
+          aria-label="Valor"
+          placeholder="0,00"
+          value={amount}
+          onChange={(event) => setAmount(event.target.value)}
+        />
+      </DialogContent>
+    </Dialog>
   );
 }

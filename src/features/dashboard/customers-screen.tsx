@@ -1,11 +1,14 @@
 "use client";
 
-import { Plus, RotateCcw, Trash2, Users } from "lucide-react";
+import { CalendarHeart, Plus, RotateCcw, Trash2, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 
+import type { OrderItem } from "@/data/schemas/order";
 import { Avatar } from "@/design-system/components/avatar";
+import { Badge } from "@/design-system/components/badge";
+import { ItemPhoto } from "@/design-system/components/item-photo";
 import { Button, buttonVariants } from "@/design-system/components/button";
 import { Chip } from "@/design-system/components/chip";
 import { Dialog, SheetContent } from "@/design-system/components/dialog";
@@ -33,6 +36,7 @@ import { useDashboardStore } from "./dashboard-store";
 import { comebackMessage, reminderMessage } from "./messages";
 import { placedOn } from "./metrics";
 import { NewOrderForm, type OrderStart } from "./new-order-form";
+import { useItemPhoto } from "./use-item-photo";
 import { Screen, Section } from "./screen";
 import { StatusBadge } from "./status-badge";
 import { useMessageTemplates } from "./use-messages";
@@ -86,7 +90,24 @@ function boughtText(row: CustomerRow): string {
   return `${formatPrice(row.stats.total)} · ${formatCount(row.stats.orders.length, "pedido", "pedidos")} · última compra ${formatDayMonth(row.stats.lastOrderDay ?? "")}`;
 }
 
-type ProfileProps = { row: CustomerRow; whatsapp: string; onRepeat: () => void };
+const segmentBadge: Record<CustomerSegment, string> = {
+  once: "Comprou uma vez",
+  inactive: "Sem comprar há 60 dias",
+  date: "Data chegando",
+  top: "Entre os que mais compram",
+};
+
+function awayText(days: number | null): string {
+  if (days === null) return "Nunca";
+  if (days === 0) return "Hoje";
+  return days === 1 ? "Ontem" : `Há ${days} dias`;
+}
+
+type ProfileProps = {
+  row: CustomerRow;
+  whatsapp: string;
+  onRepeat: (items: OrderItem[]) => void;
+};
 
 function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
   const { today } = useDashboard();
@@ -97,44 +118,98 @@ function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
   const [dateMonth, setDateMonth] = useState("1");
   const dayNumber = Number(dateDay);
   const dateReady = dateLabel.trim().length >= 2 && dayNumber >= 1 && dayNumber <= 31;
+  const photoOf = useItemPhoto();
+  const average = stats.orders.length > 0 ? Math.round(stats.total / stats.orders.length) : 0;
+  const soon = row.nextDate && dateIsSoon(row) ? row.nextDate : null;
+  const history = [...stats.orders].sort((a, b) => placedOn(b).localeCompare(placedOn(a)));
 
   return (
     <SheetContent
       title={customer.name}
       description={`${customer.phone} · ${customer.neighborhood}`}
+      size="lg"
+      toolbar={
+        row.segments.length > 0 ? (
+          <ul aria-label="Grupos" className="flex flex-wrap gap-1.5">
+            {row.segments.map((segment) => (
+              <li key={segment}>
+                <Badge
+                  tone={segment === "inactive" || segment === "once" ? "neutral" : "accentSoft"}
+                >
+                  {segmentBadge[segment]}
+                </Badge>
+              </li>
+            ))}
+          </ul>
+        ) : null
+      }
       footer={
         <>
-          {row.lastOrder ? (
-            <Button variant="secondary" onClick={onRepeat}>
-              <RotateCcw aria-hidden />
-              Repetir último pedido
-            </Button>
-          ) : null}
           <a
             href={whatsapp}
             target="_blank"
             rel="noreferrer"
-            className={buttonVariants({ variant: "whatsapp" })}
+            className={cn(buttonVariants({ variant: "whatsapp" }), "flex-1")}
           >
             <WhatsAppIcon aria-hidden />
-            WhatsApp
+            {soon ? "Lembrar no WhatsApp" : "Chamar no WhatsApp"}
           </a>
+          {row.lastOrder ? (
+            <Button
+              variant="secondary"
+              className="flex-1"
+              onClick={() => onRepeat(row.lastOrder?.items ?? [])}
+            >
+              <RotateCcw aria-hidden />
+              Repetir último pedido
+            </Button>
+          ) : null}
         </>
       }
     >
       <div className="flex flex-col gap-6">
-        <dl className="grid grid-cols-3 gap-2">
+        <dl className="grid grid-cols-3 divide-x divide-border rounded-lg border border-border bg-surface">
           {[
-            ["Total gasto", formatPrice(stats.total)],
-            ["Pedidos", String(stats.orders.length)],
-            ["Última compra", stats.lastOrderDay ? formatDayMonth(stats.lastOrderDay) : "Nunca"],
-          ].map(([label, value]) => (
-            <div key={label} className="flex min-w-0 flex-col rounded-lg border border-border p-3">
+            [
+              "Total gasto",
+              formatPrice(stats.total),
+              average ? `${formatPrice(average)} por pedido` : "—",
+            ],
+            [
+              "Pedidos",
+              String(stats.orders.length),
+              stats.orders.length === 1 ? "pedido" : "pedidos",
+            ],
+            [
+              "Última compra",
+              awayText(row.daysAway),
+              stats.lastOrderDay ? formatDayMonth(stats.lastOrderDay) : "—",
+            ],
+          ].map(([label, value, note]) => (
+            <div key={label} className="flex min-w-0 flex-col gap-0.5 p-3">
               <dt className="text-caption text-text-muted">{label}</dt>
-              <dd className="truncate font-semibold tabular-nums">{value}</dd>
+              <dd className="truncate font-heading text-subheading font-bold tabular-nums">
+                {value}
+              </dd>
+              <dd className="truncate text-caption text-text-muted tabular-nums">{note}</dd>
             </div>
           ))}
         </dl>
+
+        {soon ? (
+          <div className="flex items-center gap-3 rounded-lg bg-accent-subtle p-3">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-solid text-on-accent-solid">
+              <CalendarHeart className="size-5" aria-hidden />
+            </span>
+            <div className="flex min-w-0 flex-1 flex-col">
+              <span className="truncate font-semibold text-accent-text">{soon.label}</span>
+              <span className="text-body-sm text-text-muted">
+                {formatDayMonth(soon.date)} · {daysLeftText(soon.daysLeft)}. Ofereça as flores antes
+                que comprem em outro lugar.
+              </span>
+            </div>
+          </div>
+        ) : null}
 
         <Section title="Datas importantes">
           {customer.importantDates.length === 0 ? (
@@ -142,19 +217,25 @@ function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
               Nenhuma data anotada. Pergunte no próximo pedido para quem são as flores.
             </p>
           ) : (
-            <ul className="divide-y divide-border rounded-lg border border-border">
+            <ul className="grid gap-2 sm:grid-cols-2">
               {customer.importantDates.map((item, index) => (
                 <li
                   key={`${item.label}-${item.month}-${item.day}`}
-                  className="flex items-center gap-3 py-1 pr-1 pl-3 text-body-sm"
+                  className="group flex items-center gap-3 rounded-md border border-border bg-surface p-2 text-body-sm"
                 >
-                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
-                  <span className="text-text-muted tabular-nums">
-                    {`${String(item.day).padStart(2, "0")}/${String(item.month).padStart(2, "0")}`}
+                  <span className="flex size-11 shrink-0 flex-col items-center justify-center overflow-hidden rounded-sm border border-border text-center leading-none">
+                    <span className="w-full bg-brand py-0.5 text-caption font-bold text-on-brand uppercase">
+                      {months[item.month - 1].slice(0, 3)}
+                    </span>
+                    <span className="flex flex-1 items-center font-heading text-body font-bold tabular-nums">
+                      {item.day}
+                    </span>
                   </span>
+                  <span className="min-w-0 flex-1 truncate font-semibold">{item.label}</span>
                   <Button
                     variant="ghost"
-                    className="w-(--c-control-height-md) shrink-0 px-0"
+                    size="sm"
+                    className="w-(--c-control-height-sm) shrink-0 px-0 text-text-muted"
                     aria-label={`Tirar a data ${item.label}`}
                     onClick={() =>
                       saveCustomerEdit(customer.id, {
@@ -185,7 +266,7 @@ function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
               toast("Data anotada");
             }}
           >
-            <div className="min-w-0 basis-full">
+            <div className="min-w-0 flex-1 basis-40">
               <Input
                 aria-label="O que é a data"
                 placeholder="Aniversário da mãe"
@@ -204,7 +285,7 @@ function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
                 onChange={(event) => setDateDay(event.target.value.replace(/\D/g, "").slice(0, 2))}
               />
             </div>
-            <div className="min-w-0 flex-1">
+            <div className="w-32">
               <Select
                 aria-label="Mês"
                 value={dateMonth}
@@ -235,6 +316,7 @@ function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
             aria-label={`Observações sobre ${customer.name}`}
             placeholder="Gostos, alergias, como prefere o cartão"
             defaultValue={customer.notes ?? ""}
+            className="bg-warning-subtle"
             onBlur={(event) => {
               const notes = event.target.value.trim();
               if (notes === (customer.notes ?? "")) return;
@@ -244,29 +326,54 @@ function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
           />
         </Section>
 
-        <Section title="Histórico">
-          {stats.orders.length === 0 ? (
+        <Section title={`Histórico · ${formatCount(history.length, "pedido", "pedidos")}`}>
+          {history.length === 0 ? (
             <p className="text-body-sm text-text-muted">Ainda não comprou nesta loja.</p>
           ) : (
-            <ul className="divide-y divide-border rounded-lg border border-border">
-              {[...stats.orders]
-                .sort((a, b) => placedOn(b).localeCompare(placedOn(a)))
-                .map((order) => (
-                  <li key={order.id} className="flex flex-col gap-1 px-3 py-2 text-body-sm">
+            <ol className="flex flex-col">
+              {history.map((order, index) => (
+                <li key={order.id} className="relative flex gap-3 pb-3 last:pb-0">
+                  {index < history.length - 1 ? (
+                    <span
+                      aria-hidden
+                      className="absolute top-12 bottom-0 left-5 border-l border-dashed border-border-strong"
+                    />
+                  ) : null}
+                  <ItemPhoto image={photoOf(order.items[0].productId)} size="sm" />
+                  <div className="flex min-w-0 flex-1 flex-col gap-0.5 text-body-sm">
                     <div className="flex items-center justify-between gap-3">
-                      <span className="min-w-0 truncate font-semibold">{order.items[0].name}</span>
-                      <span className="tabular-nums">{formatPrice(order.total)}</span>
+                      <span className="min-w-0 truncate font-semibold">
+                        {order.items[0].name}
+                        {order.items.length > 1 ? (
+                          <span className="font-normal text-text-muted">
+                            {" "}
+                            +{order.items.length - 1}
+                          </span>
+                        ) : null}
+                      </span>
+                      <span className="font-semibold tabular-nums">{formatPrice(order.total)}</span>
                     </div>
                     <div className="flex items-center justify-between gap-3 text-text-muted">
                       <span className="min-w-0 truncate">
-                        Nº {order.number} · {formatDayMonth(placedOn(order))} · para{" "}
+                        {formatDayMonth(placedOn(order))} · Nº {order.number} · para{" "}
                         {order.recipientName}
                       </span>
-                      {order.deliveryDate >= today ? <StatusBadge status={order.status} /> : null}
+                      {order.deliveryDate >= today ? (
+                        <StatusBadge status={order.status} />
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => onRepeat(order.items)}
+                          className="shrink-0 rounded-sm font-semibold text-brand-text underline-offset-4 focus-ring hover:underline"
+                        >
+                          Repetir
+                        </button>
+                      )}
                     </div>
-                  </li>
-                ))}
-            </ul>
+                  </div>
+                </li>
+              ))}
+            </ol>
           )}
         </Section>
       </div>
@@ -308,9 +415,9 @@ export function CustomersScreen() {
 
   const setSegment = (next: CustomerSegment | null) =>
     router.replace(next ? `${pathname}?filtro=${next}` : pathname, { scroll: false });
-  const repeat = (row: CustomerRow) => {
+  const repeat = (row: CustomerRow, items = row.lastOrder?.items) => {
     setOpenId(null);
-    setStart({ customer: row.customer, items: row.lastOrder?.items });
+    setStart({ customer: row.customer, items });
   };
 
   return (
@@ -436,7 +543,11 @@ export function CustomersScreen() {
       )}
       <Dialog open={open !== null} onOpenChange={(next) => (next ? undefined : setOpenId(null))}>
         {open ? (
-          <Profile row={open} whatsapp={whatsappFor(open)} onRepeat={() => repeat(open)} />
+          <Profile
+            row={open}
+            whatsapp={whatsappFor(open)}
+            onRepeat={(items) => repeat(open, items)}
+          />
         ) : null}
       </Dialog>
       <NewOrderForm

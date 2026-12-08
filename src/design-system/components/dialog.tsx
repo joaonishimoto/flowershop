@@ -44,29 +44,84 @@ function Header({ title, description }: Pick<OverlayContentProps, "title" | "des
   );
 }
 
+type DialogTone = "brand" | "accent" | "warning" | "danger";
+
+const toneClassName: Record<DialogTone, { icon: string; strip: string }> = {
+  brand: { icon: "bg-brand-subtle text-brand-text", strip: "bg-brand" },
+  accent: { icon: "bg-accent-subtle text-accent-text", strip: "bg-accent-solid" },
+  warning: { icon: "bg-warning-subtle text-warning", strip: "bg-warning" },
+  danger: { icon: "bg-danger-subtle text-danger", strip: "bg-danger" },
+};
+
+type DialogContentProps = OverlayContentProps & {
+  /** Says at a glance what kind of moment this is: money in, a closing, a cancellation. */
+  icon?: ReactNode;
+  /** Colour of the icon and of the strip on top. Danger is for what removes or cancels. */
+  tone?: DialogTone;
+  /** A short line on the left of the footer, such as a shortcut or what happens next. */
+  footerNote?: ReactNode;
+};
+
 /** Centred modal for short decisions and confirmations. */
 export function DialogContent({
   title,
   description,
   footer,
+  icon,
+  tone = "brand",
+  footerNote,
   className,
   children,
   ...props
-}: OverlayContentProps) {
+}: DialogContentProps) {
   const container = usePortalHost();
   return (
     <DialogPrimitive.Portal container={container}>
       <DialogPrimitive.Overlay className="fixed inset-0 z-modal grid animate-fade-in place-items-center overflow-y-auto bg-overlay p-4">
         <DialogPrimitive.Content
           className={cn(
-            "relative flex w-full max-w-(--c-dialog-width) min-w-0 animate-pop-in flex-col gap-4 rounded-lg bg-surface-raised p-6 shadow-lg focus-ring",
+            "relative flex w-full max-w-(--c-dialog-width) min-w-0 animate-pop-in flex-col gap-5 overflow-hidden rounded-lg bg-surface-raised p-6 shadow-lg focus-ring",
+            footer && "pb-0",
             className,
           )}
           {...props}
         >
-          <Header title={title} description={description} />
+          {icon ? (
+            <span
+              aria-hidden
+              className={cn(
+                "absolute inset-x-0 top-0 h-(--c-dialog-accent-height)",
+                toneClassName[tone].strip,
+              )}
+            />
+          ) : null}
+          <div className="flex items-start gap-4">
+            {icon ? (
+              <span
+                aria-hidden
+                className={cn(
+                  "flex size-(--c-dialog-icon-size) shrink-0 items-center justify-center rounded-full [&_svg]:size-5",
+                  toneClassName[tone].icon,
+                )}
+              >
+                {icon}
+              </span>
+            ) : null}
+            <div className="min-w-0 flex-1">
+              <Header title={title} description={description} />
+            </div>
+          </div>
           {children}
-          {footer ? <div className="flex flex-wrap justify-end gap-2 pt-2">{footer}</div> : null}
+          {footer ? (
+            <div className="-mx-6 flex items-center justify-end gap-2 border-t border-border bg-surface-sunken px-6 py-4">
+              {footerNote ? (
+                <span className="mr-auto min-w-0 flex-1 text-caption text-text-muted">
+                  {footerNote}
+                </span>
+              ) : null}
+              {footer}
+            </div>
+          ) : null}
           <CloseButton />
         </DialogPrimitive.Content>
       </DialogPrimitive.Overlay>
@@ -74,29 +129,54 @@ export function DialogContent({
   );
 }
 
+type SheetContentProps = OverlayContentProps & {
+  /** "lg" gives room to forms that are filled in, such as a new order. */
+  size?: "md" | "lg";
+  /** Something under the title that belongs to the whole drawer, such as where an order came from. */
+  toolbar?: ReactNode;
+  /** "receipt" draws the footer as a till receipt, for totals. */
+  footerTone?: "plain" | "receipt";
+};
+
 /** Side drawer for longer content, such as order details or the cart. */
 export function SheetContent({
   title,
   description,
   footer,
+  size = "md",
+  toolbar,
+  footerTone = "plain",
   className,
   children,
   ...props
-}: OverlayContentProps) {
+}: SheetContentProps) {
   const container = usePortalHost();
   return (
     <DialogPrimitive.Portal container={container}>
       <DialogPrimitive.Overlay className="fixed inset-0 z-overlay animate-fade-in bg-overlay" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed inset-y-0 right-0 z-modal flex w-full max-w-(--c-sheet-width) animate-slide-in-right flex-col gap-4 border-l border-border bg-surface-raised p-6 shadow-lg focus-ring",
+          "fixed inset-y-0 right-0 z-modal flex w-full animate-slide-in-right flex-col gap-4 border-l border-border bg-surface-raised p-6 shadow-lg focus-ring",
+          size === "lg" ? "max-w-(--c-sheet-width-lg)" : "max-w-(--c-sheet-width)",
+          footerTone === "receipt" && "pb-0",
           className,
         )}
         {...props}
       >
         <Header title={title} description={description} />
+        {toolbar}
         <div className="-mx-6 flex-1 overflow-y-auto px-6">{children}</div>
-        {footer ? <div className="flex flex-wrap justify-end gap-2">{footer}</div> : null}
+        {footer ? (
+          <div
+            className={cn(
+              "flex flex-wrap justify-end gap-2",
+              footerTone === "receipt" &&
+                "-mx-6 -mt-4 bg-surface-sunken px-6 pt-5 pb-6 edge-perforated",
+            )}
+          >
+            {footer}
+          </div>
+        ) : null}
         <CloseButton />
       </DialogPrimitive.Content>
     </DialogPrimitive.Portal>

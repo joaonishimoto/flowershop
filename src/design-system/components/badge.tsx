@@ -11,6 +11,8 @@ const badgeVariants = cva(
         neutral: "bg-surface-sunken text-text-muted",
         brand: "bg-brand-subtle text-brand-text",
         accent: "bg-accent-solid text-on-accent-solid",
+        /** Soft accent, for a warm mark that should not shout: "Cliente da casa". */
+        accentSoft: "bg-accent-subtle text-accent-text",
         success: "bg-success-subtle text-success",
         warning: "bg-warning-subtle text-warning",
         danger: "bg-danger-subtle text-danger",

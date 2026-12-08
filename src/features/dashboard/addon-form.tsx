@@ -1,6 +1,6 @@
 "use client";
 
-import { ImagePlus } from "lucide-react";
+import { Gift, ImagePlus } from "lucide-react";
 import { useRef, useState } from "react";
 
 import type { AddOn } from "@/data/schemas/store-config";
@@ -37,6 +37,8 @@ function Form({ storeId, addOn, onSave, onDone }: FormProps) {
     <DialogContent
       title={addOn ? "Editar adicional" : "Novo adicional"}
       description="O cliente pode somar a qualquer produto na cesta."
+      icon={<Gift />}
+      tone="accent"
       footer={
         <>
           <Button variant="ghost" onClick={onDone}>

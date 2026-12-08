@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { CartFlightDemo } from "@/design-system/docs/demos";
 import {
   Group,
   Ramp,
@@ -272,6 +273,21 @@ export default async function DesignSystemPage() {
           <TokenTable
             tokens={[...byPrefix(semantic, "--s-duration-"), ...byPrefix(semantic, "--s-ease-")]}
           />
+          <Group title="Voo até a cesta">
+            <p className="max-w-prose text-body-sm text-text-muted">
+              Ao adicionar um produto na vitrine, uma cópia da foto faz um arco até a cesta, que dá
+              um pulinho quando ela chega; o número da cesta só muda nesse momento. O arco vem das
+              duas curvas: sobe rápido (y desacelera) enquanto ganha velocidade para o lado (x
+              acelera). Quem pede menos movimento não vê o voo, só o número mudar.
+            </p>
+            <CartFlightDemo />
+            <TokenTable
+              tokens={[
+                ...byPrefix(components, "--c-flight-"),
+                ...byPrefix(components, "--c-cart-bump-"),
+              ]}
+            />
+          </Group>
         </Section>
 
         <Section

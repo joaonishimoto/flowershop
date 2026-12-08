@@ -1,15 +1,27 @@
 "use client";
 
-import { ArrowDownLeft, ArrowUpRight, Lock, Trash2, Wallet } from "lucide-react";
-import { useState } from "react";
+import {
+  ArrowDownLeft,
+  ArrowUpRight,
+  Banknote,
+  CreditCard,
+  Lock,
+  QrCode,
+  Trash2,
+  Wallet,
+} from "lucide-react";
+import { useState, type ReactNode } from "react";
 
 import { cashMethodLabel, cashMethods, type CashEntry, type CashMethod } from "@/data/schemas/cash";
 import { Button } from "@/design-system/components/button";
+import { Chip } from "@/design-system/components/chip";
+import { ChoiceCards } from "@/design-system/components/choice-cards";
 import { Dialog, DialogContent } from "@/design-system/components/dialog";
 import { EmptyState } from "@/design-system/components/empty-state";
 import { Field } from "@/design-system/components/field";
 import { Input } from "@/design-system/components/input";
-import { Segmented } from "@/design-system/components/segmented";
+import { Kbd } from "@/design-system/components/kbd";
+import { MoneyInput } from "@/design-system/components/money-input";
 import { dismissToasts, toast } from "@/design-system/components/toast";
 import { cn } from "@/lib/cn";
 import {
@@ -43,10 +55,21 @@ const presets: Preset[] = [
   { label: "Outra saída", kind: "out", method: "cash" },
 ];
 
+const methodIcon: Record<CashMethod, ReactNode> = {
+  pix: <QrCode />,
+  card: <CreditCard />,
+  cash: <Banknote />,
+};
 const methodOptions = cashMethods.map((method) => ({
   value: method,
   label: cashMethodLabel[method],
+  icon: methodIcon[method],
 }));
+/** Round values a florist types most, one tap away (in cents). */
+const quickAmounts: Record<CashEntry["kind"], number[]> = {
+  in: [5000, 10000, 15000, 20000],
+  out: [2000, 5000, 10000, 20000],
+};
 
 type QuickEntryProps = { storeId: string; preset: Preset; onDone: () => void };
 
@@ -92,27 +115,35 @@ function QuickEntry({ storeId, preset, onDone }: QuickEntryProps) {
     onDone();
   };
 
+  const incoming = preset.kind === "in";
+
   return (
     <DialogContent
       title={preset.label}
-      description={preset.kind === "in" ? "Dinheiro que entrou." : "Dinheiro que saiu."}
+      description={incoming ? "Dinheiro que entrou no caixa." : "Dinheiro que saiu do caixa."}
+      icon={incoming ? <ArrowDownLeft /> : <ArrowUpRight />}
+      tone={incoming ? "brand" : "accent"}
+      footerNote={
+        <span className="flex items-center gap-1.5 max-sm:hidden">
+          <Kbd>↵</Kbd> registra
+        </span>
+      }
       footer={
         <>
           <Button variant="ghost" onClick={onDone}>
             Cancelar
           </Button>
           <Button type="submit" form="cash-entry-form">
-            Registrar
+            {value !== null && value > 0 ? `Registrar ${formatPrice(value)}` : "Registrar"}
           </Button>
         </>
       }
     >
       <form id="cash-entry-form" onSubmit={submit} noValidate className="flex flex-col gap-4">
-        <Field label="Valor (R$)" error={amountError}>
+        <Field label="Valor" error={amountError}>
           {(field) => (
-            <Input
+            <MoneyInput
               {...field}
-              inputMode="decimal"
               autoFocus
               placeholder="0,00"
               value={amount}
@@ -120,12 +151,29 @@ function QuickEntry({ storeId, preset, onDone }: QuickEntryProps) {
             />
           )}
         </Field>
-        <Segmented label="Forma" value={method} onChange={setMethod} options={methodOptions} />
+        <div role="group" aria-label="Valores rápidos" className="-mt-1 flex flex-wrap gap-2">
+          {quickAmounts[preset.kind].map((cents) => (
+            <Chip
+              key={cents}
+              pressed={value === cents}
+              onClick={() => setAmount(formatPriceInput(cents))}
+            >
+              {formatPrice(cents).replace(",00", "")}
+            </Chip>
+          ))}
+        </div>
+        <ChoiceCards
+          label="Forma"
+          value={method}
+          onChange={setMethod}
+          options={methodOptions}
+          className="max-sm:grid-flow-row"
+        />
         {preset.description ? null : (
           <Field label="O que foi" error={descriptionError}>
             {(field) => (
               <Input
-                placeholder="Compra de fitas"
+                placeholder={incoming ? "Venda de arranjo avulso" : "Compra de fitas"}
                 {...field}
                 value={description}
                 onChange={(event) => setDescription(event.target.value)}
@@ -164,6 +212,9 @@ function CloseRegister({ expectedCash, rows, onClose, onCancel }: CloseProps) {
     <DialogContent
       title="Fechar o caixa"
       description="Conte o dinheiro da gaveta e compare com o esperado. Depois de fechar, os lançamentos de hoje saem desta tela."
+      icon={<Lock />}
+      tone="warning"
+      footerNote="Não dá para desfazer."
       footer={
         <>
           <Button variant="ghost" onClick={onCancel}>
@@ -185,7 +236,7 @@ function CloseRegister({ expectedCash, rows, onClose, onCancel }: CloseProps) {
           if (value !== null) onClose(value);
         }}
       >
-        <dl className="flex flex-col gap-1.5 text-body-sm">
+        <dl className="flex flex-col gap-1.5 rounded-md border border-dashed border-border-strong bg-surface p-4 text-body-sm">
           {rows.map(([label, amount]) => (
             <div key={label} className="flex justify-between gap-3">
               <dt className="text-text-muted">{label}</dt>
@@ -198,13 +249,12 @@ function CloseRegister({ expectedCash, rows, onClose, onCancel }: CloseProps) {
           </div>
         </dl>
         <Field
-          label="Dinheiro contado (R$)"
+          label="Dinheiro contado"
           error={tried && value === null ? "Informe quanto há na gaveta, como 250,00" : undefined}
         >
           {(field) => (
-            <Input
+            <MoneyInput
               {...field}
-              inputMode="decimal"
               autoFocus
               placeholder="0,00"
               value={counted}

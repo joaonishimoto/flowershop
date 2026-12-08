@@ -20,7 +20,27 @@
   --c-focus-ring-offset: var(--p-border-2);
 
   --c-dialog-width: calc(var(--p-space-unit) * 120);
+  /* Round icon that opens a modal and says what kind of moment it is. */
+  --c-dialog-icon-size: calc(var(--p-space-unit) * 11);
+  /* Coloured strip on top of a modal, in the tone of its icon. */
+  --c-dialog-accent-height: calc(var(--p-space-unit) * 1);
+  /* Money typed in big, as the one thing a modal asks for. */
+  --c-money-input-height: calc(var(--p-space-unit) * 16);
   --c-sheet-width: calc(var(--p-space-unit) * 105);
+  /* Roomier drawer for work that is filled in, such as a new order. */
+  --c-sheet-width-lg: calc(var(--p-space-unit) * 135);
+  /* Round marker of a numbered step: 1, 2, 3, then a check when done. */
+  --c-step-marker-size: calc(var(--p-space-unit) * 6);
+  /* Keyboard hint, such as ⌘ ↵ beside a button. */
+  --c-kbd-height: calc(var(--p-space-unit) * 5);
+  /* Option card with an icon, a name and a line under it. */
+  --c-choice-card-min-height: calc(var(--p-space-unit) * 16);
+  /* Product picked with one tap in a grid. */
+  --c-quick-pick-photo-height: calc(var(--p-space-unit) * 18);
+  /* Big photo at the top of the product drawer. */
+  --c-product-photo-height: calc(var(--p-space-unit) * 52);
+  /* Little round cuts on the edge of a receipt. */
+  --c-perforation-size: calc(var(--p-space-unit) * 2.5);
   --c-menu-min-width: calc(var(--p-space-unit) * 44);
   --c-textarea-min-height: calc(var(--p-space-unit) * 24);
   --c-day-chip-width: calc(var(--p-space-unit) * 16);
@@ -66,6 +86,10 @@
     (var(--s-width-content) - var(--p-space-unit) * 16 - var(--p-space-unit) * 18) / 4
   );
   --c-product-photo-ratio: 4 / 5;
+  /* Small photos of an item in lists and orders, in the product card's shape */
+  --c-item-photo-sm: var(--p-size-8);
+  --c-item-photo-md: var(--p-size-12);
+  --c-item-photo-lg: calc(var(--p-space-unit) * 20);
   --c-catalog-grid-columns: repeat(auto-fill, var(--c-product-card-width));
   --c-catalog-photo-ratio: var(--c-product-photo-ratio);
   --c-catalog-action-size: var(--p-size-8);
@@ -115,4 +139,15 @@
   --c-step-photo-height: calc(var(--p-space-unit) * 86);
   --c-nudge-width: calc(var(--p-space-unit) * 64);
   --c-mobile-bar-height: calc(var(--p-space-unit) * 18);
+  /*
+   * A product photo flying to the cart when it is added. The two easings make the
+   * arc: it rises fast (y eases out) while it only gathers speed sideways (x eases in).
+   */
+  --c-flight-duration: var(--p-duration-700);
+  --c-flight-ease-x: var(--p-ease-in);
+  --c-flight-ease-y: var(--p-ease-out);
+  --c-flight-end-size: calc(var(--p-space-unit) * 6);
+  /* The cart's little hop when the photo lands. */
+  --c-cart-bump-duration: var(--p-duration-400);
+  --c-cart-bump-scale: 1.12;
 }

@@ -8,6 +8,7 @@ import { Button } from "@/design-system/components/button";
 import { Card } from "@/design-system/components/card";
 import { Rating } from "@/design-system/components/rating";
 import { EmptyState } from "@/design-system/components/empty-state";
+import { ItemPhoto } from "@/design-system/components/item-photo";
 import { Skeleton } from "@/design-system/components/skeleton";
 import {
   Table,
@@ -19,6 +20,7 @@ import {
 } from "@/design-system/components/table";
 import {
   CardMessageDemo,
+  CartFlightDemo,
   CatalogCardsDemo,
   ChipsDemo,
   DeliverySlotPickerDemo,
@@ -28,6 +30,8 @@ import {
   SideTabsDemo,
   TabsDemo,
   OrderCardStylesDemo,
+  DrawerPartsDemo,
+  MoneyDialogDemo,
 } from "@/design-system/docs/demos";
 import { Demo, Section, SectionNav } from "@/design-system/docs/parts";
 import {
@@ -84,6 +88,7 @@ export default function ComponentsPage() {
               <Button variant="secondary">Secundário</Button>
               <Button variant="ghost">Discreto</Button>
               <Button variant="outline">Contorno</Button>
+              <Button variant="danger">Cancelar pedido</Button>
               <Button variant="whatsapp">Conversa</Button>
               <Button disabled>Desativado</Button>
               <Button size="sm">Pequeno</Button>
@@ -118,6 +123,7 @@ export default function ComponentsPage() {
               <Badge>Neutro</Badge>
               <Badge tone="brand">Marca</Badge>
               <Badge tone="accent">Destaque</Badge>
+              <Badge tone="accentSoft">Cliente da casa</Badge>
               <Badge tone="info">Novo</Badge>
               <CountBadge value={7} label="novos" />
               <Badge tone="warning">Em produção</Badge>
@@ -165,6 +171,12 @@ export default function ComponentsPage() {
             note="FormSection divide formulários longos: título e explicação à esquerda, campos à direita. Todo campo tem placeholder com um exemplo."
           >
             <FormSectionDemo />
+          </Demo>
+          <Demo
+            title="Peças das gavetas longas"
+            note="Usadas no novo pedido, no perfil do cliente e no produto. StepHeading numera as partes e vira um check quando a parte está pronta. ChoiceCards troca selects por cartões (com ícone) ou pílulas (horários, com contagem e aviso de lotado). SwitchField é uma configuração por linha. Kbd mostra o atalho ao lado da ação. Medidas em --c-step-marker-size, --c-choice-card-min-height e --c-kbd-height."
+          >
+            <DrawerPartsDemo />
           </Demo>
         </Section>
 
@@ -219,8 +231,17 @@ export default function ComponentsPage() {
           title="Sobreposições"
           lead="Modal para decisões curtas, gaveta para detalhes, painel para conteúdo rico e menu para ações. Todos prendem o foco, fecham com Esc e mantêm a marca da loja."
         >
-          <Demo title="Modal, gaveta, painel e menu">
+          <Demo
+            title="Modal, gaveta, painel e menu"
+            note='A gaveta tem dois tamanhos (size="lg" usa --c-sheet-width-lg, para formulários como o novo pedido), uma faixa abaixo do título (toolbar) e o rodapé "recibo" (footerTone="receipt"), com fundo rebaixado e borda picotada (utilitário edge-perforated, --c-perforation-size), para totais.'
+          >
             <OverlaysDemo />
+          </Demo>
+          <Demo
+            title="Modal com ícone e valor"
+            note='Todo modal do painel abre com um ícone redondo e uma faixa fina no tom do momento (tone: brand para dinheiro que entra e edições, accent para saídas e adicionais, warning para fechar o caixa, danger para cancelar). O rodapé fica numa faixa rebaixada, com uma nota à esquerda (footerNote) para atalho ou consequência. Quando a pergunta principal é "quanto", o valor vai em MoneyInput, grande e com R$ na frente, com valores rápidos em chips. Medidas em --c-dialog-icon-size, --c-dialog-accent-height e --c-money-input-height.'
+          >
+            <MoneyDialogDemo />
           </Demo>
         </Section>
 
@@ -280,6 +301,12 @@ export default function ComponentsPage() {
                 />
               ))}
             </div>
+          </Demo>
+          <Demo
+            title="Voo até a cesta"
+            note="Ao adicionar (cartão, painel do produto ou quiz), a foto faz um arco até a cesta do topo, que dá um pulinho; o número só muda quando a foto chega. Desligado para quem pede menos movimento. Tokens em Movimento: --c-flight-* e --c-cart-bump-*."
+          >
+            <CartFlightDemo />
           </Demo>
           <div className="grid gap-6 lg:grid-cols-2">
             <Demo title="Data e turno de entrega" note="Dias e turnos esgotados ficam desativados.">
@@ -379,6 +406,17 @@ export default function ComponentsPage() {
           title="Catálogo do painel"
           lead="Produtos e adicionais usam o mesmo cartão com foto. Só o que está fora de venda ganha selo rosa e foto em cinza; o que pede atenção aparece em amarelo."
         >
+          <Demo
+            title="Foto do item"
+            note="ItemPhoto: miniatura na proporção 4:5 do cartão da vitrine, em pedidos, produção e listas. Tamanhos sm, md e lg em --c-item-photo-*."
+          >
+            <div className="flex items-end gap-4">
+              <ItemPhoto size="sm" image={{ src: "/photos/produto-rose.webp", alt: "Buquê" }} />
+              <ItemPhoto size="md" image={{ src: "/photos/produto-rose.webp", alt: "Buquê" }} />
+              <ItemPhoto size="lg" image={{ src: "/photos/produto-rose.webp", alt: "Buquê" }} />
+              <ItemPhoto size="md" />
+            </div>
+          </Demo>
           <Demo
             title="Cartão do catálogo"
             note="Mesma largura e foto do cartão da vitrine. À venda, volta amanhã, sem foto, adicional sem botão de venda e o cartão de novo item. Medidas em --c-product-* e --c-catalog-*."

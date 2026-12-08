@@ -3,6 +3,8 @@ import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
+import { inCategory } from "@/lib/categories";
+
 import { mockProducts } from "./products";
 import { mockAddOns, mockDeliveryConfigs } from "./store-config";
 import { mockStorefrontContent } from "./storefront";
@@ -22,19 +24,13 @@ describe("sample storefronts", () => {
       expect(content?.sample).toBe(true);
 
       for (const category of content?.categories ?? []) {
-        const inCategory = products.filter((product) =>
-          product.categoryId
-            ? product.categoryId === category.id
-            : (category.types?.includes(product.type) ?? false),
-        );
-        expect(inCategory.length, `category ${category.id}`).toBeGreaterThan(0);
+        const placed = products.filter((product) => inCategory(product, category));
+        expect(placed.length, `category ${category.id}`).toBeGreaterThan(0);
       }
       // No product is left outside every category.
       for (const product of products) {
         const placed = (content?.categories ?? []).some((category) =>
-          product.categoryId
-            ? product.categoryId === category.id
-            : (category.types?.includes(product.type) ?? false),
+          inCategory(product, category),
         );
         expect(placed, `product ${product.id}`).toBe(true);
       }
@@ -57,7 +53,7 @@ describe("sample storefronts", () => {
         content.florist.portrait.src,
         content.visit.storefrontPhoto.src,
         ...content.hero.map((slide) => slide.image.src),
-        ...content.categories.map((category) => category.image.src),
+        ...content.categories.flatMap((category) => (category.image ? [category.image.src] : [])),
         ...content.quizTeaser.images.map((image) => image.src),
         ...content.howItWorks.steps.flatMap((step) => (step.image ? [step.image.src] : [])),
         ...content.reviews.flatMap((review) => (review.photos ?? []).map((photo) => photo.src)),

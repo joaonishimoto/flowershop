@@ -28,10 +28,11 @@ const heroSlideSchema = z.object({
 });
 export type HeroSlide = z.infer<typeof heroSlideSchema>;
 
-const categorySchema = z.object({
+export const categorySchema = z.object({
   id: z.string().min(1),
   name: z.string().min(1),
-  image: imageSchema,
+  /** Left out, the storefront shows the photo of a product in the category. */
+  image: imageSchema.optional(),
   /** Product types that fall here when a product names no category. */
   types: z.array(z.enum(productTypes)).optional(),
 });

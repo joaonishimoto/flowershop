@@ -12,7 +12,11 @@ const files = (dir: string): string[] =>
   });
 
 /** The base controls themselves and the usage line in a comment. */
-const skipped = ["design-system/components/input.tsx", "design-system/components/field.tsx"];
+const skipped = [
+  "design-system/components/input.tsx",
+  "design-system/components/field.tsx",
+  "design-system/components/money-input.tsx",
+];
 /** Inputs with no text to hint at. */
 const noText = /type="(checkbox|radio|file|hidden|color|range|date|time)"/;
 

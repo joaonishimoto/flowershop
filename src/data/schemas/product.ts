@@ -71,8 +71,12 @@ export const productSchema = z.object({
   storeId: z.string().min(1),
   name: z.string().min(1),
   description: z.string(),
-  type: z.enum(productTypes),
-  /** Storefront category. Left out, the product falls in the category of its type. */
+  /**
+   * Kind of product in the sample catalogues. Products made in the panel name a
+   * category instead, so any kind of business can sort its own way.
+   */
+  type: z.enum(productTypes).optional(),
+  /** The store's category. Left out, the product falls in the category of its type. */
   categoryId: z.string().optional(),
   /** Line above the name on the card, such as "Rosas" or "Kits". */
   kind: z.string().optional(),
