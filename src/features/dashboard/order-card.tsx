@@ -19,7 +19,6 @@ import { deadlineLabel, urgencyOf, type Urgency } from "@/lib/order-deadline";
 import { whatsappLink, whatsappNumber } from "@/lib/whatsapp";
 
 import { useDashboard } from "./dashboard-provider";
-import { defaultOrderCardStyle, useDashboardStore, type OrderCardStyle } from "./dashboard-store";
 import { momentFor, orderMessage } from "./messages";
 import { advanceLabelFor, advanceShortLabelFor } from "./metrics";
 import { useAdvanceOrder } from "./order-actions";
@@ -242,76 +241,12 @@ function TagFace({ face }: { face: CardFace }) {
   );
 }
 
-/** Petal: a soft corner in the brand colours and one round button for the next step. */
-function PetalFace({ face }: { face: CardFace }) {
-  return (
-    <>
-      <span
-        className={cn(
-          "pointer-events-none absolute top-(--c-order-petal-offset) right-(--c-order-petal-offset) size-(--c-order-petal-size) rounded-full",
-          face.urgency === "late" ? "bg-danger-subtle" : "bg-accent-subtle",
-        )}
-        aria-hidden
-      />
-      <div className="relative flex min-h-6 items-center gap-2">
-        <span
-          className={cn(
-            "rounded-full px-2.5 py-1 text-caption font-semibold",
-            face.urgency === "late"
-              ? "bg-danger text-text-inverse"
-              : face.urgency === "soon"
-                ? "bg-warning-subtle text-warning"
-                : face.urgency === "done"
-                  ? "bg-surface-sunken text-text-muted"
-                  : "bg-accent-subtle text-accent-text",
-          )}
-        >
-          {face.when}
-        </span>
-        <span className="ml-auto flex shrink-0 items-center gap-1">{face.tools}</span>
-      </div>
-      <Headline face={face} className="relative" />
-      <div className="relative flex items-end gap-2">
-        <span className="flex min-w-0 flex-1 flex-col text-text-muted">
-          <span className="flex items-center gap-1.5">
-            <span className="sr-only">{face.pickup ? "Retirada: " : "Entrega: "}</span>
-            <span className="min-w-0 truncate">{face.who}</span>
-            {face.hasCardMessage ? <CardNote /> : null}
-          </span>
-          <span>
-            <span className="font-semibold text-text tabular-nums">{face.price}</span>
-            {face.unpaid ? (
-              <>
-                {" · "}
-                <Unpaid />
-              </>
-            ) : (
-              " · pago"
-            )}
-          </span>
-        </span>
-        <Advance face={face} />
-      </div>
-    </>
-  );
-}
+/** The card's face: the florist's tag. */
+export const OrderCardFace = TagFace;
 
-/** The card's face in the style the shop picked. */
-export function OrderCardFace({ style, face }: { style: OrderCardStyle; face: CardFace }) {
-  return style === "petal" ? <PetalFace face={face} /> : <TagFace face={face} />;
-}
-
-/** The shell that goes with each face, with a quiet lift on hover. */
-export const orderCardClassName = (style: OrderCardStyle) =>
-  style === "petal"
-    ? "relative flex flex-col gap-2 overflow-hidden rounded-(--c-order-card-radius) bg-surface p-(--c-order-card-padding) text-body-sm shadow-sm transition-shadow duration-fast hover:shadow-md hover:ring-1 hover:ring-border-strong"
-    : "flex flex-col rounded-(--c-order-card-radius) bg-surface text-body-sm shadow-sm transition-shadow duration-fast hover:shadow-md hover:ring-1 hover:ring-border-strong";
-
-/** The style of the open shop. */
-export function useOrderCardStyle(): OrderCardStyle {
-  const { store } = useDashboard();
-  return useDashboardStore((state) => state.orderCardStyles[store.id]) ?? defaultOrderCardStyle;
-}
+/** The card's shell, with a quiet lift on hover. */
+export const orderCardClassName =
+  "flex flex-col rounded-(--c-order-card-radius) bg-surface text-body-sm shadow-sm transition-shadow duration-fast hover:shadow-md hover:ring-1 hover:ring-border-strong";
 
 /** First name only: the card is read at a glance, the full name is in the order. */
 const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
@@ -322,14 +257,12 @@ const firstName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
  */
 export function OrderCardBody({ order, now, onOpen, handle }: OrderCardProps) {
   const advance = useAdvanceOrder();
-  const style = useOrderCardStyle();
   const photoOf = useItemPhoto();
   const pickup = order.fulfillment === "pickup";
   const [first, ...rest] = order.items;
 
   return (
     <OrderCardFace
-      style={style}
       face={{
         when: deadlineLabel(order, now),
         urgency: urgencyOf(order, now),
@@ -357,9 +290,8 @@ export function OrderCardBody({ order, now, onOpen, handle }: OrderCardProps) {
 }
 
 export function OrderCard({ className, ...props }: OrderCardProps) {
-  const style = useOrderCardStyle();
   return (
-    <li className={cn(orderCardClassName(style), className)}>
+    <li className={cn(orderCardClassName, className)}>
       <OrderCardBody {...props} />
     </li>
   );

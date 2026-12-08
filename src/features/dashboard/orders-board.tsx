@@ -28,7 +28,7 @@ import { cn } from "@/lib/cn";
 import { formatCount } from "@/lib/format";
 
 import { useDashboard } from "./dashboard-provider";
-import { OrderCardBody, orderCardClassName, useOrderCardStyle } from "./order-card";
+import { OrderCardBody, orderCardClassName } from "./order-card";
 
 const isStatus = (value: unknown): value is OrderStatus =>
   orderStatuses.some((status) => status === value);
@@ -61,7 +61,6 @@ function DraggableCard(props: CardProps) {
   });
   // The whole card drags with mouse or touch. Keyboard dragging stays on the
   // handle, so Space and Enter on the card's own buttons keep their meaning.
-  const style = useOrderCardStyle();
   const pointerListeners = Object.fromEntries(
     Object.entries(listeners ?? {}).filter(([name]) => name !== "onKeyDown"),
   );
@@ -72,7 +71,7 @@ function DraggableCard(props: CardProps) {
       {...pointerListeners}
       data-flip-id={order.id}
       className={cn(
-        orderCardClassName(style),
+        orderCardClassName,
         "relative cursor-grab",
         // While it is dragged, the card left on the board is the slot where it will land.
         isDragging &&
@@ -137,6 +136,15 @@ const dropAnimation: DropAnimation = {
   easing: "cubic-bezier(0.2, 0, 0, 1)",
 };
 
+/** A faint tint per step, so each column reads at a glance (tokens --c-kanban-tint-*). */
+const columnTint: Record<OrderStatus, string> = {
+  new: "bg-(--c-kanban-tint-new)",
+  in_production: "bg-(--c-kanban-tint-in_production)",
+  ready: "bg-(--c-kanban-tint-ready)",
+  out_for_delivery: "bg-(--c-kanban-tint-out_for_delivery)",
+  delivered: "bg-(--c-kanban-tint-delivered)",
+};
+
 type ColumnProps = {
   status: OrderStatus;
   orders: Order[];
@@ -164,8 +172,8 @@ function Column({ status, orders, now, onOpen }: ColumnProps) {
           setNodeRef(node);
         }}
         className={cn(
-          "flex min-h-24 flex-1 flex-col gap-2 rounded-lg bg-surface-sunken p-2 transition-colors duration-fast",
-          isOver && "bg-brand-subtle",
+          "flex min-h-24 flex-1 flex-col gap-2 rounded-lg p-2 transition-colors duration-fast",
+          isOver ? "bg-brand-subtle" : columnTint[status],
         )}
       >
         {orders.map((order) => (
@@ -191,7 +199,6 @@ export function OrdersBoard({ orders, now, onOpen }: BoardProps) {
   const [draggingId, setDraggingId] = useState<string | null>(null);
   // The column under the dragged card: the card shows there as a slot before it is dropped.
   const [overStatus, setOverStatus] = useState<OrderStatus | null>(null);
-  const cardStyle = useOrderCardStyle();
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 8 } }),
@@ -263,12 +270,7 @@ export function OrdersBoard({ orders, now, onOpen }: BoardProps) {
       </div>
       <DragOverlay dropAnimation={dropAnimation}>
         {dragging ? (
-          <div
-            className={cn(
-              orderCardClassName(cardStyle),
-              "scale-105 rotate-1 cursor-grabbing shadow-lg",
-            )}
-          >
+          <div className={cn(orderCardClassName, "scale-105 rotate-1 cursor-grabbing shadow-lg")}>
             <OrderCardBody order={dragging} now={now} onOpen={onOpen} />
           </div>
         ) : null}

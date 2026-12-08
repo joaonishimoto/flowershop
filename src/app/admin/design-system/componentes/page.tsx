@@ -32,7 +32,7 @@ import {
   OverlaysDemo,
   SideTabsDemo,
   TabsDemo,
-  OrderCardStylesDemo,
+  OrderCardDemo,
   DrawerPartsDemo,
   MoneyDialogDemo,
 } from "@/design-system/docs/demos";
@@ -413,10 +413,10 @@ export default function ComponentsPage() {
               </div>
             </Demo>
             <Demo
-              title="Cartão do quadro: Etiqueta e Pétala"
-              note="Cada floricultura escolhe o estilo em Configurações › Painel. Mostra só o primeiro nome, e “a pagar” só quando falta pagar. O próximo passo é uma palavra (Iniciar, Pronto, Enviar, Entregue) e uma seta verde em círculo; o texto completo fica na dica. O card inteiro arrasta, sem ícone de arrastar (a alça aparece só no foco do teclado), e levanta de leve no hover. Ao arrastar, o card fica inclinado, a coluna de destino abre um espaço tracejado onde ele vai ficar, os outros deslizam (--c-kanban-move-*) e ele pousa com suavidade. O envelope indica mensagem de cartão. A miniatura (ItemPhoto sm) mostra o primeiro item ao lado do título. Medidas em --c-order-*."
+              title="Cartão do quadro"
+              note="Estilo único, de etiqueta de floricultura. Mostra só o primeiro nome, e “a pagar” só quando falta pagar. O próximo passo é uma palavra (Iniciar, Pronto, Enviar, Entregue) e uma seta verde em círculo; o texto completo fica na dica. O card inteiro arrasta, sem ícone de arrastar (a alça aparece só no foco do teclado), e levanta de leve no hover. Ao arrastar, o card fica inclinado, a coluna de destino abre um espaço tracejado onde ele vai ficar, os outros deslizam (--c-kanban-move-*) e ele pousa com suavidade. O envelope indica mensagem de cartão. A miniatura (ItemPhoto sm) mostra o primeiro item ao lado do título. Medidas em --c-order-*. Cada coluna do quadro tem um fundo bem fraco da cor da etapa (--c-kanban-tint-*), misturado ao fundo rebaixado, que funciona no claro e no escuro."
             >
-              <OrderCardStylesDemo />
+              <OrderCardDemo />
             </Demo>
             <Demo
               title="Barra lateral em seções"

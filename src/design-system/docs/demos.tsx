@@ -19,7 +19,6 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { orderCardStyles } from "@/features/dashboard/dashboard-store";
 import { OrderCardFace, orderCardClassName, type CardFace } from "@/features/dashboard/order-card";
 import type { DeliveryDay, DeliverySlot } from "@/data/schemas/order";
 import { Alert } from "@/design-system/components/alert";
@@ -464,8 +463,8 @@ export function CatalogCardsDemo() {
   );
 }
 
-/** The two looks of the board's order card, as picked in Configurações › Painel. */
-export function OrderCardStylesDemo() {
+/** The board's order card, as a florist's tag. */
+export function OrderCardDemo() {
   const faces: CardFace[] = [
     {
       when: "Atrasado há 2 h",
@@ -496,18 +495,13 @@ export function OrderCardStylesDemo() {
   ];
   return (
     <div className="grid gap-4">
-      {orderCardStyles.map((style) => (
-        <div key={style} className="flex flex-col gap-2 rounded-lg bg-surface-sunken p-3">
-          <p className="text-caption font-semibold text-text-muted">
-            {style === "tag" ? "Etiqueta (padrão)" : "Pétala"}
-          </p>
-          {faces.map((face) => (
-            <div key={face.title} className={orderCardClassName(style)}>
-              <OrderCardFace style={style} face={face} />
-            </div>
-          ))}
-        </div>
-      ))}
+      <div className="flex flex-col gap-2 rounded-lg bg-(--c-kanban-tint-new) p-3">
+        {faces.map((face) => (
+          <div key={face.title} className={orderCardClassName}>
+            <OrderCardFace face={face} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
