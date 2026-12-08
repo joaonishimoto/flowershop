@@ -14,6 +14,8 @@ type StorefrontUi = {
   search: string;
   /** Budget carried from the gift quiz into the catalogue. */
   budget: PriceRange | null;
+  /** True when the customer asked to see every product, past the showcase. */
+  fullCatalog: boolean;
   quizOpen: boolean;
   cartOpen: boolean;
   /** Product shown over the page, if any. */
@@ -22,6 +24,7 @@ type StorefrontUi = {
   setOccasion: (occasion: Occasion | null) => void;
   setSearch: (search: string) => void;
   setBudget: (budget: PriceRange | null) => void;
+  setFullCatalog: (fullCatalog: boolean) => void;
   setQuizOpen: (open: boolean) => void;
   setCartOpen: (open: boolean) => void;
   openProduct: (productId: string | null) => void;
@@ -65,6 +68,7 @@ export const useStorefrontUi = create<StorefrontUi>()((set) => ({
   occasion: null,
   search: "",
   budget: null,
+  fullCatalog: false,
   quizOpen: false,
   cartOpen: false,
   productId: null,
@@ -72,6 +76,7 @@ export const useStorefrontUi = create<StorefrontUi>()((set) => ({
   setOccasion: (occasion) => set({ occasion }),
   setSearch: (search) => set({ search }),
   setBudget: (budget) => set({ budget }),
+  setFullCatalog: (fullCatalog) => set({ fullCatalog }),
   // Only one panel is open at a time.
   setQuizOpen: (quizOpen) => {
     if (quizOpen) rememberOpener();
@@ -85,7 +90,8 @@ export const useStorefrontUi = create<StorefrontUi>()((set) => ({
     if (productId) rememberOpener();
     set(productId ? { productId, quizOpen: false, cartOpen: false } : { productId });
   },
-  resetFilters: () => set({ categoryId: null, occasion: null, search: "", budget: null }),
+  resetFilters: () =>
+    set({ categoryId: null, occasion: null, search: "", budget: null, fullCatalog: false }),
 }));
 
 export const CATALOG_ID = "catalogo";

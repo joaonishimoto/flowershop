@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { Catalog } from "@/features/storefront/catalog";
+import { CatalogIntro } from "@/features/storefront/catalog-intro";
 import { CategoryRow } from "@/features/storefront/category-row";
 import { Faq } from "@/features/storefront/faq";
 import { HeroCarousel } from "@/features/storefront/hero-carousel";
@@ -36,12 +37,7 @@ export default async function StorefrontHomePage({ params }: PageProps<"/loja/[s
           aria-labelledby="catalogo-titulo"
           className="flex scroll-mt-(--c-header-height) flex-col gap-5 pt-12 pb-14 lg:pt-20 lg:pb-20"
         >
-          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-3">
-            <h2 id="catalogo-titulo" className="font-heading text-section">
-              {content.catalog.title}
-            </h2>
-            <p className="max-w-prose text-text-muted lg:max-w-1/2">{content.catalog.text}</p>
-          </div>
+          <CatalogIntro headingId="catalogo-titulo" />
           <Catalog />
         </section>
       </div>

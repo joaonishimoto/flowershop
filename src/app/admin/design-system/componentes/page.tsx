@@ -10,6 +10,7 @@ import { Rating } from "@/design-system/components/rating";
 import { EmptyState } from "@/design-system/components/empty-state";
 import { ItemPhoto } from "@/design-system/components/item-photo";
 import { Skeleton } from "@/design-system/components/skeleton";
+import { ShowcaseCover } from "@/features/storefront/showcase-cover";
 import {
   Table,
   TableBody,
@@ -315,6 +316,39 @@ export default function ComponentsPage() {
             note="Ao adicionar (cartão, painel do produto ou quiz), a foto faz um arco até a cesta do topo, que dá um pulinho; o número só muda quando a foto chega. Desligado para quem pede menos movimento. Tokens em Movimento: --c-flight-* e --c-cart-bump-*."
           >
             <CartFlightDemo />
+          </Demo>
+          <Demo
+            title="Capa de vitrine temática"
+            note="Quando uma vitrine temática está no ar (Produtos › Vitrines), a capa entra no lugar do título do catálogo: nome e frase sobre a imagem, com uma sombra embaixo para o texto ler em qualquer foto, ou na cor da marca quando não há imagem. No computador é larga (--c-showcase-cover-ratio-lg); no celular ganha altura mínima (--c-showcase-cover-min-height). O formulário do painel mostra a mesma capa, menor (size preview, --c-showcase-cover-ratio). Sombra em --c-showcase-cover-shade."
+          >
+            <div className="flex flex-col gap-4">
+              <ShowcaseCover
+                name="Dia das Mães"
+                text="Presentes para quem cuida de você, com entrega no dia."
+                cover={{ src: "/photos/destaque-rosas.webp", alt: "Rosas" }}
+              />
+              <div className="grid gap-4 lg:grid-cols-2">
+                <ShowcaseCover name="Natal" text="Arranjos para a mesa da ceia." size="preview" />
+                <ShowcaseCover
+                  name="Semana do cliente"
+                  cover={{ src: "/photos/destaque-plantas.webp", alt: "Plantas" }}
+                  size="preview"
+                />
+              </div>
+            </div>
+          </Demo>
+          <Demo
+            title="Lista de vitrines"
+            note="Produtos › Vitrines: a vitrine de sempre fica no topo e as temáticas embaixo, numa lista no estilo Notion. A linha inteira abre a vitrine; à direita, subir, descer e o menu (Editar, Ver na loja, Duplicar, Excluir). A ordem é a prioridade: com duas no ar, vale a de cima e a outra fica Na fila. Cada vitrine escolhe Todos os produtos (os marcados vêm primeiro) ou Só os escolhidos, em ordem. Abaixo da lista, as datas comemorativas que estão chegando criam a vitrine já agendada para 14 dias antes. O seletor de produtos rola a partir de --c-showcase-picker-height e as escolhas do formulário têm largura --c-showcase-segmented-width."
+          >
+            <div className="flex flex-wrap gap-2">
+              <Badge tone="success">No ar</Badge>
+              <Badge tone="info">Agendada</Badge>
+              <Badge>Na fila</Badge>
+              <Badge>Em espera</Badge>
+              <Badge>Encerrada</Badge>
+              <Badge>Desligada</Badge>
+            </div>
           </Demo>
           <div className="grid gap-6 lg:grid-cols-2">
             <Demo title="Data e turno de entrega" note="Dias e turnos esgotados ficam desativados.">
