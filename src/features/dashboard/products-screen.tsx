@@ -15,7 +15,8 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
-import { isOnSale, productTypeLabel, productTypes, type Product } from "@/data/schemas/product";
+import { isOnSale, type Product } from "@/data/schemas/product";
+import type { StorefrontCategory } from "@/data/schemas/storefront";
 import type { AddOn } from "@/data/schemas/store-config";
 import { Button } from "@/design-system/components/button";
 import { Chip } from "@/design-system/components/chip";
@@ -26,6 +27,7 @@ import { Select } from "@/design-system/components/select";
 import { Switch } from "@/design-system/components/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system/components/tabs";
 import { dismissToasts, toast } from "@/design-system/components/toast";
+import { categoryOf, inCategory } from "@/lib/categories";
 import { cn } from "@/lib/cn";
 import { formatCount, formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
@@ -38,12 +40,13 @@ import {
   cardActionClass,
   hiddenUntilHover,
 } from "./catalog-card";
+import { CategoriesTab } from "./categories-tab";
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { ProductForm } from "./product-form";
 import { Screen } from "./screen";
 
-type Tab = "products" | "addons";
+type Tab = "products" | "addons" | "categories";
 type Editing<T> = { item: T | null } | null;
 type Show = "all" | "onSale" | "soldOut" | "attention";
 
@@ -58,11 +61,11 @@ function warningsOf(product: Product): string[] {
 const isOnStorefront = (product: Product) => !product.id.startsWith("custom-");
 
 /** "Buquês · 3 tamanhos", or "Pacote de 3 itens". */
-function metaOf(product: Product): string {
+function metaOf(product: Product, categories: StorefrontCategory[]): string {
   if (product.bundleItems) {
     return `Pacote de ${formatCount(product.bundleItems.length, "item", "itens")}`;
   }
-  const type = productTypeLabel[product.type];
+  const type = categoryOf(product, categories)?.name ?? "Sem categoria";
   return product.sizes.length > 1
     ? `${type} · ${formatCount(product.sizes.length, "tamanho", "tamanhos")}`
     : type;
@@ -110,11 +113,19 @@ type ProductCardProps = {
   product: Product;
   today: string;
   storeSlug: string;
+  categories: StorefrontCategory[];
   onEdit: () => void;
   onDuplicate: () => void;
 };
 
-function ProductCard({ product, today, storeSlug, onEdit, onDuplicate }: ProductCardProps) {
+function ProductCard({
+  product,
+  categories,
+  today,
+  storeSlug,
+  onEdit,
+  onDuplicate,
+}: ProductCardProps) {
   const saveProduct = useDashboardStore((state) => state.saveProduct);
   const warnings = warningsOf(product);
   const onSale = isOnSale(product, today);
@@ -147,7 +158,7 @@ function ProductCard({ product, today, storeSlug, onEdit, onDuplicate }: Product
       name={product.name}
       image={product.image}
       price={formatPrice(product.price)}
-      meta={metaOf(product)}
+      meta={metaOf(product, categories)}
       // Only what is off sale gets a badge: the exception is what the eye should find.
       status={onSale ? undefined : { tone: "off", label: outToday ? "Volta amanhã" : "Esgotado" }}
       warning={
@@ -216,10 +227,12 @@ function ProductCard({ product, today, storeSlug, onEdit, onDuplicate }: Product
 }
 
 function CatalogTab({ onNew, onEdit }: { onNew: () => void; onEdit: (product: Product) => void }) {
-  const { store, products, today } = useDashboard();
+  const { store, products, categories, today } = useDashboard();
   const saveProduct = useDashboardStore((state) => state.saveProduct);
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
+  const category = categories.find((item) => item.id === type);
+  const uncategorized = products.filter((product) => !categoryOf(product, categories)).length;
   const [show, setShow] = useState<Show>("all");
 
   const onSale = products.filter((product) => isOnSale(product, today)).length;
@@ -227,7 +240,10 @@ function CatalogTab({ onNew, onEdit }: { onNew: () => void; onEdit: (product: Pr
   const attention = products.filter((product) => warningsOf(product).length > 0).length;
   const found = products.filter(
     (product) =>
-      (type === "all" || product.type === type) &&
+      (type === "all" ||
+        (type === "none"
+          ? !categoryOf(product, categories)
+          : category !== undefined && inCategory(product, category))) &&
       (show !== "onSale" || isOnSale(product, today)) &&
       (show !== "soldOut" || !isOnSale(product, today)) &&
       (show !== "attention" || warningsOf(product).length > 0) &&
@@ -313,15 +329,16 @@ function CatalogTab({ onNew, onEdit }: { onNew: () => void; onEdit: (product: Pr
           <Select
             value={type}
             onChange={(event) => setType(event.target.value)}
-            aria-label="Filtrar por tipo"
+            aria-label="Filtrar por categoria"
             className="w-auto shrink-0"
           >
-            <option value="all">Todos os tipos</option>
-            {productTypes.map((item) => (
-              <option key={item} value={item}>
-                {productTypeLabel[item]}
+            <option value="all">Todas as categorias</option>
+            {categories.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.name}
               </option>
             ))}
+            {uncategorized > 0 ? <option value="none">Sem categoria</option> : null}
           </Select>
         </div>
       </div>
@@ -345,6 +362,7 @@ function CatalogTab({ onNew, onEdit }: { onNew: () => void; onEdit: (product: Pr
               product={product}
               today={today}
               storeSlug={store.slug}
+              categories={categories}
               onEdit={() => onEdit(product)}
               onDuplicate={() => duplicate(product)}
             />
@@ -372,8 +390,8 @@ function AddOnsTab({ onNew, onEdit }: { onNew: () => void; onEdit: (addOn: AddOn
     return (
       <EmptyState
         icon={Gift}
-        title="Ofereça um mimo junto com as flores"
-        description="Bombons, pelúcia ou um cartão: o cliente soma a qualquer produto na cesta."
+        title="Ofereça algo a mais junto com o pedido"
+        description="Um cartão, embrulho para presente ou um mimo: o cliente soma a qualquer produto na cesta."
         action={<Button onClick={onNew}>Novo adicional</Button>}
       />
     );
@@ -415,12 +433,15 @@ function AddOnsTab({ onNew, onEdit }: { onNew: () => void; onEdit: (addOn: AddOn
   );
 }
 
-/** Opens on the extras when the link says so, as the settings page does. */
-const initialTab = (): Tab =>
-  typeof window !== "undefined" && window.location.hash === "#adicionais" ? "addons" : "products";
+/** Opens on the extras or the categories when the link says so, as the settings page does. */
+const initialTab = (): Tab => {
+  if (typeof window === "undefined") return "products";
+  if (window.location.hash === "#adicionais") return "addons";
+  return window.location.hash === "#categorias" ? "categories" : "products";
+};
 
 export function ProductsScreen() {
-  const { store, products, addOns } = useDashboard();
+  const { store, products, addOns, categories } = useDashboard();
   const saveAddOns = useDashboardStore((state) => state.saveAddOns);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [product, setProduct] = useState<Editing<Product>>(null);
@@ -433,16 +454,19 @@ export function ProductsScreen() {
     <Screen
       title="Produtos"
       actions={
-        <Button onClick={newItem}>
-          <Plus aria-hidden />
-          {tab === "products" ? "Novo produto" : "Novo adicional"}
-        </Button>
+        tab === "categories" ? null : (
+          <Button onClick={newItem}>
+            <Plus aria-hidden />
+            {tab === "products" ? "Novo produto" : "Novo adicional"}
+          </Button>
+        )
       }
     >
       <Tabs value={tab} onValueChange={(next) => setTab(next as Tab)}>
         <TabsList className="gap-5">
           <CountTab value="products" label="Catálogo" count={products.length} />
           <CountTab value="addons" label="Adicionais" count={addOns.length} />
+          <CountTab value="categories" label="Categorias" count={categories.length} />
         </TabsList>
         <TabsContent value="products" className="pt-5">
           <CatalogTab
@@ -453,6 +477,9 @@ export function ProductsScreen() {
         <TabsContent value="addons" className="pt-5">
           <AddOnsTab onNew={() => setAddOn({ item: null })} onEdit={(item) => setAddOn({ item })} />
         </TabsContent>
+        <TabsContent value="categories" className="pt-5">
+          <CategoriesTab />
+        </TabsContent>
       </Tabs>
       <ProductForm
         open={product !== null}
@@ -460,6 +487,7 @@ export function ProductsScreen() {
         product={product?.item ?? null}
         products={products}
         addOns={addOns}
+        categories={categories}
         onDone={() => setProduct(null)}
       />
       <AddOnForm

@@ -19,6 +19,8 @@ import type { Product } from "@/data/schemas/product";
 import type { Store } from "@/data/schemas/store";
 import type { AddOn, DeliveryConfig } from "@/data/schemas/store-config";
 import { getDeliveryConfig, listAddOns } from "@/data/store-config";
+import type { StorefrontCategory } from "@/data/schemas/storefront";
+import { getStorefrontContent } from "@/data/storefront";
 import { useOrdersStore } from "@/features/orders/orders-store";
 import { useCartStore } from "@/features/storefront/cart-store";
 import { toIsoDay } from "@/lib/delivery-days";
@@ -31,6 +33,7 @@ type Loaded = {
   products: Product[];
   customers: Customer[];
   addOns: AddOn[];
+  categories: StorefrontCategory[];
   delivery: DeliveryConfig;
   today: string;
 };
@@ -51,6 +54,8 @@ type DashboardData = {
   products: Product[];
   customers: Customer[];
   addOns: AddOn[];
+  /** The store's categories, in the order the storefront shows them. */
+  categories: StorefrontCategory[];
   delivery: DeliveryConfig | null;
   setOrderStatus: (orderId: string, status: OrderStatus) => void;
   markOrderPaid: (orderId: string) => void;
@@ -82,6 +87,7 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
   const deliveryEdits = useDashboardStore((state) => state.deliveryEdits);
   const customerEdits = useDashboardStore((state) => state.customerEdits);
   const addOnEdits = useDashboardStore((state) => state.addOnEdits);
+  const categoryEdits = useDashboardStore((state) => state.categoryEdits);
   const cancellations = useDashboardStore((state) => state.cancellations);
   const orderEdits = useDashboardStore((state) => state.orderEdits);
   const placedOrders = useOrdersStore((state) => state.orders);
@@ -108,8 +114,9 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
       listCustomers(storeId),
       listAddOns(storeId),
       getDeliveryConfig(storeId),
+      getStorefrontContent(storeId),
     ])
-      .then(([orders, products, customers, addOns, delivery]) => {
+      .then(([orders, products, customers, addOns, delivery, content]) => {
         if (cancelled) return;
         if (!delivery) throw new Error(`Store ${storeId} has no delivery settings`);
         setFailed(false);
@@ -119,6 +126,7 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
           products: [...products],
           customers: [...customers],
           addOns: [...addOns],
+          categories: [...content.categories],
           delivery,
           today: toIsoDay(now),
         });
@@ -165,6 +173,7 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
         products: [],
         customers: [],
         addOns: [],
+        categories: [],
         delivery: null,
       };
     }
@@ -205,6 +214,7 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
         ...loaded.customers,
       ].map((customer) => ({ ...customer, ...customerEdits[customer.id] })),
       addOns: addOnEdits[store.id] ?? loaded.addOns,
+      categories: categoryEdits[store.id] ?? loaded.categories,
       delivery,
     };
   }, [
@@ -222,6 +232,7 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
     cancellations,
     orderEdits,
     addOnEdits,
+    categoryEdits,
     customerEdits,
     productEdits,
     deliveryEdits,

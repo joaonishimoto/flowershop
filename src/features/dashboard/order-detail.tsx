@@ -16,6 +16,7 @@ import { Badge } from "@/design-system/components/badge";
 import { Button, buttonVariants } from "@/design-system/components/button";
 import { Dialog, SheetContent } from "@/design-system/components/dialog";
 import { Field } from "@/design-system/components/field";
+import { ItemPhoto } from "@/design-system/components/item-photo";
 import { WhatsAppIcon } from "@/design-system/components/icons";
 import { Select } from "@/design-system/components/select";
 import { toast } from "@/design-system/components/toast";
@@ -28,6 +29,7 @@ import { whatsappLink, whatsappNumber } from "@/lib/whatsapp";
 
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
+import { useItemPhoto } from "./use-item-photo";
 import { Deadline } from "./deadline";
 import { messageLabel, momentFor, orderMessage, orderMoments } from "./messages";
 import { advanceLabelFor } from "./metrics";
@@ -63,6 +65,7 @@ async function copy(text: string, done: string) {
 
 function Body({ order }: { order: Order }) {
   const { store, setOrderStatus, markOrderPaid } = useDashboard();
+  const photoOf = useItemPhoto();
   const now = useNow();
   const templates = useMessageTemplates();
   const times = useDashboardStore((state) => state.stepTimes[order.id]);
@@ -148,7 +151,8 @@ function Body({ order }: { order: Order }) {
 
       <Block title="Itens">
         {order.items.map((item) => (
-          <div key={`${item.productId}-${item.variant}`} className="flex gap-3">
+          <div key={`${item.productId}-${item.variant}`} className="flex items-center gap-3">
+            <ItemPhoto image={photoOf(item.productId)} size="sm" />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="font-semibold">
                 {item.quantity}× {item.name}

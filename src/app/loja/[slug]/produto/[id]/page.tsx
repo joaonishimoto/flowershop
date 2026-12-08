@@ -4,13 +4,13 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { getProduct, listProducts } from "@/data/products";
-import { productTypeLabel } from "@/data/schemas/product";
 import { listStores } from "@/data/stores";
 import { PageContainer } from "@/features/shell/page-container";
 import { ProductDetail } from "@/features/storefront/product-detail";
 import { RelatedCard } from "@/features/storefront/related-card";
 import { loadStorefrontData } from "@/features/storefront/storefront-data";
 import { resolveCurrentStore } from "@/lib/current-store";
+import { categoryOf, inCategory } from "@/lib/categories";
 import { routes } from "@/lib/routes";
 
 type Props = PageProps<"/loja/[slug]/produto/[id]">;
@@ -39,8 +39,14 @@ export default async function ProductPage({ params }: Props) {
   const product = data?.products.find((item) => item.id === id);
   if (!data || !product) notFound();
 
+  const category = categoryOf(product, data.content.categories);
   const related = data.products
-    .filter((item) => item.id !== product.id && item.type === product.type && item.available)
+    .filter(
+      (item) =>
+        item.id !== product.id &&
+        item.available &&
+        (category ? inCategory(item, category) : item.type === product.type),
+    )
     .slice(0, 4);
 
   return (
@@ -53,8 +59,12 @@ export default async function ProductPage({ params }: Props) {
           <Link href={routes.catalog(slug)} className="rounded-sm focus-ring hover:text-text">
             Catálogo
           </Link>
-          <ChevronRight className="size-4" aria-hidden />
-          <span>{productTypeLabel[product.type]}</span>
+          {category ? (
+            <>
+              <ChevronRight className="size-4" aria-hidden />
+              <span>{category.name}</span>
+            </>
+          ) : null}
         </nav>
 
         <ProductDetail

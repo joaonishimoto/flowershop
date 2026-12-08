@@ -8,6 +8,7 @@ import { Button } from "@/design-system/components/button";
 import { Card } from "@/design-system/components/card";
 import { Rating } from "@/design-system/components/rating";
 import { EmptyState } from "@/design-system/components/empty-state";
+import { ItemPhoto } from "@/design-system/components/item-photo";
 import { Skeleton } from "@/design-system/components/skeleton";
 import {
   Table,
@@ -383,6 +384,17 @@ export default function ComponentsPage() {
           title="Catálogo do painel"
           lead="Produtos e adicionais usam o mesmo cartão com foto. Só o que está fora de venda ganha selo rosa e foto em cinza; o que pede atenção aparece em amarelo."
         >
+          <Demo
+            title="Foto do item"
+            note="ItemPhoto: miniatura na proporção 4:5 do cartão da vitrine, em pedidos, produção e listas. Tamanhos sm, md e lg em --c-item-photo-*."
+          >
+            <div className="flex items-end gap-4">
+              <ItemPhoto size="sm" image={{ src: "/photos/produto-rose.webp", alt: "Buquê" }} />
+              <ItemPhoto size="md" image={{ src: "/photos/produto-rose.webp", alt: "Buquê" }} />
+              <ItemPhoto size="lg" image={{ src: "/photos/produto-rose.webp", alt: "Buquê" }} />
+              <ItemPhoto size="md" />
+            </div>
+          </Demo>
           <Demo
             title="Cartão do catálogo"
             note="Mesma largura e foto do cartão da vitrine. À venda, volta amanhã, sem foto, adicional sem botão de venda e o cartão de novo item. Medidas em --c-product-* e --c-catalog-*."

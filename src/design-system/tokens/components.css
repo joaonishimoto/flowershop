@@ -63,6 +63,10 @@
     (var(--s-width-content) - var(--p-space-unit) * 16 - var(--p-space-unit) * 18) / 4
   );
   --c-product-photo-ratio: 4 / 5;
+  /* Small photos of an item in lists and orders, in the product card's shape */
+  --c-item-photo-sm: var(--p-size-8);
+  --c-item-photo-md: var(--p-size-12);
+  --c-item-photo-lg: calc(var(--p-space-unit) * 20);
   --c-catalog-grid-columns: repeat(auto-fill, var(--c-product-card-width));
   --c-catalog-photo-ratio: var(--c-product-photo-ratio);
   --c-catalog-action-size: var(--p-size-8);
