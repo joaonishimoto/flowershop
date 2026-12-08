@@ -30,7 +30,14 @@ type FlowerArtProps = { seed: string; className?: string };
 export function FlowerArt({ seed, className }: FlowerArtProps) {
   const random = createRandom(seed);
   const count = 5 + Math.floor(random() * 4);
-  const palette = [...PETAL_COLORS].sort(() => random() - 0.5).slice(0, 3);
+  // A shuffle that does not depend on the engine's sort, so the server and
+  // the browser draw the same picture (a random comparator made them differ).
+  const shuffled = [...PETAL_COLORS];
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const other = Math.floor(random() * (index + 1));
+    [shuffled[index], shuffled[other]] = [shuffled[other], shuffled[index]];
+  }
+  const palette = shuffled.slice(0, 3);
 
   const flowers = Array.from({ length: count }, (_, index) => {
     const spread = (index / (count - 1) - 0.5) * 2;
