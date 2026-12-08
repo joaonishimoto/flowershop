@@ -3,49 +3,43 @@
 import {
   CalendarOff,
   Copy,
-  Ellipsis,
   ExternalLink,
   Flower2,
+  Gift,
   Pencil,
   Plus,
+  Search,
+  Star,
+  Trash2,
   TriangleAlert,
 } from "lucide-react";
 import { useState } from "react";
 
 import { isOnSale, productTypeLabel, productTypes, type Product } from "@/data/schemas/product";
+import type { AddOn } from "@/data/schemas/store-config";
 import { Button } from "@/design-system/components/button";
 import { Chip } from "@/design-system/components/chip";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/design-system/components/dropdown-menu";
+import { DropdownMenuItem } from "@/design-system/components/dropdown-menu";
 import { EmptyState } from "@/design-system/components/empty-state";
 import { Input } from "@/design-system/components/input";
 import { Select } from "@/design-system/components/select";
 import { Switch } from "@/design-system/components/switch";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/design-system/components/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system/components/tabs";
 import { dismissToasts, toast } from "@/design-system/components/toast";
+import { cn } from "@/lib/cn";
 import { formatCount, formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
+import { AddOnForm } from "./addon-form";
+import { CatalogCard, CatalogGrid, NewCard } from "./catalog-card";
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { ProductForm } from "./product-form";
-import { ProductThumb } from "./product-thumb";
 import { Screen } from "./screen";
 
-type Editing = { product: Product | null } | null;
-type Show = "all" | "attention" | "soldOut";
+type Tab = "products" | "addons";
+type Editing<T> = { item: T | null } | null;
+type Show = "all" | "onSale" | "soldOut" | "attention";
 
 /** What keeps a product from selling well, in the shop's words. */
 function warningsOf(product: Product): string[] {
@@ -57,14 +51,56 @@ function warningsOf(product: Product): string[] {
 /** Products created here only exist in this browser: the storefront has no page for them yet. */
 const isOnStorefront = (product: Product) => !product.id.startsWith("custom-");
 
-function sizesOf(product: Product): string {
+/** "Buquês · 3 tamanhos", or "Pacote de 3 itens". */
+function metaOf(product: Product): string {
   if (product.bundleItems) {
     return `Pacote de ${formatCount(product.bundleItems.length, "item", "itens")}`;
   }
-  return product.sizes.length > 0 ? product.sizes.map((size) => size.label).join(", ") : "";
+  const type = productTypeLabel[product.type];
+  return product.sizes.length > 1
+    ? `${type} · ${formatCount(product.sizes.length, "tamanho", "tamanhos")}`
+    : type;
 }
 
-type RowProps = {
+/** A dot in the colour of what a filter shows, so the chips read at a glance. */
+function Dot({ className }: { className: string }) {
+  return (
+    <span
+      className={cn("size-2 rounded-full group-aria-pressed:bg-on-brand", className)}
+      aria-hidden
+    />
+  );
+}
+
+/** A tab with its count beside it, in the brand colour when chosen. */
+function CountTab({ value, label, count }: { value: Tab; label: string; count: number }) {
+  return (
+    <TabsTrigger value={value} className="group flex items-center gap-2 px-1 py-2.5">
+      {label}
+      <span className="rounded-full bg-surface-sunken px-2 text-caption font-semibold text-text-muted tabular-nums group-data-[state=active]:bg-brand-subtle group-data-[state=active]:text-brand-text">
+        {count}
+      </span>
+    </TabsTrigger>
+  );
+}
+
+function withUndo(message: string, undo: () => void) {
+  toast(
+    message,
+    <Button
+      variant="secondary"
+      size="sm"
+      onClick={() => {
+        undo();
+        dismissToasts();
+      }}
+    >
+      Desfazer
+    </Button>,
+  );
+}
+
+type ProductCardProps = {
   product: Product;
   today: string;
   storeSlug: string;
@@ -72,87 +108,56 @@ type RowProps = {
   onDuplicate: () => void;
 };
 
-function ProductRow({ product, today, storeSlug, onEdit, onDuplicate }: RowProps) {
+function ProductCard({ product, today, storeSlug, onEdit, onDuplicate }: ProductCardProps) {
   const saveProduct = useDashboardStore((state) => state.saveProduct);
   const warnings = warningsOf(product);
-  const sizes = sizesOf(product);
-
   const onSale = isOnSale(product, today);
   const outToday = product.available && !onSale;
 
   const sellOutToday = () => {
     saveProduct({ ...product, soldOutOn: today });
-    toast(
-      `${product.name} está esgotado só por hoje`,
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={() => {
-          saveProduct(product);
-          dismissToasts();
-        }}
-      >
-        Desfazer
-      </Button>,
-    );
+    withUndo(`${product.name} está esgotado só por hoje`, () => saveProduct(product));
   };
 
   const setAvailable = (available: boolean) => {
     saveProduct({ ...product, available, soldOutOn: undefined });
-    toast(
-      available ? `${product.name} voltou à venda` : `${product.name} está esgotado`,
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={() => {
-          saveProduct(product);
-          dismissToasts();
-        }}
-      >
-        Desfazer
-      </Button>,
+    withUndo(available ? `${product.name} voltou à venda` : `${product.name} está esgotado`, () =>
+      saveProduct(product),
     );
   };
 
   return (
-    <li className="flex items-center gap-3 px-3 py-2.5 sm:px-4">
-      <ProductThumb image={product.image} />
-      <div className="flex min-w-0 flex-1 flex-col">
-        <button
-          type="button"
-          onClick={onEdit}
-          className="truncate rounded-sm text-left font-semibold underline-offset-4 focus-ring hover:underline"
-          aria-label={`Editar ${product.name}`}
-        >
-          {product.name}
-        </button>
-        <p className="truncate text-body-sm text-text-muted">
-          <span className="tabular-nums">{formatPrice(product.price)}</span>
-          <span className="max-sm:hidden"> · {productTypeLabel[product.type]}</span>
-          {sizes ? <span className="max-sm:hidden"> · {sizes}</span> : null}
-          {product.bestSeller ? " · mais vendido" : null}
-        </p>
-        {warnings.length > 0 ? (
-          <p className="flex items-center gap-1 text-body-sm font-semibold text-warning">
-            <TriangleAlert className="size-4 shrink-0" aria-hidden />
+    <CatalogCard
+      name={product.name}
+      image={product.image}
+      price={formatPrice(product.price)}
+      meta={metaOf(product)}
+      // Only what is off sale gets a badge: the exception is what the eye should find.
+      status={onSale ? undefined : { tone: "off", label: outToday ? "Volta amanhã" : "Esgotado" }}
+      highlight={
+        product.bestSeller ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-accent-solid px-2 py-0.5 text-caption font-semibold text-on-accent-solid shadow-sm">
+            <Star className="size-3 fill-current" aria-hidden />
+            <span className="max-sm:sr-only">Mais vendido</span>
+          </span>
+        ) : null
+      }
+      warning={
+        warnings.length > 0 ? (
+          <p className="flex items-center gap-1 text-caption font-semibold text-warning">
+            <TriangleAlert className="size-3.5 shrink-0" aria-hidden />
             {warnings.join(" e ")}
           </p>
-        ) : null}
-      </div>
-      <div className="flex shrink-0 items-center gap-2">
-        <span className="text-body-sm text-text-muted max-sm:hidden" aria-hidden>
-          {onSale ? "À venda" : outToday ? "Volta amanhã" : "Esgotado"}
-        </span>
+        ) : null
+      }
+      control={
         <Switch label={`${product.name} à venda`} checked={onSale} onCheckedChange={setAvailable} />
-      </div>
-      <DropdownMenu>
-        <DropdownMenuTrigger
-          aria-label={`Mais ações de ${product.name}`}
-          className="flex size-10 shrink-0 items-center justify-center rounded-md text-text-muted focus-ring transition-colors duration-fast hover:bg-surface-sunken hover:text-text"
-        >
-          <Ellipsis className="size-4" aria-hidden />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent>
+      }
+      onOpen={onEdit}
+      openLabel={`Editar ${product.name}`}
+      menuLabel={`Mais ações de ${product.name}`}
+      menu={
+        <>
           <DropdownMenuItem onSelect={onEdit}>
             <Pencil aria-hidden />
             Editar
@@ -175,30 +180,36 @@ function ProductRow({ product, today, storeSlug, onEdit, onDuplicate }: RowProps
               </a>
             </DropdownMenuItem>
           ) : null}
-        </DropdownMenuContent>
-      </DropdownMenu>
-    </li>
+        </>
+      }
+    />
   );
 }
 
-export function ProductsScreen() {
-  const { store, products, addOns, today } = useDashboard();
+function CatalogTab({ onNew, onEdit }: { onNew: () => void; onEdit: (product: Product) => void }) {
+  const { store, products, today } = useDashboard();
   const saveProduct = useDashboardStore((state) => state.saveProduct);
   const [query, setQuery] = useState("");
   const [type, setType] = useState("all");
   const [show, setShow] = useState<Show>("all");
-  const [editing, setEditing] = useState<Editing>(null);
 
+  const onSale = products.filter((product) => isOnSale(product, today)).length;
+  const soldOut = products.length - onSale;
   const attention = products.filter((product) => warningsOf(product).length > 0).length;
-  const soldOut = products.filter((product) => !isOnSale(product, today)).length;
   const found = products.filter(
     (product) =>
       (type === "all" || product.type === type) &&
-      (show !== "attention" || warningsOf(product).length > 0) &&
+      (show !== "onSale" || isOnSale(product, today)) &&
       (show !== "soldOut" || !isOnSale(product, today)) &&
+      (show !== "attention" || warningsOf(product).length > 0) &&
       product.name.toLowerCase().includes(query.trim().toLowerCase()),
   );
   const filtering = query.trim() !== "" || type !== "all" || show !== "all";
+  const clear = () => {
+    setQuery("");
+    setType("all");
+    setShow("all");
+  };
 
   // The copy starts off sale, so the storefront never shows the same product twice.
   const duplicate = (product: Product) => {
@@ -210,143 +221,231 @@ export function ProductsScreen() {
       bestSeller: false,
     };
     saveProduct(copy);
-    setEditing({ product: copy });
+    onEdit(copy);
     toast("Cópia criada. Ajuste o nome e coloque à venda.");
   };
+
+  if (products.length === 0) {
+    return (
+      <EmptyState
+        icon={Flower2}
+        title="Cadastre o primeiro produto"
+        description="Com foto, nome e preço ele já aparece na vitrine e pode ser vendido."
+        action={<Button onClick={onNew}>Novo produto</Button>}
+      />
+    );
+  }
+
+  const filters: { value: Show; label: string; count: number; dot?: string }[] = [
+    { value: "all", label: "Todos", count: products.length },
+    { value: "onSale", label: "À venda", count: onSale, dot: "bg-brand" },
+    { value: "soldOut", label: "Esgotados", count: soldOut, dot: "bg-accent-solid" },
+    { value: "attention", label: "Com aviso", count: attention, dot: "bg-warning" },
+  ];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div
+          className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+          role="group"
+          aria-label="Mostrar"
+        >
+          {filters
+            .filter((filter) => filter.value !== "attention" || filter.count > 0)
+            .map((filter) => (
+              <Chip
+                key={filter.value}
+                pressed={show === filter.value}
+                onClick={() => setShow(filter.value)}
+                className="group gap-2 px-3.5"
+              >
+                {filter.dot ? <Dot className={filter.dot} /> : null}
+                {filter.label}
+                <span className="tabular-nums opacity-70">{filter.count}</span>
+              </Chip>
+            ))}
+        </div>
+        <div className="flex gap-2">
+          <div className="relative min-w-0 flex-1 lg:w-60 lg:flex-none">
+            <Search
+              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
+              aria-hidden
+            />
+            <Input
+              type="search"
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Buscar"
+              aria-label="Buscar produtos"
+              className="pl-9"
+            />
+          </div>
+          <Select
+            value={type}
+            onChange={(event) => setType(event.target.value)}
+            aria-label="Filtrar por tipo"
+            className="w-auto shrink-0"
+          >
+            <option value="all">Todos os tipos</option>
+            {productTypes.map((item) => (
+              <option key={item} value={item}>
+                {productTypeLabel[item]}
+              </option>
+            ))}
+          </Select>
+        </div>
+      </div>
+
+      {found.length === 0 ? (
+        <EmptyState
+          icon={Search}
+          title="Nenhum produto encontrado"
+          description="Mude a busca ou os filtros para ver os outros produtos."
+          action={
+            <Button variant="secondary" onClick={clear}>
+              Limpar os filtros
+            </Button>
+          }
+        />
+      ) : (
+        <CatalogGrid>
+          {found.map((product) => (
+            <ProductCard
+              key={product.id}
+              product={product}
+              today={today}
+              storeSlug={store.slug}
+              onEdit={() => onEdit(product)}
+              onDuplicate={() => duplicate(product)}
+            />
+          ))}
+          {filtering ? null : <NewCard label="Novo produto" onClick={onNew} />}
+        </CatalogGrid>
+      )}
+    </div>
+  );
+}
+
+function AddOnsTab({ onNew, onEdit }: { onNew: () => void; onEdit: (addOn: AddOn) => void }) {
+  const { store, addOns } = useDashboard();
+  const saveAddOns = useDashboardStore((state) => state.saveAddOns);
+
+  const remove = (addOn: AddOn) => {
+    saveAddOns(
+      store.id,
+      addOns.filter((item) => item.id !== addOn.id),
+    );
+    withUndo(`${addOn.name} saiu dos adicionais`, () => saveAddOns(store.id, addOns));
+  };
+
+  if (addOns.length === 0) {
+    return (
+      <EmptyState
+        icon={Gift}
+        title="Ofereça um mimo junto com as flores"
+        description="Bombons, pelúcia ou um cartão: o cliente soma a qualquer produto na cesta."
+        action={<Button onClick={onNew}>Novo adicional</Button>}
+      />
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-body-sm text-text-muted">
+        O cliente pode somar a qualquer produto na cesta.
+      </p>
+      <CatalogGrid>
+        {addOns.map((addOn) => (
+          <CatalogCard
+            key={addOn.id}
+            name={addOn.name}
+            image={addOn.image}
+            price={formatPrice(addOn.price)}
+            meta={addOn.detail}
+            onOpen={() => onEdit(addOn)}
+            openLabel={`Editar ${addOn.name}`}
+            menuLabel={`Mais ações de ${addOn.name}`}
+            menu={
+              <>
+                <DropdownMenuItem onSelect={() => onEdit(addOn)}>
+                  <Pencil aria-hidden />
+                  Editar
+                </DropdownMenuItem>
+                <DropdownMenuItem tone="danger" onSelect={() => remove(addOn)}>
+                  <Trash2 aria-hidden />
+                  Remover
+                </DropdownMenuItem>
+              </>
+            }
+          />
+        ))}
+        <NewCard label="Novo adicional" onClick={onNew} />
+      </CatalogGrid>
+    </div>
+  );
+}
+
+/** Opens on the extras when the link says so, as the settings page does. */
+const initialTab = (): Tab =>
+  typeof window !== "undefined" && window.location.hash === "#adicionais" ? "addons" : "products";
+
+export function ProductsScreen() {
+  const { store, products, addOns } = useDashboard();
+  const saveAddOns = useDashboardStore((state) => state.saveAddOns);
+  const [tab, setTab] = useState<Tab>(initialTab);
+  const [product, setProduct] = useState<Editing<Product>>(null);
+  const [addOn, setAddOn] = useState<Editing<AddOn>>(null);
+
+  const newItem = () =>
+    tab === "products" ? setProduct({ item: null }) : setAddOn({ item: null });
 
   return (
     <Screen
       title="Produtos"
       actions={
-        <Button onClick={() => setEditing({ product: null })}>
+        <Button onClick={newItem}>
           <Plus aria-hidden />
-          Novo produto
+          {tab === "products" ? "Novo produto" : "Novo adicional"}
         </Button>
       }
     >
-      <Tabs defaultValue="products">
-        <TabsList>
-          <TabsTrigger value="products">Catálogo ({products.length})</TabsTrigger>
-          <TabsTrigger value="addons">Adicionais ({addOns.length})</TabsTrigger>
+      <Tabs value={tab} onValueChange={(next) => setTab(next as Tab)}>
+        <TabsList className="gap-5">
+          <CountTab value="products" label="Catálogo" count={products.length} />
+          <CountTab value="addons" label="Adicionais" count={addOns.length} />
         </TabsList>
-        <TabsContent value="products" className="flex flex-col gap-3">
-          {products.length === 0 ? (
-            <EmptyState
-              icon={Flower2}
-              title="Cadastre o primeiro produto"
-              description="Com foto, nome e preço ele já aparece na vitrine e pode ser vendido."
-              action={<Button onClick={() => setEditing({ product: null })}>Novo produto</Button>}
-            />
-          ) : (
-            <>
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                <Input
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  placeholder="Buscar pelo nome"
-                  aria-label="Buscar produtos"
-                  className="sm:max-w-64"
-                />
-                <Select
-                  value={type}
-                  onChange={(event) => setType(event.target.value)}
-                  aria-label="Filtrar por tipo"
-                  className="sm:max-w-56"
-                >
-                  <option value="all">Todos os tipos</option>
-                  {productTypes.map((item) => (
-                    <option key={item} value={item}>
-                      {productTypeLabel[item]}
-                    </option>
-                  ))}
-                </Select>
-                {attention + soldOut > 0 ? (
-                  <div className="flex gap-2">
-                    {attention > 0 ? (
-                      <Chip
-                        pressed={show === "attention"}
-                        onClick={() => setShow(show === "attention" ? "all" : "attention")}
-                      >
-                        Com aviso ({attention})
-                      </Chip>
-                    ) : null}
-                    {soldOut > 0 ? (
-                      <Chip
-                        pressed={show === "soldOut"}
-                        onClick={() => setShow(show === "soldOut" ? "all" : "soldOut")}
-                      >
-                        Esgotados ({soldOut})
-                      </Chip>
-                    ) : null}
-                  </div>
-                ) : null}
-              </div>
-              {found.length === 0 ? (
-                <EmptyState
-                  icon={Flower2}
-                  title="Nenhum produto encontrado"
-                  description="Mude a busca ou os filtros para ver os outros produtos."
-                  action={
-                    filtering ? (
-                      <Button
-                        variant="secondary"
-                        onClick={() => {
-                          setQuery("");
-                          setType("all");
-                          setShow("all");
-                        }}
-                      >
-                        Limpar os filtros
-                      </Button>
-                    ) : undefined
-                  }
-                />
-              ) : (
-                <ul className="divide-y divide-border rounded-lg border border-border bg-surface">
-                  {found.map((product) => (
-                    <ProductRow
-                      key={product.id}
-                      product={product}
-                      today={today}
-                      storeSlug={store.slug}
-                      onEdit={() => setEditing({ product })}
-                      onDuplicate={() => duplicate(product)}
-                    />
-                  ))}
-                </ul>
-              )}
-            </>
-          )}
+        <TabsContent value="products" className="pt-5">
+          <CatalogTab
+            onNew={() => setProduct({ item: null })}
+            onEdit={(item) => setProduct({ item })}
+          />
         </TabsContent>
-        <TabsContent value="addons">
-          <Table>
-            <TableHead>
-              <tr>
-                <TableHeader>Adicional</TableHeader>
-                <TableHeader className="text-right">Preço</TableHeader>
-              </tr>
-            </TableHead>
-            <TableBody>
-              {addOns.map((addOn) => (
-                <TableRow key={addOn.id}>
-                  <TableCell className="font-semibold">{addOn.name}</TableCell>
-                  <TableCell className="text-right tabular-nums">
-                    {formatPrice(addOn.price)}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+        <TabsContent value="addons" className="pt-5">
+          <AddOnsTab onNew={() => setAddOn({ item: null })} onEdit={(item) => setAddOn({ item })} />
         </TabsContent>
       </Tabs>
       <ProductForm
-        open={editing !== null}
+        open={product !== null}
         storeId={store.id}
-        product={editing?.product ?? null}
+        product={product?.item ?? null}
         products={products}
         addOns={addOns}
-        onDone={() => setEditing(null)}
+        onDone={() => setProduct(null)}
+      />
+      <AddOnForm
+        open={addOn !== null}
+        storeId={store.id}
+        addOn={addOn?.item ?? null}
+        onSave={(saved) =>
+          saveAddOns(
+            store.id,
+            addOns.some((item) => item.id === saved.id)
+              ? addOns.map((item) => (item.id === saved.id ? saved : item))
+              : [...addOns, saved],
+          )
+        }
+        onDone={() => setAddOn(null)}
       />
     </Screen>
   );
