@@ -426,7 +426,7 @@ export default function ComponentsPage() {
           </Demo>
           <Demo
             title="Cartão do catálogo"
-            note="Mesma largura e foto do cartão da vitrine. À venda, volta amanhã, sem foto, adicional sem botão de venda e o cartão de novo item. Medidas em --c-product-* e --c-catalog-*."
+            note="Grade fluida: cabem quantos cartões der com largura mínima --c-catalog-card-min-width, e texto e espaçamento acompanham a largura do cartão (cqi), então tudo diminui junto. Estrela de mais vendido no canto superior esquerdo e menu de ações no direito. Foto na proporção da vitrine. À venda, volta amanhã, sem foto, adicional sem botão de venda e o cartão de novo item. Medidas em --c-product-* e --c-catalog-*."
           >
             <CatalogCardsDemo />
           </Demo>
