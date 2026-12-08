@@ -125,13 +125,37 @@
   color: var(--s-color-text-muted);
 }
 
-/* The map's light tiles, turned dark with the rest of the panel. */
-:root[data-mode="dark"] .delivery-map .leaflet-tile-pane {
-  filter: var(--c-map-tile-filter-dark);
-}
-
 .delivery-map .leaflet-bar a {
   background: var(--s-color-surface-raised);
   color: var(--s-color-text);
   border-color: var(--s-color-border);
+}
+
+.delivery-pin {
+  position: relative;
+  transition: transform var(--s-duration-fast);
+}
+
+.is-selected .delivery-pin {
+  transform: translate(-50%, -50%) scale(1.25);
+  outline: var(--c-map-pin-border) solid var(--s-color-accent-solid);
+  outline-offset: var(--c-map-pin-border);
+}
+
+.delivery-pin-number {
+  position: absolute;
+  top: calc(var(--c-map-pin-border) * -3);
+  right: calc(var(--c-map-pin-border) * -3);
+  display: flex;
+  min-width: calc(var(--c-map-pin-size) / 2);
+  height: calc(var(--c-map-pin-size) / 2);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--s-radius-full);
+  background: var(--s-color-surface-raised);
+  color: var(--s-color-text);
+  font-size: var(--s-text-caption);
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: var(--s-shadow-sm);
 }

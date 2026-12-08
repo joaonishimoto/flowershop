@@ -69,10 +69,13 @@
   --c-map-height: calc(var(--p-space-unit) * 72);
   --c-map-height-lg: calc(var(--p-space-unit) * 96);
   --c-map-pin-size: calc(var(--p-space-unit) * 9);
+  /* Entregas, map view: the list of stops beside the map, and the map's height. */
+  --c-deliveries-list-width: calc(var(--p-space-unit) * 96);
+  --c-deliveries-map-height: max(
+    calc(var(--p-space-unit) * 120),
+    calc(100dvh - var(--p-space-unit) * 52)
+  );
   --c-map-pin-border: var(--p-border-2);
-  /* Turns the light map tiles dark in dark mode. */
-  --c-map-tile-filter-dark: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9)
-    saturate(0.6);
 
   --c-chip-height: calc(var(--p-space-unit) * 9.5);
 

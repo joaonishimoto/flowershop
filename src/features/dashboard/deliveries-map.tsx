@@ -2,14 +2,16 @@
 
 import "leaflet/dist/leaflet.css";
 
-import type { Map as LeafletMap } from "leaflet";
-import { MapPinOff } from "lucide-react";
+import type { Map as LeafletMap, Marker, TileLayer } from "leaflet";
+import { LocateFixed, MapPinOff, Minus, Plus } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 
 import type { Store } from "@/data/schemas/store";
 import { buttonVariants } from "@/design-system/components/button";
+import { useMode } from "@/design-system/mode";
 import { addressLine, geocode, searchesFor, type Point } from "@/lib/geocode";
+import { cn } from "@/lib/cn";
 import { routes } from "@/lib/routes";
 
 /** One place the flowers go to. */
@@ -20,6 +22,8 @@ export type MapStop = {
   street?: string;
   district: string;
   done: boolean;
+  /** The stop's place in the route, shown on the pin and in the list. */
+  number?: number;
 };
 
 type Located = { stop: MapStop; point: Point };
@@ -61,11 +65,41 @@ const flowerSvg = svg(
   '<path d="M12 5a3 3 0 1 1 3 3m-3-3a3 3 0 1 0-3 3m3-3v1M9 8a3 3 0 1 0 3 3M9 8h1m5 0a3 3 0 1 1-3 3m3-3h-1m-2 3v-1"/><circle cx="12" cy="8" r="2"/><path d="M12 10v12"/><path d="M12 22c4.2 0 7-1.667 7-5-4.2 0-7 1.667-7 5"/><path d="M12 22c-4.2 0-7-1.667-7-5 4.2 0 7 1.667 7 5"/>',
 );
 const storePin = `<span class="delivery-pin delivery-pin-store">${storeSvg}</span>`;
-const flowerPin = (done: boolean) =>
-  `<span class="delivery-pin ${done ? "delivery-pin-done" : "delivery-pin-flower"}">${flowerSvg}</span>`;
+const flowerPin = (done: boolean, number?: number) =>
+  `<span class="delivery-pin ${done ? "delivery-pin-done" : "delivery-pin-flower"}">${flowerSvg}${
+    number ? `<span class="delivery-pin-number">${number}</span>` : ""
+  }</span>`;
+
+type DeliveriesMapProps = {
+  store: Store;
+  stops: MapStop[];
+  /** The stop picked in the list: its pin is raised and its card opened. */
+  selectedId?: string | null;
+  onSelect?: (id: string) => void;
+  /** Height of the map; the default fits a section of a page. */
+  className?: string;
+};
+
+const mapButton =
+  "flex size-(--c-control-height-md) items-center justify-center text-text focus-ring transition-colors duration-fast hover:bg-surface-sunken [&_svg]:size-5";
 
 /** The shop and the day's delivery addresses on an OpenStreetMap map. */
-export function DeliveriesMap({ store, stops }: { store: Store; stops: MapStop[] }) {
+export function DeliveriesMap({
+  store,
+  stops,
+  selectedId,
+  onSelect,
+  className = "h-(--c-map-height) sm:h-(--c-map-height-lg)",
+}: DeliveriesMapProps) {
+  const markers = useRef(new Map<string, Marker>());
+  const fitAll = useRef<() => void>(() => {});
+  const mode = useMode();
+  const tiles = useRef<TileLayer | null>(null);
+  const tileMode = useRef<string | null>(null);
+  const select = useRef(onSelect);
+  useEffect(() => {
+    select.current = onSelect;
+  }, [onSelect]);
   const element = useRef<HTMLDivElement>(null);
   const [found, setFound] = useState<{ shop: Point | null; located: Located[] } | null>(null);
   const [missing, setMissing] = useState(0);
@@ -119,16 +153,40 @@ export function DeliveriesMap({ store, stops }: { store: Store; stops: MapStop[]
       const L = await import("leaflet");
       if (!live || !element.current) return;
       if (!map.current) {
-        map.current = L.map(element.current, { scrollWheelZoom: false, attributionControl: true });
-        L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
-          maxZoom: 19,
-          attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        }).addTo(map.current);
+        map.current = L.map(element.current, {
+          // Smooth zoom: half steps, with the wheel, a pinch or the buttons over the map.
+          zoomControl: false,
+          scrollWheelZoom: true,
+          wheelPxPerZoomLevel: 90,
+          wheelDebounceTime: 20,
+          zoomSnap: 0.25,
+          zoomDelta: 0.5,
+          touchZoom: true,
+          bounceAtZoomLimits: false,
+          attributionControl: true,
+        });
+      }
+      // A clean base map (CARTO Positron / Dark Matter, free, no key): streets and
+      // a few names, no shops or points of interest, so only the shop and the
+      // deliveries stand out. It follows the panel's light or dark mode.
+      if (tileMode.current !== mode) {
+        tiles.current?.remove();
+        tiles.current = L.tileLayer(
+          `https://{s}.basemaps.cartocdn.com/${mode === "dark" ? "dark_all" : "light_all"}/{z}/{x}/{y}{r}.png`,
+          {
+            maxZoom: 19,
+            subdomains: "abcd",
+            attribution:
+              '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+          },
+        ).addTo(map.current);
+        tileMode.current = mode;
       }
       const current = map.current;
       current.eachLayer((layer) => {
         if (layer instanceof L.Marker) layer.remove();
       });
+      markers.current.clear();
       const icon = (html: string) =>
         L.divIcon({
           html,
@@ -148,22 +206,43 @@ export function DeliveriesMap({ store, stops }: { store: Store; stops: MapStop[]
         .addTo(current);
       const pins = spread(found.located);
       for (const { stop, point } of pins) {
-        L.marker([point.lat, point.lng], { icon: icon(flowerPin(stop.done)), title: stop.title })
+        const marker = L.marker([point.lat, point.lng], {
+          icon: icon(flowerPin(stop.done, stop.number)),
+          title: stop.title,
+        })
           .bindPopup(`<strong>${escape(stop.title)}</strong><br>${escape(stop.detail)}`)
+          .on("click", () => select.current?.(stop.id))
           .addTo(current);
+        markers.current.set(stop.id, marker);
       }
       const all = [shop, ...pins.map((pin) => pin.point)];
-      if (all.length === 1) current.setView([shop.lat, shop.lng], 15);
-      else
-        current.fitBounds(L.latLngBounds(all.map((p) => [p.lat, p.lng])), {
-          padding: [36, 36],
-          maxZoom: 15,
-        });
+      fitAll.current = () => {
+        if (all.length === 1) current.setView([shop.lat, shop.lng], 15);
+        else
+          current.fitBounds(L.latLngBounds(all.map((p) => [p.lat, p.lng])), {
+            padding: [40, 40],
+            maxZoom: 15,
+          });
+      };
+      fitAll.current();
     })();
     return () => {
       live = false;
     };
-  }, [found, store.name, address]);
+  }, [found, store.name, address, mode]);
+
+  // The stop picked in the list: raise its pin, open its card and bring it into view.
+  useEffect(() => {
+    for (const [id, marker] of markers.current) {
+      const picked = id === selectedId;
+      marker.getElement()?.classList.toggle("is-selected", picked);
+      marker.setZIndexOffset(picked ? 2000 : 0);
+      if (picked) {
+        marker.openPopup();
+        map.current?.panTo(marker.getLatLng());
+      }
+    }
+  }, [selectedId, found]);
 
   useEffect(
     () => () => {
@@ -201,9 +280,43 @@ export function DeliveriesMap({ store, stops }: { store: Store; stops: MapStop[]
       <div className="relative isolate overflow-hidden rounded-lg border border-border bg-surface-sunken">
         <div
           ref={element}
-          className="delivery-map h-(--c-map-height) w-full sm:h-(--c-map-height-lg)"
+          className={cn("delivery-map isolate w-full", className)}
           aria-label="Mapa das entregas"
         />
+        {found?.shop ? (
+          <div className="absolute top-3 right-3 z-overlay flex flex-col gap-2">
+            <div className="flex flex-col overflow-hidden rounded-md border border-border bg-surface-raised shadow-md">
+              <button
+                type="button"
+                aria-label="Aproximar"
+                onClick={() => map.current?.zoomIn(1)}
+                className={mapButton}
+              >
+                <Plus aria-hidden />
+              </button>
+              <button
+                type="button"
+                aria-label="Afastar"
+                onClick={() => map.current?.zoomOut(1)}
+                className={cn(mapButton, "border-t border-border")}
+              >
+                <Minus aria-hidden />
+              </button>
+            </div>
+            <button
+              type="button"
+              aria-label="Centralizar nas entregas"
+              title="Centralizar nas entregas"
+              onClick={() => fitAll.current()}
+              className={cn(
+                mapButton,
+                "rounded-md border border-border bg-surface-raised shadow-md",
+              )}
+            >
+              <LocateFixed aria-hidden />
+            </button>
+          </div>
+        ) : null}
         {found && !found.shop ? (
           <p className="absolute inset-0 flex items-center justify-center p-6 text-center text-body-sm text-text-muted">
             Não foi possível achar o endereço da loja no mapa. Confira o endereço em Configurações.

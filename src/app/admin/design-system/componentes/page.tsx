@@ -337,7 +337,7 @@ export default function ComponentsPage() {
         >
           <Demo
             title="Pinos do mapa de entregas"
-            note="Mapa Leaflet + OpenStreetMap nas Entregas. Loja na cor da marca, entrega a fazer na cor de apoio, entregue apagado. Tamanho: --c-map-pin-size; altura do mapa: --c-map-height e --c-map-height-lg; no modo escuro os blocos do mapa usam --c-map-tile-filter-dark."
+            note="Mapa Leaflet + OpenStreetMap nas Entregas. Loja na cor da marca, entrega a fazer na cor de apoio com o número da parada, entregue apagado; a parada escolhida na lista cresce e ganha contorno. Zoom suave (roda, pinça) e botões próprios: aproximar, afastar e centralizar. Mapa base limpo (CARTO Positron no claro, Dark Matter no escuro), sem lojas nem pontos de interesse. Tokens: --c-map-pin-size, --c-map-height, --c-map-height-lg; na visão de mapa das Entregas, --c-deliveries-list-width e --c-deliveries-map-height."
           >
             <div className="flex items-center gap-10 p-4">
               {(
@@ -351,6 +351,9 @@ export default function ComponentsPage() {
                   <span className="relative size-(--c-map-pin-size)">
                     <span className={`delivery-pin ${tone} absolute top-1/2 left-1/2`}>
                       <Icon aria-hidden />
+                      {tone === "delivery-pin-flower" ? (
+                        <span className="delivery-pin-number">3</span>
+                      ) : null}
                     </span>
                   </span>
                   <span className="text-caption text-text-muted">{label}</span>
