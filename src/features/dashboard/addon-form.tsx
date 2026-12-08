@@ -134,7 +134,7 @@ function Form({ storeId, addOn, onSave, onDone }: FormProps) {
               />
             )}
           </Field>
-          <div className="w-28">
+          <div className="w-(--c-catalog-price-width)">
             <Field label="Preço (R$)" error={tried ? priceError : undefined}>
               {(field) => (
                 <Input
