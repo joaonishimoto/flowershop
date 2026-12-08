@@ -2,13 +2,14 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, MapPin } from "lucide-react";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import type { Store } from "@/data/schemas/store";
 import { Button } from "@/design-system/components/button";
 import { Field } from "@/design-system/components/field";
+import { FormSection } from "@/design-system/components/form-section";
 import { Input } from "@/design-system/components/input";
 import { toast } from "@/design-system/components/toast";
 import { cepDigits, formatCep, lookupCep } from "@/lib/cep";
@@ -40,27 +41,6 @@ const schema = z.object({
     .regex(/^[A-Za-z]{2}$/, "Use a sigla, como SP"),
 });
 type Values = z.infer<typeof schema>;
-
-/** A block of the form: what it is about on the left, the fields on the right. */
-function Group({
-  title,
-  description,
-  children,
-}: {
-  title: string;
-  description: string;
-  children: ReactNode;
-}) {
-  return (
-    <section className="grid gap-4 py-6 first:pt-0 md:grid-cols-3 md:gap-8">
-      <div className="flex flex-col gap-1">
-        <h3 className="text-body font-semibold">{title}</h3>
-        <p className="text-body-sm text-text-muted">{description}</p>
-      </div>
-      <div className="flex flex-col gap-4 md:col-span-2">{children}</div>
-    </section>
-  );
-}
 
 type CepState = "idle" | "searching" | "found" | "unknown" | "offline";
 
@@ -140,20 +120,36 @@ export function StoreForm({ store }: { store: Store }) {
       className="flex flex-col"
     >
       <div className="flex flex-col divide-y divide-border">
-        <Group title="Identidade" description="Como a loja aparece na vitrine e nas mensagens.">
+        <FormSection
+          title="Identidade"
+          description="Como a loja aparece na vitrine e nas mensagens."
+        >
           <Field label="Nome da loja" error={errors.name?.message}>
-            {(field) => <Input {...field} autoComplete="organization" {...register("name")} />}
+            {(field) => (
+              <Input
+                {...field}
+                autoComplete="organization"
+                placeholder="Ex.: Ateliê das Flores"
+                {...register("name")}
+              />
+            )}
           </Field>
           <Field
             label="Frase da loja"
             optional
             hint="Uma linha que aparece abaixo do nome na vitrine."
           >
-            {(field) => <Input {...field} {...register("tagline")} />}
+            {(field) => (
+              <Input
+                {...field}
+                placeholder="Ex.: Flores frescas na porta de quem você ama"
+                {...register("tagline")}
+              />
+            )}
           </Field>
-        </Group>
+        </FormSection>
 
-        <Group
+        <FormSection
           title="Endereço"
           description="De onde saem as entregas e onde o cliente retira. Aparece no mapa das entregas."
         >
@@ -199,11 +195,18 @@ export function StoreForm({ store }: { store: Store }) {
             </Field>
           </div>
           <Field label="Rua" error={errors.street?.message}>
-            {(field) => <Input {...field} autoComplete="address-line1" {...register("street")} />}
+            {(field) => (
+              <Input
+                {...field}
+                autoComplete="address-line1"
+                placeholder="Ex.: Rua das Flores"
+                {...register("street")}
+              />
+            )}
           </Field>
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Número" error={errors.number?.message}>
-              {(field) => <Input {...field} {...register("number")} />}
+              {(field) => <Input {...field} placeholder="Ex.: 120" {...register("number")} />}
             </Field>
             <div className="sm:col-span-2">
               <Field label="Complemento" optional>
@@ -219,13 +222,18 @@ export function StoreForm({ store }: { store: Store }) {
             </div>
           </div>
           <Field label="Bairro" error={errors.district?.message}>
-            {(field) => <Input {...field} {...register("district")} />}
+            {(field) => <Input {...field} placeholder="Ex.: Centro" {...register("district")} />}
           </Field>
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="sm:col-span-2">
               <Field label="Cidade" error={errors.city?.message}>
                 {(field) => (
-                  <Input {...field} autoComplete="address-level2" {...register("city")} />
+                  <Input
+                    {...field}
+                    autoComplete="address-level2"
+                    placeholder="Ex.: São Paulo"
+                    {...register("city")}
+                  />
                 )}
               </Field>
             </div>
@@ -236,14 +244,15 @@ export function StoreForm({ store }: { store: Store }) {
                   maxLength={2}
                   autoComplete="address-level1"
                   className="uppercase"
+                  placeholder="SP"
                   {...register("state")}
                 />
               )}
             </Field>
           </div>
-        </Group>
+        </FormSection>
 
-        <Group title="Contato" description="O número que recebe os pedidos e as dúvidas.">
+        <FormSection title="Contato" description="O número que recebe os pedidos e as dúvidas.">
           <Field
             label="WhatsApp da loja"
             error={errors.whatsapp?.message}
@@ -255,11 +264,12 @@ export function StoreForm({ store }: { store: Store }) {
                 type="tel"
                 inputMode="tel"
                 autoComplete="tel"
+                placeholder="(11) 91234-5678"
                 {...register("whatsapp")}
               />
             )}
           </Field>
-        </Group>
+        </FormSection>
       </div>
 
       <div className="flex items-center justify-end gap-3 border-t border-border pt-4">

@@ -132,10 +132,9 @@ export function DeliveriesMap({ store, stops }: { store: Store; stops: MapStop[]
       const icon = (html: string) =>
         L.divIcon({
           html,
-          className: "",
-          iconSize: [36, 36],
-          iconAnchor: [18, 18],
-          popupAnchor: [0, -18],
+          className: "delivery-pin-anchor",
+          iconSize: undefined,
+          popupAnchor: [0, -16],
         });
       const shop = found.shop!;
       L.marker([shop.lat, shop.lng], {
@@ -202,7 +201,7 @@ export function DeliveriesMap({ store, stops }: { store: Store; stops: MapStop[]
       <div className="relative isolate overflow-hidden rounded-lg border border-border bg-surface-sunken">
         <div
           ref={element}
-          className="delivery-map h-72 w-full sm:h-96"
+          className="delivery-map h-(--c-map-height) w-full sm:h-(--c-map-height-lg)"
           aria-label="Mapa das entregas"
         />
         {found && !found.shop ? (

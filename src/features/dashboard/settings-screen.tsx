@@ -54,17 +54,10 @@ export function SettingsScreen() {
         onValueChange={(next) => router.replace(`${pathname}?aba=${next}`, { scroll: false })}
         className="flex flex-col gap-6 lg:flex-row lg:items-start lg:gap-10"
       >
-        <TabsList
-          aria-label="Seções das configurações"
-          className="lg:sticky lg:top-6 lg:w-52 lg:shrink-0 lg:flex-col lg:gap-0.5 lg:border-b-0"
-        >
+        <TabsList variant="side" aria-label="Seções das configurações">
           {sections.map(([id, label, Icon]) => (
-            <TabsTrigger
-              key={id}
-              value={id}
-              className="flex items-center gap-2 lg:mb-0 lg:rounded-md lg:border-b-0 lg:px-3 lg:py-2 lg:text-left lg:hover:bg-surface-sunken lg:data-[state=active]:bg-brand-subtle lg:data-[state=active]:text-brand-text"
-            >
-              <Icon className="size-4 shrink-0" aria-hidden />
+            <TabsTrigger key={id} value={id} variant="side">
+              <Icon aria-hidden />
               {label}
             </TabsTrigger>
           ))}

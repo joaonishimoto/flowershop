@@ -1,4 +1,4 @@
-import { Inbox } from "lucide-react";
+import { Flower2, Inbox, Store } from "lucide-react";
 import type { Metadata } from "next";
 
 import { Alert } from "@/design-system/components/alert";
@@ -22,7 +22,9 @@ import {
   ChipsDemo,
   DeliverySlotPickerDemo,
   FormDemo,
+  FormSectionDemo,
   OverlaysDemo,
+  SideTabsDemo,
   TabsDemo,
 } from "@/design-system/docs/demos";
 import { Demo, Section, SectionNav } from "@/design-system/docs/parts";
@@ -131,6 +133,12 @@ export default function ComponentsPage() {
           >
             <FormDemo />
           </Demo>
+          <Demo
+            title="Bloco de formulário"
+            note="FormSection divide formulários longos: título e explicação à esquerda, campos à direita. Todo campo tem placeholder com um exemplo."
+          >
+            <FormSectionDemo />
+          </Demo>
         </Section>
 
         <Section
@@ -170,6 +178,12 @@ export default function ComponentsPage() {
           </Demo>
           <Demo title="Abas">
             <TabsDemo />
+          </Demo>
+          <Demo
+            title="Abas laterais"
+            note='variant="side": no celular são abas comuns; no computador viram um menu ao lado do conteúdo, como nas Configurações. Largura: --c-settings-nav-width.'
+          >
+            <SideTabsDemo />
           </Demo>
         </Section>
 
@@ -265,8 +279,31 @@ export default function ComponentsPage() {
         <Section
           id="pedidos"
           title="Pedidos"
-          lead="Peças do painel: o cartão do kanban e a linha do tempo do pedido."
+          lead="Peças do painel: o cartão do kanban, a linha do tempo do pedido e os pinos do mapa de entregas."
         >
+          <Demo
+            title="Pinos do mapa de entregas"
+            note="Mapa Leaflet + OpenStreetMap nas Entregas. Loja na cor da marca, entrega a fazer na cor de apoio, entregue apagado. Tamanho: --c-map-pin-size; altura do mapa: --c-map-height e --c-map-height-lg; no modo escuro os blocos do mapa usam --c-map-tile-filter-dark."
+          >
+            <div className="flex items-center gap-10 p-4">
+              {(
+                [
+                  ["delivery-pin-store", "Loja", Store],
+                  ["delivery-pin-flower", "A entregar", Flower2],
+                  ["delivery-pin-done", "Entregue", Flower2],
+                ] as const
+              ).map(([tone, label, Icon]) => (
+                <div key={tone} className="flex flex-col items-center gap-3">
+                  <span className="relative size-(--c-map-pin-size)">
+                    <span className={`delivery-pin ${tone} absolute top-1/2 left-1/2`}>
+                      <Icon aria-hidden />
+                    </span>
+                  </span>
+                  <span className="text-caption text-text-muted">{label}</span>
+                </div>
+              ))}
+            </div>
+          </Demo>
           <div className="grid gap-6 lg:grid-cols-2">
             <Demo title="Cartão de pedido" note="O segundo está marcado como urgente.">
               <div className="flex flex-col gap-3">

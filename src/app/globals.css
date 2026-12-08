@@ -66,13 +66,20 @@
   font-family: var(--s-font-body);
 }
 
+/* Leaflet places this empty box on the point; the pin is centred on it. */
+.delivery-pin-anchor {
+  background: none;
+  border: none;
+}
+
 .delivery-pin {
   display: flex;
-  width: 100%;
-  height: 100%;
+  width: var(--c-map-pin-size);
+  height: var(--c-map-pin-size);
+  transform: translate(-50%, -50%);
   align-items: center;
   justify-content: center;
-  border: 2px solid var(--s-color-surface);
+  border: var(--c-map-pin-border) solid var(--s-color-surface);
   border-radius: var(--s-radius-full);
   box-shadow: var(--s-shadow-md);
 }
@@ -120,7 +127,7 @@
 
 /* The map's light tiles, turned dark with the rest of the panel. */
 :root[data-mode="dark"] .delivery-map .leaflet-tile-pane {
-  filter: invert(1) hue-rotate(180deg) brightness(0.95) contrast(0.9) saturate(0.6);
+  filter: var(--c-map-tile-filter-dark);
 }
 
 .delivery-map .leaflet-bar a {
