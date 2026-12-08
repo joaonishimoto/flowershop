@@ -34,11 +34,20 @@ export function SignInForm() {
       className="flex flex-col gap-4"
     >
       <Field label="E-mail" error={errors.email?.message}>
-        {(field) => <Input {...field} type="email" autoComplete="email" {...register("email")} />}
+        {(field) => (
+          <Input
+            placeholder="voce@floricultura.com.br"
+            {...field}
+            type="email"
+            autoComplete="email"
+            {...register("email")}
+          />
+        )}
       </Field>
       <Field label="Senha" error={errors.password?.message}>
         {(field) => (
           <Input
+            placeholder="Sua senha"
             {...field}
             type="password"
             autoComplete="current-password"

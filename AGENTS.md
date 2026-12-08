@@ -15,3 +15,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
+
+## Regras de design
+
+- Todo campo de texto (`Input`, `Textarea`) tem `placeholder` com um exemplo do que escrever. `src/design-system/placeholders.test.ts` barra campo sem ele.
+- Toda mudança de design entra na documentação do design system (`/admin/design-system/componentes`, em `src/app/admin/design-system/componentes/page.tsx` e `src/design-system/docs/demos.tsx`): componente novo ganha uma demonstração, mudança de padrão atualiza a nota da demonstração.
+- Medida, cor ou raio próprio de um componente vira token `--c-*` em `src/design-system/tokens/components.css` quando fizer sentido; nada de valor solto na classe.
+

@@ -53,13 +53,22 @@ export function StoreForm({ store }: { store: Store }) {
       className="flex max-w-prose flex-col gap-5"
     >
       <Field label="Nome da loja" error={errors.name?.message}>
-        {(field) => <Input {...field} autoComplete="organization" {...register("name")} />}
+        {(field) => (
+          <Input
+            placeholder="Nome da floricultura"
+            {...field}
+            autoComplete="organization"
+            {...register("name")}
+          />
+        )}
       </Field>
       <Field label="Frase da loja" optional hint="Uma linha que aparece abaixo do nome na vitrine.">
-        {(field) => <Input {...field} {...register("tagline")} />}
+        {(field) => (
+          <Input placeholder="Flores frescas todos os dias" {...field} {...register("tagline")} />
+        )}
       </Field>
       <Field label="Cidade" error={errors.city?.message}>
-        {(field) => <Input {...field} {...register("city")} />}
+        {(field) => <Input placeholder="São Paulo, SP" {...field} {...register("city")} />}
       </Field>
       <Field
         label="WhatsApp da loja"
@@ -68,6 +77,7 @@ export function StoreForm({ store }: { store: Store }) {
       >
         {(field) => (
           <Input
+            placeholder="(11) 91234-5678"
             {...field}
             type="tel"
             inputMode="tel"

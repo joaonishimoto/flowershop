@@ -157,10 +157,10 @@ function TagFace({ face }: { face: CardFace }) {
   const Way = face.pickup ? Store : Truck;
   return (
     <>
-      <div className="flex flex-col gap-2 p-3.5">
+      <div className="flex flex-col gap-2 p-(--c-order-card-padding)">
         <div className="flex min-h-6 items-center gap-2">
           <span
-            className="size-3 shrink-0 rounded-full bg-surface-sunken ring-2 ring-border-strong ring-inset"
+            className="size-(--c-order-tag-hole) shrink-0 rounded-full bg-surface-sunken ring-2 ring-border-strong ring-inset"
             aria-hidden
           />
           <span
@@ -187,7 +187,7 @@ function TagFace({ face }: { face: CardFace }) {
           ) : null}
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-dashed border-border-strong px-3.5 py-2.5">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 border-t border-dashed border-border-strong px-(--c-order-card-padding) py-2.5">
         <span className="font-mono whitespace-nowrap tabular-nums">{face.price}</span>
         {face.unpaid ? <Unpaid className="font-mono text-caption uppercase" /> : null}
         {face.action ? (
@@ -210,7 +210,7 @@ function PetalFace({ face }: { face: CardFace }) {
     <>
       <span
         className={cn(
-          "pointer-events-none absolute -top-8 -right-8 size-20 rounded-full",
+          "pointer-events-none absolute top-(--c-order-petal-offset) right-(--c-order-petal-offset) size-(--c-order-petal-size) rounded-full",
           face.urgency === "late" ? "bg-danger-subtle" : "bg-accent-subtle",
         )}
         aria-hidden
@@ -259,7 +259,7 @@ function PetalFace({ face }: { face: CardFace }) {
             onClick={face.onAdvance}
             aria-label={face.action}
             title={face.action}
-            className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand focus-ring transition-colors duration-fast hover:bg-brand-hover"
+            className="flex size-(--c-order-action-size) shrink-0 items-center justify-center rounded-full bg-brand text-on-brand focus-ring transition-colors duration-fast hover:bg-brand-hover"
           >
             <ArrowUpRight className="size-5" aria-hidden />
           </Press>
@@ -277,8 +277,8 @@ export function OrderCardFace({ style, face }: { style: OrderCardStyle; face: Ca
 /** The shell that goes with each face. */
 export const orderCardClassName = (style: OrderCardStyle) =>
   style === "petal"
-    ? "relative flex flex-col gap-2 overflow-hidden rounded-xl bg-surface p-3.5 text-body-sm shadow-sm"
-    : "flex flex-col rounded-xl bg-surface text-body-sm shadow-sm";
+    ? "relative flex flex-col gap-2 overflow-hidden rounded-(--c-order-card-radius) bg-surface p-(--c-order-card-padding) text-body-sm shadow-sm"
+    : "flex flex-col rounded-(--c-order-card-radius) bg-surface text-body-sm shadow-sm";
 
 /** The style of the open shop. */
 export function useOrderCardStyle(): OrderCardStyle {

@@ -238,13 +238,15 @@ function Form({ storeId, product, products, addOns, onDone }: FormProps) {
             </div>
           </div>
           <Field label="Nome" error={errors.name?.message}>
-            {(field) => <Input {...field} {...register("name")} />}
+            {(field) => <Input placeholder="Buquê Primavera" {...field} {...register("name")} />}
           </Field>
           <Field
             label={isBundle ? "Preço do pacote (R$)" : "Preço (R$)"}
             error={errors.price?.message}
           >
-            {(field) => <Input {...field} inputMode="decimal" {...register("price")} />}
+            {(field) => (
+              <Input placeholder="189,90" {...field} inputMode="decimal" {...register("price")} />
+            )}
           </Field>
           <Controller
             control={control}
@@ -262,7 +264,13 @@ function Form({ storeId, product, products, addOns, onDone }: FormProps) {
 
         <Block title="Detalhes">
           <Field label="Descrição" optional>
-            {(field) => <Textarea {...field} {...register("description")} />}
+            {(field) => (
+              <Textarea
+                placeholder="Flores, tamanho e o que acompanha"
+                {...field}
+                {...register("description")}
+              />
+            )}
           </Field>
           <Field label="Tipo">
             {(field) => (
@@ -320,6 +328,7 @@ function Form({ storeId, product, products, addOns, onDone }: FormProps) {
                   </div>
                   <div className="w-16">
                     <Input
+                      placeholder="1"
                       aria-label={`Quantidade do item ${index + 1}`}
                       inputMode="numeric"
                       className="text-center"

@@ -143,6 +143,7 @@ export function OffersForm({ store, delivery }: OffersFormProps) {
                 </div>
                 <div className="relative w-24">
                   <Input
+                    placeholder="10"
                     aria-label={`Desconto do cupom ${item.code || index + 1}, em por cento`}
                     inputMode="numeric"
                     className="pr-8 text-right tabular-nums"
@@ -202,6 +203,7 @@ export function OffersForm({ store, delivery }: OffersFormProps) {
             <Field label="A partir de (R$)" hint="Vale sobre o valor dos produtos.">
               {(field) => (
                 <Input
+                  placeholder="200,00"
                   {...field}
                   inputMode="decimal"
                   className="max-w-40 tabular-nums"

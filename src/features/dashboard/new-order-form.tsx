@@ -504,6 +504,7 @@ function Form({ start, onDone }: FormProps) {
               <Field label="Quem recebe" optional hint="Em branco, é o próprio cliente.">
                 {(field) => (
                   <Input
+                    placeholder="Nome de quem vai receber"
                     {...field}
                     value={recipient}
                     onChange={(event) => setRecipient(event.target.value)}
@@ -517,7 +518,12 @@ function Form({ start, onDone }: FormProps) {
 
         <Field label="Mensagem do cartão" optional>
           {(field) => (
-            <Textarea {...field} value={card} onChange={(event) => setCard(event.target.value)} />
+            <Textarea
+              placeholder="Mensagem que vai no cartão"
+              {...field}
+              value={card}
+              onChange={(event) => setCard(event.target.value)}
+            />
           )}
         </Field>
 
