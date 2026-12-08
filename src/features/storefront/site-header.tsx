@@ -11,6 +11,7 @@ import { formatPriceShort } from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { whatsappLink } from "@/lib/whatsapp";
 
+import { useFlightsInAir } from "./fly-to-cart";
 import { useStorefront } from "./storefront-provider";
 import {
   CART_BUTTON_ID,
@@ -45,6 +46,10 @@ function CartButton() {
   const cart = usePricedCart(data);
   const setCartOpen = useStorefrontUi((state) => state.setCartOpen);
   const count = cart.lines.reduce((sum, line) => sum + line.quantity, 0);
+  // The badge keeps the old number while a photo flies in, and pops when it lands.
+  const inAir = useFlightsInAir();
+  const [shown, setShown] = useState(count);
+  if (inAir === 0 && shown !== count) setShown(count);
 
   return (
     <button
@@ -56,17 +61,17 @@ function CartButton() {
     >
       <ShoppingBag className="size-5" aria-hidden />
       <span className="hidden sm:inline">Cesta</span>
-      {count > 0 ? (
+      {shown > 0 ? (
         <>
           <span className="hidden tabular-nums sm:inline">
             {formatPriceShort(cart.totals.subtotal)}
           </span>
           <span
-            key={count}
+            key={shown}
             aria-hidden
             className="absolute -top-1 -right-1 flex h-5 min-w-5 animate-pop items-center justify-center rounded-full bg-accent-solid px-1 text-caption font-bold text-on-accent-solid ring-2 ring-bg"
           >
-            {count}
+            {shown}
           </span>
         </>
       ) : null}

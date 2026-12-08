@@ -12,6 +12,7 @@ import { formatPriceShort } from "@/lib/format";
 import { whatsappLink } from "@/lib/whatsapp";
 
 import { useCartLines, useCartStore } from "./cart-store";
+import { FLIGHT_PHOTO, flyToCart } from "./fly-to-cart";
 import {
   answerLabel,
   budgetRanges,
@@ -68,7 +69,10 @@ function SuggestionCard({ suggestion, best }: { suggestion: Suggestion; best: bo
         </span>
       ) : null}
       {product.image ? (
-        <span className="relative block aspect-4/5 w-24 shrink-0 self-start overflow-hidden rounded-sm bg-surface-sunken sm:w-28">
+        <span
+          {...{ [FLIGHT_PHOTO]: "" }}
+          className="relative block aspect-4/5 w-24 shrink-0 self-start overflow-hidden rounded-sm bg-surface-sunken sm:w-28"
+        >
           <Image
             src={product.image.src}
             alt={product.image.alt}
@@ -96,14 +100,15 @@ function SuggestionCard({ suggestion, best }: { suggestion: Suggestion; best: bo
           <Button
             size="sm"
             variant={inCart ? "secondary" : "primary"}
-            onClick={() =>
+            onClick={(event) => {
+              flyToCart(event.currentTarget);
               add(storeId, {
                 productId: product.id,
                 sizeId: suggestion.sizeId,
                 addOnIds: addOns.map((addOn) => addOn.id),
                 quantity: 1,
-              })
-            }
+              });
+            }}
           >
             {inCart ? (
               <>

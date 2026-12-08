@@ -19,6 +19,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 
 import { useCartStore } from "./cart-store";
 import { inCategory, priceSpan } from "./categories";
+import { flyToCart } from "./fly-to-cart";
 import { ProductCard } from "./product-card";
 import { PhotoFan } from "./quiz-teaser";
 import { SearchBox } from "./site-header";
@@ -152,7 +153,8 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
   const filtering = category !== undefined || query !== "" || budget !== null || occasion !== null;
   const knownRange = budget ? priceRanges.find((item) => sameRange(item.range, budget)) : null;
 
-  const addToCart = (product: Product) => {
+  const addToCart = (product: Product, from: Element) => {
+    flyToCart(from);
     add(storeId, {
       productId: product.id,
       sizeId: product.sizes[0]?.id ?? null,
@@ -286,7 +288,7 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
                   heading={productHeading}
                   arrivesToday={arrivesToday}
                   onOpen={() => ui.openProduct(product.id)}
-                  onAdd={() => addToCart(product)}
+                  onAdd={(event) => addToCart(product, event.currentTarget)}
                 />
               </li>
             </Fragment>

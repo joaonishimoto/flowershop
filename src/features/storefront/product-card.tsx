@@ -12,6 +12,7 @@ import { cn } from "@/lib/cn";
 import { formatPriceShort } from "@/lib/format";
 
 import { FlowerArt } from "./flower-art";
+import { FLIGHT_PHOTO } from "./fly-to-cart";
 
 type ProductCardProps = {
   product: Product;
@@ -23,7 +24,7 @@ type ProductCardProps = {
   /** Opens the product over the page. Without it, the card simply links to the product. */
   onOpen?: () => void;
   /** Puts the product in the cart as it is. Only offered when there is nothing to choose. */
-  onAdd?: () => void;
+  onAdd?: (event: MouseEvent<HTMLButtonElement>) => void;
 };
 
 /** A plain click opens the product in place; a modified click still follows the link. */
@@ -78,7 +79,10 @@ export function ProductCard({
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-md border border-border bg-surface transition-[translate,box-shadow] duration-slow ease-soft hover:-translate-y-1 hover:shadow-lg">
-      <div className="relative aspect-4/5 overflow-hidden bg-surface-sunken">
+      <div
+        {...{ [FLIGHT_PHOTO]: "" }}
+        className="relative aspect-4/5 overflow-hidden bg-surface-sunken"
+      >
         {product.image ? (
           <Image
             src={product.image.src}

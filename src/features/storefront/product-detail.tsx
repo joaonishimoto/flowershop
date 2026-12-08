@@ -3,7 +3,7 @@
 import { Check, Package, ShoppingBag, Truck } from "lucide-react";
 import Image from "next/image";
 import { Checkbox, RadioGroup } from "radix-ui";
-import { useState } from "react";
+import { useState, type MouseEvent } from "react";
 
 import type { Product } from "@/data/schemas/product";
 import type { AddOn } from "@/data/schemas/store-config";
@@ -22,6 +22,7 @@ import { whatsappLink } from "@/lib/whatsapp";
 
 import { useCartStore } from "./cart-store";
 import { FlowerArt } from "./flower-art";
+import { FLIGHT_PHOTO, flyToCart } from "./fly-to-cart";
 import { useStorefront } from "./storefront-provider";
 import { useStorefrontUi } from "./storefront-ui-store";
 
@@ -159,7 +160,8 @@ export function ProductDetail({
   const toggleAddOn = (id: string, checked: boolean) =>
     setAddOnIds((current) => (checked ? [...current, id] : current.filter((item) => item !== id)));
 
-  const addToCart = () => {
+  const addToCart = (event: MouseEvent<HTMLButtonElement>) => {
+    flyToCart(event.currentTarget);
     add(storeId, { productId: product.id, sizeId, addOnIds, quantity });
     toast(
       `${product.name} está na cesta`,
@@ -172,7 +174,10 @@ export function ProductDetail({
 
   return (
     <div className={cn("md:grid md:grid-cols-2", className)}>
-      <div className="relative aspect-4/3 bg-surface-sunken md:aspect-auto md:min-h-(--c-panel-photo-height)">
+      <div
+        {...{ [FLIGHT_PHOTO]: "" }}
+        className="relative aspect-4/3 bg-surface-sunken md:aspect-auto md:min-h-(--c-panel-photo-height)"
+      >
         {product.image ? (
           <Image
             src={product.image.src}

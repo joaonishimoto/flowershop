@@ -83,4 +83,15 @@
   --c-step-photo-height: calc(var(--p-space-unit) * 86);
   --c-nudge-width: calc(var(--p-space-unit) * 64);
   --c-mobile-bar-height: calc(var(--p-space-unit) * 18);
+  /*
+   * A product photo flying to the cart when it is added. The two easings make the
+   * arc: it rises fast (y eases out) while it only gathers speed sideways (x eases in).
+   */
+  --c-flight-duration: var(--p-duration-700);
+  --c-flight-ease-x: var(--p-ease-in);
+  --c-flight-ease-y: var(--p-ease-out);
+  --c-flight-end-size: calc(var(--p-space-unit) * 6);
+  /* The cart's little hop when the photo lands. */
+  --c-cart-bump-duration: var(--p-duration-400);
+  --c-cart-bump-scale: 1.12;
 }
