@@ -78,7 +78,7 @@ export function ProductCard({
 
   return (
     <article className="group relative flex h-full flex-col overflow-hidden rounded-md border border-border bg-surface transition-[translate,box-shadow] duration-slow ease-soft hover:-translate-y-1 hover:shadow-lg">
-      <div className="relative aspect-4/5 overflow-hidden bg-surface-sunken">
+      <div className="relative aspect-(--c-product-photo-ratio) overflow-hidden bg-surface-sunken">
         {product.image ? (
           <Image
             src={product.image.src}

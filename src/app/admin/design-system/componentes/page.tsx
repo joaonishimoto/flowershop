@@ -19,6 +19,7 @@ import {
 } from "@/design-system/components/table";
 import {
   CardMessageDemo,
+  CatalogCardsDemo,
   ChipsDemo,
   DeliverySlotPickerDemo,
   FormDemo,
@@ -54,6 +55,7 @@ const sections = [
   { id: "retorno", label: "Retorno" },
   { id: "vitrine", label: "Vitrine" },
   { id: "pedidos", label: "Pedidos" },
+  { id: "catalogo", label: "Catálogo do painel" },
 ] as const;
 
 export default function ComponentsPage() {
@@ -330,6 +332,19 @@ export default function ComponentsPage() {
               </Card>
             </Demo>
           </div>
+        </Section>
+
+        <Section
+          id="catalogo"
+          title="Catálogo do painel"
+          lead="Produtos e adicionais usam o mesmo cartão com foto. Só o que está fora de venda ganha selo rosa e foto em cinza; o que pede atenção aparece em amarelo."
+        >
+          <Demo
+            title="Cartão do catálogo"
+            note="Mesma largura e foto do cartão da vitrine. À venda, volta amanhã, sem foto, adicional sem botão de venda e o cartão de novo item. Medidas em --c-product-* e --c-catalog-*."
+          >
+            <CatalogCardsDemo />
+          </Demo>
         </Section>
       </div>
     </>

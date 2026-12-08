@@ -40,6 +40,20 @@
   --c-swatch-height: calc(var(--p-space-unit) * 14);
 
   --c-chip-height: calc(var(--p-space-unit) * 9.5);
+
+  /* Panel catalogue: product and extra cards */
+  /* Same width and photo as the storefront card at full width, so the panel is a true preview:
+     the content width, less the page gutters (2 × 8) and three gaps of 6, split in four. */
+  --c-product-card-width: calc(
+    (var(--s-width-content) - var(--p-space-unit) * 16 - var(--p-space-unit) * 18) / 4
+  );
+  --c-product-photo-ratio: 4 / 5;
+  --c-catalog-grid-columns: repeat(auto-fill, var(--c-product-card-width));
+  --c-catalog-photo-ratio: var(--c-product-photo-ratio);
+  --c-catalog-action-size: var(--p-size-8);
+  --c-catalog-new-min-height: calc(var(--p-space-unit) * 48);
+  --c-catalog-search-width: calc(var(--p-space-unit) * 60);
+  --c-catalog-price-width: calc(var(--p-space-unit) * 28);
   --c-panel-width: calc(var(--p-space-unit) * 250);
   --c-panel-max-height: 92dvh;
   --c-panel-photo-height: calc(var(--p-space-unit) * 130);
