@@ -1,18 +1,23 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 
 import { Alert } from "@/design-system/components/alert";
 import { Button } from "@/design-system/components/button";
+import { PageHeader } from "@/design-system/components/page-header";
 import { Skeleton } from "@/design-system/components/skeleton";
 import { cn } from "@/lib/cn";
 
+import { navItemOf } from "./dashboard-nav";
 import { useDashboard } from "./dashboard-provider";
 
 type ScreenProps = {
   title: string;
   /** One short line under the title. Leave it out when the title says enough. */
   description?: string;
+  /** Small line above the title. Defaults to the page's menu group. */
+  eyebrow?: string;
   actions?: ReactNode;
   /** Lets wide content, such as the order board, use the full width. */
   wide?: boolean;
@@ -20,8 +25,9 @@ type ScreenProps = {
 };
 
 /** A dashboard page: title, actions, and the loading and error states every screen shares. */
-export function Screen({ title, description, actions, wide, children }: ScreenProps) {
+export function Screen({ title, description, eyebrow, actions, wide, children }: ScreenProps) {
   const { loading, failed, retry } = useDashboard();
+  const page = navItemOf(usePathname());
 
   return (
     <div
@@ -30,13 +36,14 @@ export function Screen({ title, description, actions, wide, children }: ScreenPr
         wide ? "" : "max-w-content",
       )}
     >
-      <header className="flex min-h-(--c-control-height-md) flex-wrap items-center justify-between gap-3">
-        <div className="flex min-w-0 flex-col">
-          <h1 className="text-heading font-semibold">{title}</h1>
-          {description ? <p className="text-body-sm text-text-muted">{description}</p> : null}
-        </div>
-        {loading || failed ? null : actions}
-      </header>
+      <PageHeader
+        title={title}
+        icon={page?.icon}
+        tone={page?.tone}
+        eyebrow={eyebrow ?? page?.section}
+        description={description}
+        actions={loading || failed ? null : actions}
+      />
       {failed ? (
         <Alert
           tone="danger"

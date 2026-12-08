@@ -54,6 +54,14 @@
   --color-whatsapp-text: var(--s-color-whatsapp-text);
   --color-whatsapp-subtle: var(--s-color-whatsapp-subtle);
   --color-rating: var(--s-color-rating);
+  --color-money-in: var(--s-color-money-in);
+  --color-money-out: var(--s-color-money-out);
+  --color-money-in-subtle: var(--s-color-money-in-subtle);
+  --color-money-out-subtle: var(--s-color-money-out-subtle);
+  --color-chart-1: var(--s-color-chart-1);
+  --color-chart-2: var(--s-color-chart-2);
+  --color-chart-3: var(--s-color-chart-3);
+  --color-chart-grid: var(--s-color-chart-grid);
   --color-live: var(--s-color-live);
   --color-review-blue: var(--s-color-review-blue);
   --color-review-red: var(--s-color-review-red);

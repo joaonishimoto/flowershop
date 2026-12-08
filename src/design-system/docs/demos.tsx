@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import {
   ArrowDownLeft,
+  ArrowUpRight,
   Ban,
   Copy,
   MoreHorizontal,
@@ -19,7 +20,6 @@ import { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
-import { orderCardStyles } from "@/features/dashboard/dashboard-store";
 import { OrderCardFace, orderCardClassName, type CardFace } from "@/features/dashboard/order-card";
 import type { DeliveryDay, DeliverySlot } from "@/data/schemas/order";
 import { Alert } from "@/design-system/components/alert";
@@ -30,6 +30,13 @@ import { MoneyInput } from "@/design-system/components/money-input";
 import { StepHeading } from "@/design-system/components/step-heading";
 import { SwitchField } from "@/design-system/components/switch";
 import { Button } from "@/design-system/components/button";
+import {
+  BarList,
+  ColumnChart,
+  SegmentBar,
+  SliceLegend,
+  StatTile,
+} from "@/design-system/components/chart";
 import { Checkbox } from "@/design-system/components/checkbox";
 import { Chip } from "@/design-system/components/chip";
 import {
@@ -464,8 +471,8 @@ export function CatalogCardsDemo() {
   );
 }
 
-/** The two looks of the board's order card, as picked in Configurações › Painel. */
-export function OrderCardStylesDemo() {
+/** The board's order card, as a florist's tag. */
+export function OrderCardDemo() {
   const faces: CardFace[] = [
     {
       when: "Atrasado há 2 h",
@@ -496,18 +503,13 @@ export function OrderCardStylesDemo() {
   ];
   return (
     <div className="grid gap-4">
-      {orderCardStyles.map((style) => (
-        <div key={style} className="flex flex-col gap-2 rounded-lg bg-surface-sunken p-3">
-          <p className="text-caption font-semibold text-text-muted">
-            {style === "tag" ? "Etiqueta (padrão)" : "Pétala"}
-          </p>
-          {faces.map((face) => (
-            <div key={face.title} className={orderCardClassName(style)}>
-              <OrderCardFace style={style} face={face} />
-            </div>
-          ))}
-        </div>
-      ))}
+      <div className="flex flex-col gap-2 rounded-lg bg-(--c-kanban-tint-new) p-3">
+        {faces.map((face) => (
+          <div key={face.title} className={orderCardClassName}>
+            <OrderCardFace face={face} />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -639,5 +641,141 @@ export function MoneyDialogDemo() {
         />
       </DialogContent>
     </Dialog>
+  );
+}
+
+const brl = (cents: number) =>
+  (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+
+/** Money in and money out, as the register lists them. */
+export function MoneyRowsDemo() {
+  const rows = [
+    { label: "Pedido Nº 1042", meta: "10:12 · Pix · automático", amount: 18900, incoming: true },
+    { label: "Compra de flores", meta: "11:30 · Dinheiro", amount: 6000, incoming: false },
+  ];
+  return (
+    <ul className="max-w-prose divide-y divide-border rounded-lg border border-border bg-surface text-body-sm">
+      {rows.map((row) => {
+        const Icon = row.incoming ? ArrowDownLeft : ArrowUpRight;
+        return (
+          <li key={row.label} className="flex items-center gap-3 px-3 py-2">
+            <span
+              className={
+                row.incoming
+                  ? "flex size-(--c-money-mark-size) items-center justify-center rounded-full bg-money-in-subtle text-money-in"
+                  : "flex size-(--c-money-mark-size) items-center justify-center rounded-full bg-money-out-subtle text-money-out"
+              }
+            >
+              <Icon className="size-4" aria-hidden />
+            </span>
+            <span className="flex flex-1 flex-col">
+              {row.label}
+              <span className="text-caption text-text-muted">{row.meta}</span>
+            </span>
+            <span className="font-semibold tabular-nums">
+              {row.incoming ? "+ " : "− "}
+              {brl(row.amount)}
+            </span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+export function StatTilesDemo() {
+  return (
+    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatTile
+        label="Recebido"
+        value={brl(412000)}
+        current={412000}
+        previous={351000}
+        mark="money-in"
+      />
+      <StatTile
+        label="Saídas"
+        value={brl(86000)}
+        current={86000}
+        previous={99000}
+        goodWhen="down"
+        mark="money-out"
+      />
+      <StatTile label="Ticket médio" value={brl(16400)} current={16400} previous={17100} />
+      <StatTile label="A receber" value={brl(31800)} hint="2 pedidos em aberto" />
+    </dl>
+  );
+}
+
+const week = [
+  ["seg", 52000, 12000],
+  ["ter", 61000, 0],
+  ["qua", 38000, 9000],
+  ["qui", 74000, 22000],
+  ["sex", 98000, 15000],
+  ["sáb", 121000, 28000],
+  ["dom", 45000, 0],
+] as const;
+
+export function ColumnChartDemo() {
+  return (
+    <ColumnChart
+      label="Entradas e saídas da semana"
+      series={[
+        { key: "in", label: "Entradas", color: "money-in" },
+        { key: "out", label: "Saídas", color: "money-out" },
+      ]}
+      rows={week.map(([day, income, spent]) => ({
+        key: day,
+        label: day,
+        values: { in: income, out: spent },
+      }))}
+      format={brl}
+      formatTick={(cents) => String(cents / 100)}
+    />
+  );
+}
+
+const methods = [
+  { key: "pix", label: "Pix", value: 251000, color: "chart-1" },
+  { key: "card", label: "Cartão", value: 128000, color: "chart-2" },
+  { key: "cash", label: "Dinheiro", value: 33000, color: "chart-3" },
+] as const;
+
+export function SegmentBarDemo() {
+  return (
+    <div className="flex max-w-prose flex-col gap-4">
+      <SegmentBar label="Recebido por forma de pagamento" slices={methods} format={brl} />
+      <SliceLegend slices={methods} format={brl} />
+      <SegmentBar label="O mesmo, fino" slices={methods} format={brl} thin />
+    </div>
+  );
+}
+
+export function BarListDemo() {
+  return (
+    <div className="grid max-w-content gap-6 sm:grid-cols-2">
+      <BarList
+        label="Mais vendidos"
+        color="money-in"
+        format={brl}
+        rows={[
+          { label: "Buquê de rosas", value: 129000, detail: "8 vendidos" },
+          { label: "Orquídea branca", value: 87000, detail: "5 vendidos" },
+          { label: "Caixa de bombons", value: 24000, detail: "6 vendidos" },
+        ]}
+        empty="Nenhuma venda no período."
+      />
+      <BarList
+        label="Para onde foi o dinheiro"
+        color="money-out"
+        format={brl}
+        rows={[
+          { label: "Compra de flores", value: 52000, detail: "3 vezes" },
+          { label: "Entregador", value: 21000, detail: "6 vezes" },
+        ]}
+        empty="Nenhuma saída no período."
+      />
+    </div>
   );
 }

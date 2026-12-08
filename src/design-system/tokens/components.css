@@ -21,6 +21,11 @@
   /* Tabs sit in a strip that clips: their ring is drawn inside them. */
   --c-tab-focus-offset: calc(var(--c-focus-ring-width) * -1);
 
+  /* Page header: the same height on every page, eyebrow and context line included. */
+  --c-page-header-min-height: calc(var(--p-space-unit) * 17);
+  --c-page-header-icon-size: var(--p-size-10);
+  --c-page-header-glyph-size: calc(var(--p-space-unit) * 5);
+
   --c-dialog-width: calc(var(--p-space-unit) * 120);
   /* Roomy modal for a whole form, such as a product with its photo beside the fields. */
   --c-dialog-width-lg: calc(var(--p-space-unit) * 200);
@@ -83,6 +88,20 @@
   --c-showcase-picker-height: calc(var(--p-space-unit) * 72);
   /* Width of the showcase form's choices, so they don't stretch across the modal. */
   --c-showcase-segmented-width: calc(var(--p-space-unit) * 100);
+  /* Charts: thin columns that never fill their slot, 4px rounded tips, 2px gaps */
+  --c-chart-height: calc(var(--p-space-unit) * 48);
+  --c-chart-bar-max: calc(var(--p-space-unit) * 6);
+  --c-chart-bar-radius: var(--p-radius-sm);
+  --c-chart-gap: var(--p-border-2);
+  /* Track of a horizontal bar in a ranked list */
+  --c-bar-list-height: calc(var(--p-space-unit) * 2);
+  /* One whole split in parts: tall with its shares inside, thin as a meter */
+  --c-segment-bar-height: calc(var(--p-space-unit) * 7);
+  --c-segment-bar-height-thin: calc(var(--p-space-unit) * 2);
+  /* The one number a money screen leads with */
+  --c-hero-figure-size: clamp(var(--p-font-size-4xl), 6vw, var(--p-font-size-5xl));
+  /* Round mark of a money line: arrow in, arrow out */
+  --c-money-mark-size: calc(var(--p-space-unit) * 8);
   --c-menu-min-width: calc(var(--p-space-unit) * 44);
   --c-textarea-min-height: calc(var(--p-space-unit) * 24);
   --c-day-chip-width: calc(var(--p-space-unit) * 16);
@@ -95,12 +114,33 @@
   /* How cards slide to open room for a dragged one. */
   --c-kanban-move-duration: var(--p-duration-200);
   --c-kanban-move-ease: var(--p-ease-out);
+  /* A faint tint per step on the board's columns, over the sunken background. */
+  --c-kanban-tint-strength: 7%;
+  --c-kanban-tint-new: color-mix(
+    in oklab,
+    var(--s-color-accent) var(--c-kanban-tint-strength),
+    var(--s-color-surface-sunken)
+  );
+  --c-kanban-tint-in_production: color-mix(
+    in oklab,
+    var(--s-color-warning) var(--c-kanban-tint-strength),
+    var(--s-color-surface-sunken)
+  );
+  --c-kanban-tint-ready: color-mix(
+    in oklab,
+    var(--s-color-brand) var(--c-kanban-tint-strength),
+    var(--s-color-surface-sunken)
+  );
+  --c-kanban-tint-out_for_delivery: color-mix(
+    in oklab,
+    var(--s-color-info) var(--c-kanban-tint-strength),
+    var(--s-color-surface-sunken)
+  );
+  --c-kanban-tint-delivered: var(--s-color-surface-sunken);
   /* Order card of the board, in the styles a shop can pick (Etiqueta, Pétala). */
   --c-order-card-radius: var(--s-radius-xl);
   --c-order-card-padding: calc(var(--p-space-unit) * 3.5);
   --c-order-tag-hole: calc(var(--p-space-unit) * 3);
-  --c-order-petal-size: calc(var(--p-space-unit) * 20);
-  --c-order-petal-offset: calc(var(--p-space-unit) * -8);
   --c-order-action-size: var(--p-size-8);
   --c-chart-height: calc(var(--p-space-unit) * 40);
 

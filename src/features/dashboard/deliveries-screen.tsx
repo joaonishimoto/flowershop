@@ -1,6 +1,16 @@
 "use client";
 
-import { Check, List, Map as MapIcon, MapPin, Phone, Share2, Store, Truck } from "lucide-react";
+import {
+  Check,
+  Clock,
+  List,
+  Map as MapIcon,
+  MapPin,
+  Phone,
+  Share2,
+  Store,
+  Truck,
+} from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import type { Order } from "@/data/schemas/order";
@@ -165,6 +175,27 @@ function DeliveryRow({ order, city, couriersId }: RowProps) {
 type View = "map" | "list";
 
 const isDone = (order: Order) => order.status === "delivered";
+
+/** A group of the map view's list: the delivery window stands out, the count stays quiet. */
+function GroupHeading({
+  icon: Icon,
+  title,
+  count,
+}: {
+  icon: typeof Clock;
+  title: string;
+  count: string;
+}) {
+  return (
+    <h3 className="sticky top-0 z-sticky flex items-center gap-2 border-y border-border bg-surface-sunken px-3 py-2">
+      <Icon className="size-4 shrink-0 text-brand-text" aria-hidden />
+      <span className="text-body font-semibold text-text tabular-nums">{title}</span>
+      <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-caption font-medium text-text-muted">
+        {count}
+      </span>
+    </h3>
+  );
+}
 
 /** One line of the map view's list: number, who, where and the next step. */
 function StopRow({
@@ -386,9 +417,11 @@ export function DeliveriesScreen() {
                     if (inWindow.length === 0) return null;
                     return (
                       <section key={window}>
-                        <h3 className="sticky top-0 z-sticky bg-surface-sunken px-3 py-1.5 text-caption font-semibold text-text-muted">
-                          {window} · {formatCount(inWindow.length, "entrega", "entregas")}
-                        </h3>
+                        <GroupHeading
+                          icon={Clock}
+                          title={window}
+                          count={formatCount(inWindow.length, "entrega", "entregas")}
+                        />
                         <ul className="divide-y divide-border">
                           {inWindow.map((order) => (
                             <StopRow
@@ -405,9 +438,11 @@ export function DeliveriesScreen() {
                   })}
                   {pickups.length > 0 ? (
                     <section>
-                      <h3 className="sticky top-0 z-sticky bg-surface-sunken px-3 py-1.5 text-caption font-semibold text-text-muted">
-                        {PICKUPS} · {pickups.length}
-                      </h3>
+                      <GroupHeading
+                        icon={Store}
+                        title={PICKUPS}
+                        count={formatCount(pickups.length, "retirada", "retiradas")}
+                      />
                       <ul className="divide-y divide-border">
                         {pickups.map((order) => (
                           <StopRow

@@ -79,7 +79,15 @@ export type StoreEdit = {
 export type FirstSteps = { storefrontOpened?: boolean; linkShared?: boolean };
 type Register = { openedAt: string; openingAmount: number } | null;
 /** How the last day ended: what the drawer should hold against what was counted. */
-export type Closing = { closedAt: string; expectedCash: number; countedCash: number };
+export type Closing = {
+  closedAt: string;
+  expectedCash: number;
+  countedCash: number;
+  /** When the register was opened, and what came in and went out until it closed. */
+  openedAt?: string;
+  totalIn?: number;
+  totalOut?: number;
+};
 
 type DashboardState = {
   /** Which store the dashboard is showing. A real login will decide this. */
@@ -104,6 +112,10 @@ type DashboardState = {
   registers: Record<string, Register>;
   /** The last time each store closed its register, by store id. */
   closings: Record<string, Closing>;
+  /** Every closing, newest first, by store id. */
+  closingHistory: Record<string, Closing[]>;
+  /** When the shop marked each order as paid here, by order id. */
+  paidTimes: Record<string, string>;
   themeDrafts: Record<string, ThemeDraft>;
   deliveryEdits: Record<string, DeliveryEdit>;
   /** The extras each shop sells, when it changed the list, by store id. */
@@ -115,9 +127,6 @@ type DashboardState = {
   storeEdits: Record<string, StoreEdit>;
   /** Plays a short sound when an order comes in. */
   newOrderSound: boolean;
-  /** How each shop likes its order cards on the board, by store id. */
-  orderCardStyles: Record<string, OrderCardStyle>;
-  setOrderCardStyle: (storeId: string, style: OrderCardStyle) => void;
   /** First steps a new store has taken that leave no other trace, by store id. */
   firstSteps: Record<string, FirstSteps>;
   /** The store's own wording of the ready-made WhatsApp messages, by store id. */
@@ -128,6 +137,8 @@ type DashboardState = {
   setStoreId: (storeId: string) => void;
   setOrderStatus: (orderId: string, status: OrderStatus) => void;
   markOrderPaid: (orderId: string) => void;
+  /** Writes down when an order placed on the storefront was paid. */
+  notePaid: (orderId: string) => void;
   recordStep: (orderId: string, status: OrderStatus) => void;
   cancelOrder: (orderId: string, reason: string) => void;
   /** Puts a cancelled order back in the queue. */
@@ -155,11 +166,6 @@ type DashboardState = {
   saveShowcases: (storeId: string, showcases: ShowcaseSet) => void;
 };
 
-/** Looks of the order card the shop can pick in Configurações. */
-export const orderCardStyles = ["tag", "petal"] as const;
-export type OrderCardStyle = (typeof orderCardStyles)[number];
-export const defaultOrderCardStyle: OrderCardStyle = "tag";
-
 /**
  * Everything the dashboard changes, kept in the browser until there is a
  * backend. Each action maps to one future database write.
@@ -179,6 +185,8 @@ export const useDashboardStore = create<DashboardState>()(
       cashEntries: [],
       registers: {},
       closings: {},
+      closingHistory: {},
+      paidTimes: {},
       themeDrafts: {},
       deliveryEdits: {},
       addOnEdits: {},
@@ -186,9 +194,6 @@ export const useDashboardStore = create<DashboardState>()(
       showcaseEdits: {},
       storeEdits: {},
       newOrderSound: false,
-      orderCardStyles: {},
-      setOrderCardStyle: (storeId, style) =>
-        set((state) => ({ orderCardStyles: { ...state.orderCardStyles, [storeId]: style } })),
       firstSteps: {},
       messageTemplates: {},
       saveMessageTemplate: (storeId, key, text) =>
@@ -210,7 +215,14 @@ export const useDashboardStore = create<DashboardState>()(
       setOrderStatus: (orderId, status) =>
         set((state) => ({ statusOverrides: { ...state.statusOverrides, [orderId]: status } })),
       markOrderPaid: (orderId) =>
-        set((state) => ({ paidOverrides: { ...state.paidOverrides, [orderId]: true } })),
+        set((state) => ({
+          paidOverrides: { ...state.paidOverrides, [orderId]: true },
+          paidTimes: { ...state.paidTimes, [orderId]: new Date().toISOString() },
+        })),
+      notePaid: (orderId) =>
+        set((state) => ({
+          paidTimes: { ...state.paidTimes, [orderId]: new Date().toISOString() },
+        })),
       recordStep: (orderId, status) =>
         set((state) => ({
           stepTimes: {
@@ -277,15 +289,24 @@ export const useDashboardStore = create<DashboardState>()(
             [storeId]: { openedAt: new Date().toISOString(), openingAmount },
           },
         })),
+      // The lines stay, so the finance screen can count what was spent; the
+      // register screen only shows those written since it was opened.
       closeRegister: (storeId, closing) =>
-        set((state) => ({
-          registers: { ...state.registers, [storeId]: null },
-          closings: {
-            ...state.closings,
-            [storeId]: { ...closing, closedAt: new Date().toISOString() },
-          },
-          cashEntries: state.cashEntries.filter((entry) => entry.storeId !== storeId),
-        })),
+        set((state) => {
+          const done = {
+            ...closing,
+            openedAt: state.registers[storeId]?.openedAt,
+            closedAt: new Date().toISOString(),
+          };
+          return {
+            registers: { ...state.registers, [storeId]: null },
+            closings: { ...state.closings, [storeId]: done },
+            closingHistory: {
+              ...state.closingHistory,
+              [storeId]: [done, ...(state.closingHistory[storeId] ?? [])].slice(0, 60),
+            },
+          };
+        }),
       saveThemeDraft: (storeId, draft) =>
         set((state) => ({ themeDrafts: { ...state.themeDrafts, [storeId]: draft } })),
       resetThemeDraft: (storeId) =>

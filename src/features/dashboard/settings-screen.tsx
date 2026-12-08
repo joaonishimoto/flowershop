@@ -2,7 +2,6 @@
 
 import {
   Gift,
-  LayoutDashboard,
   Link2,
   MessageCircle,
   Palette,
@@ -22,7 +21,6 @@ import { BrandForm } from "./settings-brand";
 import { DeliveryForm } from "./settings-delivery";
 import { StorefrontLink } from "./settings-link";
 import { MessagesForm } from "./settings-messages";
-import { PanelForm } from "./settings-panel";
 import { OffersForm } from "./settings-offers";
 import { SiteForm } from "./settings-site";
 import { StoreForm } from "./settings-store";
@@ -35,7 +33,6 @@ const sections = [
   ["marca", "Marca", Palette, "Paleta, cores, fontes e formas da vitrine."],
   ["vitrine", "Vitrine", PanelsTopLeft, "Dobras, catálogo e o estilo de cada parte da página."],
   ["mensagens", "Mensagens", MessageCircle, "Textos prontos para falar com os clientes."],
-  ["painel", "Painel", LayoutDashboard, "Como os pedidos aparecem no quadro do painel."],
   ["link", "Link da vitrine", Link2, "Endereço e QR code para divulgar."],
 ] as const satisfies readonly (readonly [string, string, LucideIcon, string])[];
 type SectionId = (typeof sections)[number][0];
@@ -93,13 +90,10 @@ export function SettingsScreen() {
           <TabsContent className="pt-0" value="mensagens">
             <MessagesForm key={store.id} store={store} />
           </TabsContent>
-          <TabsContent className="pt-0" value="painel">
-            <PanelForm key={store.id} store={store} />
-          </TabsContent>
           <TabsContent className="pt-0" value="link">
             <StorefrontLink key={store.id} store={store} />
           </TabsContent>
-          {section === "link" || section === "vitrine" || section === "painel" ? null : (
+          {section === "link" || section === "vitrine" ? null : (
             <Alert tone="info" title="Fica salvo neste navegador">
               {section === "entrega" || section === "ofertas" || section === "marca"
                 ? "Nesta versão de demonstração isto vale para o painel e para a vitrine aberta neste navegador. Chega aos clientes quando o sistema tiver servidor."
