@@ -86,6 +86,7 @@ export function MessagesForm({ store }: { store: Store }) {
           >
             {(field) => (
               <Textarea
+                placeholder="Escreva a mensagem"
                 {...field}
                 value={texts[key]}
                 onChange={(event) => setTexts((all) => ({ ...all, [key]: event.target.value }))}

@@ -94,7 +94,7 @@ function ColorField({
             onChange={(event) => onPick(event.target.value)}
             className="h-(--c-control-height-md) w-(--c-control-height-md) shrink-0 cursor-pointer rounded-md border border-border bg-surface p-1 focus-ring"
           />
-          <Input {...field} className="font-mono" {...input} />
+          <Input placeholder={fallback} {...field} className="font-mono" {...input} />
         </div>
       )}
     </Field>

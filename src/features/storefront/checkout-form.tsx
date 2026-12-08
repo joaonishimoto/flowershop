@@ -244,7 +244,14 @@ function CheckoutFields({
         <Step number={1} title="Seus dados">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Seu nome" error={errors.buyerName?.message}>
-              {(field) => <Input {...field} autoComplete="name" {...register("buyerName")} />}
+              {(field) => (
+                <Input
+                  placeholder="Seu nome completo"
+                  {...field}
+                  autoComplete="name"
+                  {...register("buyerName")}
+                />
+              )}
             </Field>
             <Field
               label="Seu WhatsApp"
@@ -253,6 +260,7 @@ function CheckoutFields({
             >
               {(field) => (
                 <Input
+                  placeholder="(11) 91234-5678"
                   {...field}
                   type="tel"
                   inputMode="tel"
@@ -267,7 +275,14 @@ function CheckoutFields({
         <Step number={2} title="Quem vai receber">
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Nome de quem recebe" error={errors.recipientName?.message}>
-              {(field) => <Input {...field} autoComplete="off" {...register("recipientName")} />}
+              {(field) => (
+                <Input
+                  placeholder="Nome de quem vai receber"
+                  {...field}
+                  autoComplete="off"
+                  {...register("recipientName")}
+                />
+              )}
             </Field>
             <Field
               label="Telefone de quem recebe"
@@ -276,6 +291,7 @@ function CheckoutFields({
             >
               {(field) => (
                 <Input
+                  placeholder="(11) 91234-5678"
                   {...field}
                   type="tel"
                   inputMode="tel"
@@ -297,10 +313,24 @@ function CheckoutFields({
             {pickup ? null : (
               <>
                 <Field label="Rua e número" error={errors.street?.message}>
-                  {(field) => <Input {...field} autoComplete="off" {...register("street")} />}
+                  {(field) => (
+                    <Input
+                      placeholder="Rua e número"
+                      {...field}
+                      autoComplete="off"
+                      {...register("street")}
+                    />
+                  )}
                 </Field>
                 <Field label="Complemento" optional>
-                  {(field) => <Input {...field} autoComplete="off" {...register("complement")} />}
+                  {(field) => (
+                    <Input
+                      placeholder="Apto, bloco, portaria"
+                      {...field}
+                      autoComplete="off"
+                      {...register("complement")}
+                    />
+                  )}
                 </Field>
               </>
             )}

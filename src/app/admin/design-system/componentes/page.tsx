@@ -1,4 +1,4 @@
-import { Inbox } from "lucide-react";
+import { Bell, BellOff, Inbox } from "lucide-react";
 import type { Metadata } from "next";
 
 import { Alert } from "@/design-system/components/alert";
@@ -24,6 +24,7 @@ import {
   FormDemo,
   OverlaysDemo,
   TabsDemo,
+  OrderCardStylesDemo,
 } from "@/design-system/docs/demos";
 import { Demo, Section, SectionNav } from "@/design-system/docs/parts";
 import {
@@ -39,6 +40,7 @@ import { PageHeader } from "@/features/shell/page-header";
 import { CartSummary } from "@/features/storefront/cart-summary";
 import { ProductCard } from "@/features/storefront/product-card";
 import { orderStatusLabel } from "@/data/schemas/order";
+import { CountCard } from "@/design-system/components/count-card";
 import { formatPrice } from "@/lib/format";
 import { routes } from "@/lib/routes";
 
@@ -84,6 +86,29 @@ export default function ComponentsPage() {
               <Button size="lg">Grande</Button>
             </div>
           </Demo>
+          <Demo
+            title="Botão só com ícone"
+            note="Para ações de apoio, como ligar o som de pedido novo: o texto vai em aria-label e title, e a cor da marca indica ligado."
+          >
+            <div className="flex gap-2">
+              <Button
+                variant="ghost"
+                className="w-(--c-control-height-md) px-0 text-brand-text"
+                aria-label="Som de pedido novo: ligado"
+                title="Som de pedido novo: ligado"
+              >
+                <Bell aria-hidden />
+              </Button>
+              <Button
+                variant="ghost"
+                className="w-(--c-control-height-md) px-0 text-text-muted"
+                aria-label="Som de pedido novo: desligado"
+                title="Som de pedido novo: desligado"
+              >
+                <BellOff aria-hidden />
+              </Button>
+            </div>
+          </Demo>
           <Demo title="Etiqueta de status">
             <div className="flex flex-wrap gap-2">
               <Badge>Neutro</Badge>
@@ -123,7 +148,7 @@ export default function ComponentsPage() {
         <Section
           id="formularios"
           title="Formulários"
-          lead="Campo, seleção e caixa de marcar, com rótulo, dica e erro ligados para leitores de tela."
+          lead="Campo, seleção e caixa de marcar, com rótulo, dica e erro ligados para leitores de tela. Todo campo de texto tem placeholder com um exemplo do que escrever; um teste barra campo sem ele."
         >
           <Demo
             title="Formulário validado"
@@ -265,13 +290,30 @@ export default function ComponentsPage() {
         <Section
           id="pedidos"
           title="Pedidos"
-          lead="Peças do painel: o cartão do kanban e a linha do tempo do pedido."
+          lead="Peças do painel: o cartão do quadro nos estilos que a loja escolhe, os cards de contagem do Início e a linha do tempo do pedido."
         >
           <div className="grid gap-6 lg:grid-cols-2">
             <Demo title="Cartão de pedido" note="O segundo está marcado como urgente.">
               <div className="flex flex-col gap-3">
                 <OrderCard order={sampleOrders[0]} />
                 <OrderCard order={sampleOrders[1]} urgent />
+              </div>
+            </Demo>
+            <Demo
+              title="Cartão do quadro: Etiqueta e Pétala"
+              note="Cada floricultura escolhe o estilo em Configurações › Painel. Mostra só o primeiro nome, e “a pagar” só quando falta pagar. Medidas em --c-order-*."
+            >
+              <OrderCardStylesDemo />
+            </Demo>
+            <Demo
+              title="Card de contagem"
+              note="Sem borda. Novos usa a cor do badge da barra lateral e Atrasados a de alerta, só com número acima de zero; zerado fica apagado."
+            >
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                <CountCard count={6} label="Novos para confirmar" tone="accent" href="#pedidos" />
+                <CountCard count={1} label="Atrasados" tone="danger" href="#pedidos" />
+                <CountCard count={2} label="Aguardando pagamento" href="#pedidos" />
+                <CountCard count={0} label="Prontos para sair" href="#pedidos" />
               </div>
             </Demo>
             <Demo title="Linha do tempo do pedido">

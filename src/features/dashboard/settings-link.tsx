@@ -63,6 +63,7 @@ export function StorefrontLink({ store }: { store: Store }) {
           >
             {(field) => (
               <Input
+                placeholder="Endereço da vitrine"
                 {...field}
                 readOnly
                 value={address}
