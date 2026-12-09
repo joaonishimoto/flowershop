@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDown, ArrowUp, Bell, BellOff, Check, CircleCheck, CircleDashed } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, CircleCheck, CircleDashed } from "lucide-react";
 import Link from "next/link";
 
 import type { Order } from "@/data/schemas/order";
@@ -30,7 +30,6 @@ import {
   topProductsOf,
   type SalesComparison,
 } from "./metrics";
-import { chime } from "./new-order-alert";
 import { countQueues, queueLabel, queues } from "./order-queue";
 import { Screen, Section } from "./screen";
 
@@ -285,33 +284,6 @@ function FirstSteps() {
   );
 }
 
-function SoundToggle() {
-  const on = useDashboardStore((state) => state.newOrderSound);
-  const setOn = useDashboardStore((state) => state.setNewOrderSound);
-  const Icon = on ? Bell : BellOff;
-
-  const label = on ? "Som de pedido novo: ligado" : "Som de pedido novo: desligado";
-
-  return (
-    <Button
-      variant="ghost"
-      // Only the bell: the words stay in the hint and for screen readers.
-      className={cn("w-(--c-control-height-md) px-0", on ? "text-brand-text" : "text-text-muted")}
-      aria-pressed={on}
-      aria-label={label}
-      title={label}
-      onClick={() => {
-        setOn(!on);
-        // Playing it once shows what it sounds like and lets the browser play it later.
-        if (!on) chime();
-        toast(on ? "Som de pedido novo desligado" : "Som de pedido novo ligado");
-      }}
-    >
-      <Icon aria-hidden />
-    </Button>
-  );
-}
-
 /** A warm hello above the title, by the time of day. */
 function greeting(now: Date): string {
   const hour = now.getHours();
@@ -328,12 +300,7 @@ export function Overview() {
   const open = orders.filter((order) => order.status !== "delivered").length;
 
   return (
-    <Screen
-      title="Início"
-      eyebrow={greeting(now)}
-      description={formatLongDate(today)}
-      actions={<SoundToggle />}
-    >
+    <Screen title="Início" eyebrow={greeting(now)} description={formatLongDate(today)}>
       {orders.length === 0 ? <FirstSteps /> : null}
 
       <Section title="Agora">

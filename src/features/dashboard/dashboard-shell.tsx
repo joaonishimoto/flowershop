@@ -15,11 +15,12 @@ import {
 import { AppShell, NavFooterLink } from "@/features/shell/app-shell";
 import { routes } from "@/lib/routes";
 
-import { CommandSearch, SearchButton } from "./command-search";
+import { CommandSearch } from "./command-search";
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { navItems } from "./dashboard-nav";
 import { useNewOrderAlert } from "./new-order-alert";
+import { TopBar } from "./top-bar";
 
 /** The screens used all day, which stay on the phone's bottom bar. */
 const mobileBar = [routes.dashboard, routes.dashboardOrders, routes.dashboardDeliveries];
@@ -79,7 +80,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       identity={<StoreSwitcher />}
       items={navItems.map((item) => ({ ...item, count: counts[item.href] }))}
       mobileBar={mobileBar}
-      search={(compact) => <SearchButton compact={compact} />}
+      topBar={(compact) => <TopBar compact={compact} />}
       navFooter={
         <span onClick={() => markFirstStep(store.id, "storefrontOpened")}>
           <NavFooterLink href={routes.storefront(store.slug)} icon={ExternalLink} external>

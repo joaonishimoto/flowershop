@@ -109,7 +109,7 @@ export function CommandSearch() {
   );
 }
 
-/** The button that opens the search: a field in the menu, an icon in the phone's top bar. */
+/** The button that opens the search: a field in the top bar, an icon on the phone. */
 export function SearchButton({ compact }: { compact?: boolean }) {
   return (
     <button
@@ -120,13 +120,13 @@ export function SearchButton({ compact }: { compact?: boolean }) {
         "flex items-center gap-2 rounded-md text-body-sm text-text-muted focus-ring transition-colors duration-fast hover:bg-surface-sunken hover:text-text",
         compact
           ? "size-(--c-control-height-md) justify-center"
-          : "border border-border px-2.5 py-1.5",
+          : "h-(--c-control-height-md) w-(--c-topbar-search-width) max-w-full border border-border bg-surface-sunken px-3",
       )}
     >
       <Search className="size-4 shrink-0" aria-hidden />
       {compact ? null : (
         <>
-          <span className="flex-1 text-left">Buscar</span>
+          <span className="flex-1 truncate text-left">Buscar pedido, cliente ou produto</span>
           <Kbd>⌘K</Kbd>
         </>
       )}

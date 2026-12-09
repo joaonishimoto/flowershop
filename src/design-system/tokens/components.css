@@ -83,8 +83,8 @@
   /* Live storefront preview docked beside the settings, and its height on screen. */
   --c-preview-width: calc(var(--p-space-unit) * 90);
   --c-preview-dock-columns: minmax(0, 1fr) var(--c-preview-width);
-  --c-preview-height: calc(100dvh - var(--p-space-unit) * 16);
-  --c-preview-top: calc(var(--p-space-unit) * 6);
+  --c-preview-height: calc(100dvh - var(--c-topbar-height) - var(--p-space-unit) * 16);
+  --c-preview-top: calc(var(--c-topbar-height) + var(--p-space-unit) * 6);
   /* The same preview opened in a window on smaller screens. */
   --c-preview-dialog-height: calc(100dvh - var(--p-space-unit) * 44);
   /* Ready palette and font sample in Configurações › Marca. */
@@ -120,6 +120,15 @@
   --c-order-card-width: calc(var(--p-space-unit) * 76);
 
   --c-sidebar-width: calc(var(--p-space-unit) * 60);
+  /* The bar fixed at the top of the panel, and the room left under it. */
+  --c-topbar-height: calc(var(--p-space-unit) * 14);
+  --c-topbar-search-width: calc(var(--p-space-unit) * 100);
+  --c-side-panel-height: calc(100dvh - var(--c-topbar-height));
+  /* Where a bar that sticks while scrolling stops: just under the top bar. */
+  --c-sticky-top: calc(var(--c-topbar-height) + var(--p-space-unit) * 2);
+  /* The notifications menu under the bell, and the dot that says something waits. */
+  --c-notify-width: calc(var(--p-space-unit) * 80);
+  --c-notify-dot-size: calc(var(--p-space-unit) * 2);
   /* Room between the titled sections of the side navigation. */
   --c-nav-section-gap: calc(var(--p-space-unit) * 5);
   --c-kanban-column-width: calc(var(--p-space-unit) * 76);

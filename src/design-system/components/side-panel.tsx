@@ -40,7 +40,7 @@ export function SidePanel({
     <aside
       aria-label={title}
       className={cn(
-        "sticky top-0 flex h-dvh w-(--c-side-panel-width) shrink-0 animate-slide-in-right flex-col border-l border-border bg-surface-raised",
+        "sticky top-(--c-topbar-height) flex h-(--c-side-panel-height) w-(--c-side-panel-width) shrink-0 animate-slide-in-right flex-col border-l border-border bg-surface-raised",
         className,
       )}
     >
