@@ -7,6 +7,8 @@ import { cn } from "@/lib/cn";
 /**
  * Lets a block rise gently into place the first time it scrolls into view.
  * Visitors who prefer less motion, and browsers without scripts, see it at once.
+ * It also marks itself data-reveal ("waiting", then "shown"), so the reveal-*
+ * utilities can bring its children in one after another.
  */
 export function Reveal({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -33,6 +35,7 @@ export function Reveal({ children, className }: { children: ReactNode; className
   return (
     <div
       ref={ref}
+      data-reveal={state}
       className={cn(
         "motion-safe:transition-[opacity,translate] motion-safe:duration-slower motion-safe:ease-soft",
         state === "waiting" && "motion-safe:translate-y-4 motion-safe:opacity-0",

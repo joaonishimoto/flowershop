@@ -99,7 +99,7 @@ function SectionChoice({ store, section }: { store: Store; section: SiteSection 
                   alt=""
                   fill
                   sizes="(max-width: 640px) 100vw, 360px"
-                  className="object-cover object-top"
+                  className="object-cover object-top transition-[scale] duration-slower ease-soft group-hover:scale-105"
                 />
               </span>
               <span className="flex flex-col gap-0.5 p-3">

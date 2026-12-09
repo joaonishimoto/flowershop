@@ -42,17 +42,47 @@ export const siteOptions = {
       name: "Escuro de impacto",
       text: "Fundo escuro que faz a cor das flores saltar. Passa sensação de luxo.",
     },
+    {
+      id: "postcard",
+      name: "Cartão-postal",
+      text: "A foto vira um postal inclinado, com selo da loja e carimbo de entrega. Afetivo e cheio de charme.",
+    },
+    {
+      id: "garden",
+      name: "Jardim desenhado",
+      text: "Foto redonda cercada de flores desenhadas que balançam com o vento. Para lojas alegres e coloridas.",
+    },
+    {
+      id: "cinema",
+      name: "Tela de cinema",
+      text: "Foto na tela toda, com aproximação lenta e o texto no meio. Impacto de abertura de filme.",
+    },
   ],
   categories: [
     {
       id: "circles",
-      name: "Círculos com foto",
-      text: "Fotos redondas em uma linha, como destaques do Instagram.",
+      name: "Stories com anel",
+      text: "Fotos redondas com anel colorido, como os destaques do Instagram. O anel gira na escolhida.",
     },
     {
       id: "tiles",
       name: "Blocos com foto",
-      text: "Quadros maiores, com o nome e a quantidade embaixo.",
+      text: "Quadros grandes com o nome sobre a foto, que aproxima ao passar o mouse.",
+    },
+    {
+      id: "arches",
+      name: "Janelas em arco",
+      text: "Fotos altas em arco, como as janelas de uma floricultura antiga.",
+    },
+    {
+      id: "polaroids",
+      name: "Polaroides",
+      text: "Fotos com moldura branca, tortinhas como num mural. Endireitam ao passar o mouse.",
+    },
+    {
+      id: "tags",
+      name: "Etiquetas de feira",
+      text: "Etiquetas penduradas com foto e nome, que balançam ao toque. Ocupa pouco espaço.",
     },
   ],
   howItWorks: [
@@ -64,12 +94,22 @@ export const siteOptions = {
     {
       id: "blocks",
       name: "Blocos de cor numerados",
-      text: "Um bloco colorido por passo, com o número bem grande.",
+      text: "Um bloco colorido por passo, com o número bem grande que sobe ao aparecer.",
     },
     {
       id: "timeline",
       name: "Linha do tempo",
-      text: "Os passos ligados por uma linha, do pedido até a entrega.",
+      text: "Os passos ligados por uma linha que se desenha sozinha, do pedido até a entrega.",
+    },
+    {
+      id: "receipt",
+      name: "Comanda da loja",
+      text: "Os passos impressos numa comanda de papel, que ganha o carimbo de entregue no fim.",
+    },
+    {
+      id: "flowers",
+      name: "Flores que desabrocham",
+      text: "Cada passo é uma flor que abre quando o cliente chega nela, ligadas por um caule.",
     },
   ],
   reviews: [
@@ -86,7 +126,17 @@ export const siteOptions = {
     {
       id: "quote",
       name: "Depoimento em destaque",
-      text: "Uma única avaliação bem grande, com a nota ao lado.",
+      text: "Uma única avaliação bem grande, com a nota ao lado e aspas que se desenham.",
+    },
+    {
+      id: "whatsapp",
+      name: "Prints de conversa",
+      text: 'Os elogios chegam como mensagens de WhatsApp, uma depois da outra, com o "digitando".',
+    },
+    {
+      id: "deck",
+      name: "Cartas na mesa",
+      text: "Uma pilha de cartões: o cliente passa um por um e cada carta voa para o lado.",
     },
   ],
   faq: [
@@ -98,7 +148,17 @@ export const siteOptions = {
     {
       id: "counter",
       name: "Perguntas de balcão",
-      text: "Lista simples que abre uma pergunta por vez, com um bloco de contato ao lado.",
+      text: "Lista numerada que abre uma pergunta por vez, com um bloco de contato ao lado.",
+    },
+    {
+      id: "flip",
+      name: "Cartões que viram",
+      text: "Cada pergunta é um cartão. Um toque e ele gira para mostrar a resposta.",
+    },
+    {
+      id: "notebook",
+      name: "Caderno da florista",
+      text: "Folha pautada com margem, e as respostas aparecem como se fossem escritas à mão.",
     },
   ],
 } as const satisfies Record<SiteSection, readonly SiteOption[]>;
