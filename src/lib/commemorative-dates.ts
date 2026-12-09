@@ -46,3 +46,20 @@ export function upcomingCommemorativeDates(today: string, limit: number): Upcomi
     .sort((a, b) => a.daysLeft - b.daysLeft)
     .slice(0, limit);
 }
+
+/** Every commemorative date from `from` to `to` (inclusive), oldest first. */
+export function commemorativeDatesBetween(
+  from: string,
+  to: string,
+): { name: string; date: string }[] {
+  const first = Number(from.slice(0, 4));
+  const last = Number(to.slice(0, 4));
+  const found: { name: string; date: string }[] = [];
+  for (let year = first; year <= last; year += 1) {
+    for (const rule of rules) {
+      const date = toIsoDay(rule.on(year));
+      if (date >= from && date <= to) found.push({ name: rule.name, date });
+    }
+  }
+  return found.sort((a, b) => a.date.localeCompare(b.date));
+}

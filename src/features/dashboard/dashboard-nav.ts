@@ -1,5 +1,6 @@
 import {
   ChartColumn,
+  ChartLine,
   ClipboardList,
   Flower2,
   House,
@@ -41,6 +42,13 @@ export const navItems: DashboardNavItem[] = [
     href: routes.dashboardFinance,
     label: "Financeiro",
     icon: ChartColumn,
+    section: "Finanças",
+    tone: "brand",
+  },
+  {
+    href: routes.dashboardAnalysis,
+    label: "Análise",
+    icon: ChartLine,
     section: "Finanças",
     tone: "brand",
   },

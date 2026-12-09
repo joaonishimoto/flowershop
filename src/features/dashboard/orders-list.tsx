@@ -36,13 +36,19 @@ import { StatusBadge } from "./status-badge";
 
 type ListProps = { orders: Order[]; now: Date; onOpen: (order: Order) => void };
 
+const PAGE_SIZE = 50;
+
 /** Every order in a table, with a way to move several to another step at once. */
 export function OrdersList({ orders, now, onOpen }: ListProps) {
   const { setOrderStatus } = useDashboard();
   const [picked, setPicked] = useState<string[]>([]);
+  // A year of orders is too long to draw at once: the list grows a page at a time.
+  const [shown, setShown] = useState(PAGE_SIZE);
+  const visible = orders.slice(0, shown);
+  const hidden = orders.length - visible.length;
   // Orders that left the list (a filter, a search) are no longer picked.
   const chosen = orders.filter((order) => picked.includes(order.id));
-  const all = chosen.length === orders.length && orders.length > 0;
+  const all = chosen.length === Math.min(orders.length, shown) && orders.length > 0;
 
   const moveAll = (status: OrderStatus) => {
     const before = chosen.map((order) => [order.id, order.status] as const);
@@ -102,7 +108,7 @@ export function OrdersList({ orders, now, onOpen }: ListProps) {
                 label={<span className="sr-only">Selecionar todos</span>}
                 checked={all}
                 onCheckedChange={(checked) =>
-                  setPicked(checked === true ? orders.map((order) => order.id) : [])
+                  setPicked(checked === true ? visible.map((order) => order.id) : [])
                 }
               />
             </TableHeader>
@@ -118,7 +124,7 @@ export function OrdersList({ orders, now, onOpen }: ListProps) {
           </tr>
         </TableHead>
         <TableBody>
-          {orders.map((order) => (
+          {visible.map((order) => (
             <TableRow key={order.id}>
               <TableCell>
                 <Checkbox
@@ -168,6 +174,15 @@ export function OrdersList({ orders, now, onOpen }: ListProps) {
           ))}
         </TableBody>
       </Table>
+      {hidden > 0 ? (
+        <Button
+          variant="secondary"
+          className="self-center"
+          onClick={() => setShown((count) => count + PAGE_SIZE)}
+        >
+          Mostrar mais {Math.min(hidden, PAGE_SIZE)} de {hidden}
+        </Button>
+      ) : null}
     </div>
   );
 }

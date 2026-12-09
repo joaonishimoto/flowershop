@@ -1,6 +1,7 @@
 import { mockCustomers } from "@/data/mock/customers";
 import { mockProducts } from "@/data/mock/products";
 import { mockDeliveryConfigs } from "@/data/mock/store-config";
+import { buildOrderHistory } from "@/data/mock/order-history";
 import { mockStores } from "@/data/mock/stores";
 import { orderSchema, type Order, type OrderStatus } from "@/data/schemas/order";
 import { toIsoDay } from "@/lib/delivery-days";
@@ -28,6 +29,7 @@ const dayOffsets = [
 const oldOffsets = [-200, -131, -96, -72, -64];
 /** How many customers keep buying. The others only show up in the old orders. */
 const REGULARS = 11;
+const couriers = ["Carlos", "Renata", "Carlos", "Diego"];
 /** Steps of today's orders, by where the clock is against their delivery window. */
 const duringWindow: OrderStatus[] = ["out_for_delivery", "ready", "in_production", "in_production"];
 const beforeWindow: OrderStatus[] = ["in_production", "new", "new"];
@@ -122,7 +124,17 @@ export function buildMockOrders(storeId: string, now: Date): Order[] {
   const regulars = customers.slice(0, REGULARS);
   const gone = customers.slice(REGULARS);
 
-  return [...oldOffsets.slice(0, gone.length + 1), ...dayOffsets].map((offset, position, all) => {
+  const lapsed = oldOffsets.slice(0, gone.length + 1);
+  const history = buildOrderHistory({
+    storeId,
+    now,
+    products,
+    regulars,
+    config,
+    nextNumber: 1043 - dayOffsets.length - lapsed.length,
+  });
+
+  const sample = [...lapsed, ...dayOffsets].map((offset, position, all) => {
     // The recent orders keep the same numbers and contents with or without the old ones.
     const index = position - (all.length - dayOffsets.length);
     const old = index < 0;
@@ -193,9 +205,12 @@ export function buildMockOrders(storeId: string, now: Date): Order[] {
       cardMessage: messages[turn % messages.length],
       anonymous: !old && index % 9 === 0,
       paymentMethod: turn % 3 === 0 ? "card" : "pix",
+      // Who took the finished deliveries, so the analysis can count each courier's stops.
+      courier: offset < 0 && !pickup ? couriers[turn % couriers.length] : undefined,
       // Some orders for the next days still wait for the Pix.
       paid: !(offset > 0 && index % 3 === 2),
       createdAt: createdAt(now, offset, turn).toISOString(),
     });
   });
+  return [...history, ...sample];
 }

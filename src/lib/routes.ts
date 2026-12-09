@@ -12,6 +12,7 @@ export const routes = {
   dashboardCustomers: "/painel/clientes",
   dashboardCash: "/painel/caixa",
   dashboardFinance: "/painel/financeiro",
+  dashboardAnalysis: "/painel/analise",
   dashboardSettings: "/painel/configuracoes",
   signIn: "/entrar",
   admin: "/admin",
