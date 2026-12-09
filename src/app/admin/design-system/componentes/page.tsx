@@ -198,7 +198,7 @@ export default function ComponentsPage() {
           </Demo>
           <Demo
             title="Peças das gavetas longas"
-            note="Usadas no novo pedido, no perfil do cliente e no produto. StepHeading numera as partes e vira um check quando a parte está pronta. ChoiceCards troca selects por cartões (com ícone) ou pílulas (horários, com contagem e aviso de lotado). SwitchField é uma configuração por linha. Kbd mostra o atalho ao lado da ação. Medidas em --c-step-marker-size, --c-choice-card-min-height e --c-kbd-height."
+            note="Usadas no novo pedido, no perfil do cliente e no produto. StepHeading numera as partes e vira um check quando a parte está pronta. ChoiceCards troca selects por cartões (com ícone) ou pílulas (horários, com contagem e aviso de lotado). SwitchField é uma configuração por linha. Kbd mostra o atalho ao lado da ação. Num formulário de saída de dinheiro, a classe tone-danger troca a cor da loja pelo vermelho forte (foco, cartão escolhido, chip marcado), como na Nova saída do Caixa. Medidas em --c-step-marker-size, --c-choice-card-min-height e --c-kbd-height."
           >
             <DrawerPartsDemo />
           </Demo>

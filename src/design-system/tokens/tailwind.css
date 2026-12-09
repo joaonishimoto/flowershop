@@ -320,6 +320,18 @@
 @utility z-toast {
   z-index: var(--s-z-toast);
 }
+/*
+ * Paints a form for money going out: inside it, what would be the shop's
+ * color (focus, selected choice, pressed chip) turns the strong red of an exit.
+ */
+@utility tone-danger {
+  --s-color-brand: var(--s-color-danger-solid);
+  --s-color-on-brand: var(--s-color-on-danger-solid);
+  --s-color-brand-text: var(--s-color-danger);
+  --s-color-brand-hover: color-mix(in oklab, var(--s-color-danger-solid) 86%, black);
+  --s-color-brand-subtle: var(--s-color-danger-subtle);
+  --s-color-focus-ring: var(--s-color-danger);
+}
 @utility focus-ring {
   outline: var(--c-focus-ring-width) solid transparent;
   outline-offset: var(--c-focus-ring-offset);
