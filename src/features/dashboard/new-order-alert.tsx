@@ -46,6 +46,9 @@ export function useNewOrderAlert(storeId: string, orders: readonly Order[], load
   useEffect(() => {
     const onStorage = (event: StorageEvent) => {
       if (event.key === ORDERS_KEY) void useOrdersStore.persist.rehydrate();
+      // An order marked as delivered on the courier's link, open in another tab, moves here too.
+      if (event.key === useDashboardStore.persist.getOptions().name)
+        void useDashboardStore.persist.rehydrate();
     };
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);

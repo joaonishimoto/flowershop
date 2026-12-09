@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Ban, Copy, MapPin, Pencil, Printer, Store, Truck } from "lucide-react";
+import { ArrowRight, Ban, Copy, Link2, MapPin, Pencil, Printer, Store, Truck } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 import {
@@ -21,6 +21,7 @@ import { WhatsAppIcon } from "@/design-system/components/icons";
 import { Select } from "@/design-system/components/select";
 import { SidePanel } from "@/design-system/components/side-panel";
 import { toast } from "@/design-system/components/toast";
+import { copyCourierLink, courierLink } from "@/features/courier/courier-link";
 import { OrderTimeline } from "@/features/orders/order-timeline";
 import { printSheet } from "@/features/print/print-host";
 import { cn } from "@/lib/cn";
@@ -28,6 +29,7 @@ import { formatLongDate, formatPrice, formatTime } from "@/lib/format";
 import { useMediaQuery, wideScreen } from "@/lib/use-media-query";
 import { useNow } from "@/lib/use-now";
 import { useShortcuts } from "@/lib/use-shortcuts";
+import { mapLink } from "@/lib/map-link";
 import { whatsappLink, whatsappNumber } from "@/lib/whatsapp";
 
 import { useDashboard } from "./dashboard-provider";
@@ -51,10 +53,13 @@ function Block({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-/** Opens the address in the phone's map app, or in the browser. */
-export function mapLink(order: Pick<Order, "address" | "neighborhood">, city: string): string {
-  const place = [order.address, order.neighborhood, city].filter(Boolean).join(", ");
-  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}`;
+/** What goes to the courier on WhatsApp: the stop in one line and the page to close it. */
+function courierMessage(order: Order, link: string): string {
+  return [
+    `Entrega Nº ${order.number}: ${order.recipientName}, ${order.deliveryWindow}`,
+    [order.address, order.neighborhood].filter(Boolean).join(", "),
+    `Quando entregar, marque aqui: ${link}`,
+  ].join("\n");
 }
 
 async function copy(text: string, done: string) {
@@ -140,15 +145,42 @@ function Body({ order }: { order: Order }) {
           </p>
         ) : null}
         {pickup ? null : (
-          <a
-            href={mapLink(order, store.city)}
-            target="_blank"
-            rel="noreferrer"
-            className={cn(buttonVariants({ variant: "secondary", size: "sm" }), "self-start")}
-          >
-            <MapPin aria-hidden />
-            Abrir no mapa
-          </a>
+          <div className="flex flex-wrap gap-2">
+            <a
+              href={mapLink(order, store.city)}
+              target="_blank"
+              rel="noreferrer"
+              className={buttonVariants({ variant: "secondary", size: "sm" })}
+            >
+              <MapPin aria-hidden />
+              Abrir no mapa
+            </a>
+            {order.cancelled ? null : (
+              <>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void copyCourierLink(store.slug, order)}
+                >
+                  <Link2 aria-hidden />
+                  Copiar link do entregador
+                </Button>
+                <a
+                  href={`https://wa.me/?text=${encodeURIComponent(courierMessage(order, courierLink(store.slug, order.id)))}`}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Enviar o link ao entregador pelo WhatsApp"
+                  title="Enviar ao entregador pelo WhatsApp"
+                  className={cn(
+                    buttonVariants({ variant: "secondary", size: "sm" }),
+                    "w-(--c-control-height-sm) px-0",
+                  )}
+                >
+                  <WhatsAppIcon aria-hidden />
+                </a>
+              </>
+            )}
+          </div>
         )}
       </section>
 

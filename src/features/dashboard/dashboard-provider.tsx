@@ -22,6 +22,7 @@ import { getDeliveryConfig, listAddOns } from "@/data/store-config";
 import type { StorefrontCategory } from "@/data/schemas/storefront";
 import { getStorefrontContent } from "@/data/storefront";
 import { useOrdersStore } from "@/features/orders/orders-store";
+import { writeOrderStatus } from "@/features/orders/write-order";
 import { useCartStore } from "@/features/storefront/cart-store";
 import { toIsoDay } from "@/lib/delivery-days";
 
@@ -144,14 +145,10 @@ export function DashboardProvider({ stores: listed, children }: ProviderProps) {
     setAttempt((value) => value + 1);
   }, []);
 
-  /* Orders placed on the storefront live in their own store, so the customer's
-     tracking page follows the change. Sample orders get an override instead. */
-  const setOrderStatus = useCallback((orderId: string, status: OrderStatus) => {
-    const placed = useOrdersStore.getState().orders.some((order) => order.id === orderId);
-    if (placed) useOrdersStore.getState().setStatus(orderId, status);
-    else useDashboardStore.getState().setOrderStatus(orderId, status);
-    useDashboardStore.getState().recordStep(orderId, status);
-  }, []);
+  const setOrderStatus = useCallback(
+    (orderId: string, status: OrderStatus) => writeOrderStatus(orderId, status),
+    [],
+  );
 
   const markOrderPaid = useCallback((orderId: string) => {
     const placed = useOrdersStore.getState().orders.some((order) => order.id === orderId);
