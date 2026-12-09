@@ -15,7 +15,7 @@ export const orderShortcuts: { group: string; keys: [string[], string][] }[] = [
     group: "Pedidos",
     keys: [
       [["N"], "Novo pedido"],
-      [["/"], "Buscar nesta lista"],
+      [["/"], "Buscar pedido, cliente ou produto"],
       [["J"], "Abrir o próximo pedido"],
       [["K"], "Abrir o pedido anterior"],
       [["A"], "Avançar a etapa do pedido aberto"],

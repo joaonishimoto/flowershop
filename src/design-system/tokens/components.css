@@ -114,6 +114,9 @@
   --c-hero-figure-size: clamp(var(--p-font-size-4xl), 6vw, var(--p-font-size-5xl));
   /* Round mark of a money line: arrow in, arrow out */
   --c-money-mark-size: calc(var(--p-space-unit) * 8);
+  /* Segmented: the chosen option is a raised tab on a sunken track, like Notion's and ClickUp's switches. */
+  --c-segmented-item-height: calc(var(--c-control-height-md) - var(--p-space-unit) * 1.5);
+  --c-segmented-item-padding-x: calc(var(--p-space-unit) * 3);
   --c-menu-min-width: calc(var(--p-space-unit) * 52);
   /* The menu's edge and dividers: one step lighter than the menu itself in the dark theme, where the usual border disappears on it. */
   --c-menu-line: light-dark(var(--s-color-border), var(--p-neutral-700));
