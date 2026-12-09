@@ -257,7 +257,7 @@ export default function ComponentsPage() {
         >
           <Demo
             title="Modal, gaveta, painel e menu"
-            note='A gaveta tem dois tamanhos (size="lg" usa --c-sheet-width-lg, para formulários como o novo pedido), uma faixa abaixo do título (toolbar) e o rodapé "recibo" (footerTone="receipt"), com fundo rebaixado e borda picotada (utilitário edge-perforated, --c-perforation-size), para totais.'
+            note='A gaveta tem dois tamanhos (size="lg" usa --c-sheet-width-lg, para formulários como o novo pedido), uma faixa abaixo do título (toolbar) e o rodapé "recibo" (footerTone="receipt"), com fundo rebaixado e borda picotada (utilitário edge-perforated, --c-perforation-size), para totais. No menu, todo item leva um ícone (em tom apagado) antes do texto, e o divisor e a borda usam --c-menu-line, que fica visível também no tema escuro.'
           >
             <OverlaysDemo />
           </Demo>

@@ -1,6 +1,15 @@
 "use client";
 
-import { ArrowRight, Ellipsis, Mail, Store, Truck } from "lucide-react";
+import {
+  ArrowRight,
+  CircleDollarSign,
+  Ellipsis,
+  Mail,
+  PanelRight,
+  Store,
+  Truck,
+  Undo2,
+} from "lucide-react";
 
 import { orderStatusLabel, orderStatuses, type Order } from "@/data/schemas/order";
 import {
@@ -60,7 +69,10 @@ export function OrderMenu({ order, onOpen }: OrderMenuProps) {
         <Ellipsis className="size-4" aria-hidden />
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuItem onSelect={() => onOpen(order)}>Abrir o pedido</DropdownMenuItem>
+        <DropdownMenuItem onSelect={() => onOpen(order)}>
+          <PanelRight aria-hidden />
+          Abrir o pedido
+        </DropdownMenuItem>
         {whatsapp ? (
           <DropdownMenuItem asChild>
             <a href={whatsapp} target="_blank" rel="noreferrer">
@@ -76,6 +88,7 @@ export function OrderMenu({ order, onOpen }: OrderMenuProps) {
               toast(`Pedido Nº ${order.number} marcado como pago`);
             }}
           >
+            <CircleDollarSign aria-hidden />
             Marcar como pago
           </DropdownMenuItem>
         ) : null}
@@ -83,6 +96,7 @@ export function OrderMenu({ order, onOpen }: OrderMenuProps) {
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={() => setOrderStatus(order.id, previous)}>
+              <Undo2 aria-hidden />
               Voltar para {orderStatusLabel[previous]}
             </DropdownMenuItem>
           </>
