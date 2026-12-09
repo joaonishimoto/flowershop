@@ -40,6 +40,7 @@ import {
   ColumnChartDemo,
   SegmentBarDemo,
   BarListDemo,
+  InsightCardDemo,
 } from "@/design-system/docs/demos";
 import { CommandPaletteDemo } from "@/design-system/docs/command-demo";
 import { NavSectionsDemo } from "@/design-system/docs/nav-demo";
@@ -623,6 +624,12 @@ export default function ComponentsPage() {
             note="BarList: nome em cima, valor na ponta e uma barra fina (--c-bar-list-height) proporcional ao maior. Cada linha pode levar uma foto ou ícone na frente (leading), como a foto do produto nos Mais vendidos do Início. Verde para o que vendeu, vermelho para onde foi o dinheiro."
           >
             <BarListDemo />
+          </Demo>
+          <Demo
+            title="Bloco de análise"
+            note="InsightCard: título pequeno, uma frase com a conclusão (o que o número quer dizer) e o gráfico logo abaixo. Usado em Análise, onde cada bloco responde a uma decisão: compra de flores, escala, entregadores, bairros, clientes."
+          >
+            <InsightCardDemo />
           </Demo>
         </Section>
       </div>

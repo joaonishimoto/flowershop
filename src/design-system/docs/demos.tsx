@@ -57,6 +57,7 @@ import {
 import { Field } from "@/design-system/components/field";
 import { FormSection } from "@/design-system/components/form-section";
 import { Input } from "@/design-system/components/input";
+import { InsightCard } from "@/design-system/components/insight-card";
 import { ItemPhoto } from "@/design-system/components/item-photo";
 import { Select } from "@/design-system/components/select";
 import { Switch } from "@/design-system/components/switch";
@@ -748,6 +749,41 @@ export function SegmentBarDemo() {
       <SegmentBar label="Recebido por forma de pagamento" slices={methods} format={brl} />
       <SliceLegend slices={methods} format={brl} />
       <SegmentBar label="O mesmo, fino" slices={methods} format={brl} thin />
+    </div>
+  );
+}
+
+export function InsightCardDemo() {
+  return (
+    <div className="grid max-w-content gap-3 sm:grid-cols-2">
+      <InsightCard
+        title="Pedidos por dia da semana"
+        insight="Sexta e sábado somam 35% dos pedidos."
+      >
+        <BarList
+          label="Pedidos por dia"
+          color="chart-2"
+          format={(value) => `${value} pedidos`}
+          rows={[
+            { label: "Sexta", value: 42 },
+            { label: "Sábado", value: 37 },
+            { label: "Quinta", value: 25 },
+          ]}
+          empty="Nenhum pedido."
+        />
+      </InsightCard>
+      <InsightCard title="Entregadores" insight="Carlos fez 55% das entregas.">
+        <BarList
+          label="Entregas por entregador"
+          color="chart-1"
+          format={(value) => `${value} entregas`}
+          rows={[
+            { label: "Carlos", value: 79 },
+            { label: "Renata", value: 35 },
+          ]}
+          empty="Nenhuma entrega."
+        />
+      </InsightCard>
     </div>
   );
 }
