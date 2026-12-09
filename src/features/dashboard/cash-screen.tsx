@@ -170,7 +170,12 @@ function QuickEntry({ storeId, preset, onDone }: QuickEntryProps) {
         </>
       }
     >
-      <form id="cash-entry-form" onSubmit={submit} noValidate className="flex flex-col gap-4">
+      <form
+        id="cash-entry-form"
+        onSubmit={submit}
+        noValidate
+        className={cn("flex flex-col gap-4", !incoming && "tone-danger")}
+      >
         <Field label="Valor" error={amountError}>
           {(field) => (
             <MoneyInput
