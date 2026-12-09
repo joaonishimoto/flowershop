@@ -316,7 +316,8 @@ export function BarList({
   empty,
 }: {
   label: string;
-  rows: readonly { label: string; value: number; detail?: string }[];
+  /** leading: a small photo or icon before the row, such as the product's photo. */
+  rows: readonly { label: string; value: number; detail?: string; leading?: ReactNode }[];
   color: ChartColor;
   format: (value: number) => string;
   empty: ReactNode;
@@ -326,22 +327,25 @@ export function BarList({
   return (
     <ol aria-label={label} className="flex flex-col gap-3">
       {rows.map((row) => (
-        <li key={row.label} className="flex flex-col gap-1.5">
-          <div className="flex items-baseline justify-between gap-3 text-body-sm">
-            <span className="min-w-0 truncate">
-              {row.label}
-              {row.detail ? <span className="text-text-muted"> · {row.detail}</span> : null}
-            </span>
-            <span className="font-semibold whitespace-nowrap tabular-nums">
-              {format(row.value)}
+        <li key={row.label} className="flex items-center gap-3">
+          {row.leading}
+          <div className="flex min-w-0 flex-1 flex-col gap-1.5">
+            <div className="flex items-baseline justify-between gap-3 text-body-sm">
+              <span className="min-w-0 truncate">
+                {row.label}
+                {row.detail ? <span className="text-text-muted"> · {row.detail}</span> : null}
+              </span>
+              <span className="font-semibold whitespace-nowrap tabular-nums">
+                {format(row.value)}
+              </span>
+            </div>
+            <span className="flex h-(--c-bar-list-height) overflow-hidden rounded-full bg-surface-sunken">
+              <span
+                className={cn("rounded-full", fill[color])}
+                style={{ width: `${top === 0 ? 0 : (row.value / top) * 100}%` }}
+              />
             </span>
           </div>
-          <span className="flex h-(--c-bar-list-height) overflow-hidden rounded-full bg-surface-sunken">
-            <span
-              className={cn("rounded-full", fill[color])}
-              style={{ width: `${top === 0 ? 0 : (row.value / top) * 100}%` }}
-            />
-          </span>
         </li>
       ))}
     </ol>

@@ -6,6 +6,7 @@ import Link from "next/link";
 import type { Order } from "@/data/schemas/order";
 import { Button, buttonVariants } from "@/design-system/components/button";
 import { BarList, ColumnChart } from "@/design-system/components/chart";
+import { ItemPhoto } from "@/design-system/components/item-photo";
 import { Progress } from "@/design-system/components/progress";
 import { CountCard } from "@/design-system/components/count-card";
 import { toast } from "@/design-system/components/toast";
@@ -32,6 +33,7 @@ import {
 } from "./metrics";
 import { countQueues, queueLabel, queues } from "./order-queue";
 import { Screen, Section } from "./screen";
+import { useItemPhoto } from "./use-item-photo";
 
 /** What asks for action, each count a door to the list already filtered. */
 function Queues({ orders, now, today }: { orders: Order[]; now: Date; today: string }) {
@@ -103,6 +105,7 @@ function Figure({ label, value, current, previous, than }: NumberProps) {
 function Week({ orders, today }: { orders: Order[]; today: string }) {
   const days = salesByDay(orders, today, 7);
   const top = topProductsOf(orders, today, 7);
+  const photoOf = useItemPhoto();
   return (
     <div className="grid gap-3 lg:grid-cols-5">
       <div className="rounded-lg border border-border bg-surface p-4 lg:col-span-3">
@@ -129,6 +132,7 @@ function Week({ orders, today }: { orders: Order[]; today: string }) {
             label: row.name,
             value: row.count,
             detail: formatPrice(row.total),
+            leading: <ItemPhoto image={photoOf(row.productId)} size="sm" />,
           }))}
           empty="Nenhuma venda nos últimos 7 dias."
         />
