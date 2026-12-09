@@ -458,7 +458,7 @@ export function CustomersScreen() {
             <div
               role="group"
               aria-label="Grupos de clientes"
-              className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+              className="-mx-4 scrollbar-none flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
             >
               <Chip pressed={segment === null} onClick={() => setSegment(null)}>
                 Todos ({all.length})

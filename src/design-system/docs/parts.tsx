@@ -114,7 +114,7 @@ export function TokenTable({ tokens }: { tokens: Token[] }) {
 /** Row of links to the sections of a documentation page. */
 export function SectionNav({ sections }: { sections: readonly { id: string; label: string }[] }) {
   return (
-    <nav aria-label="Seções" className="-mx-1 flex gap-1 overflow-x-auto px-1 py-1">
+    <nav aria-label="Seções" className="-mx-1 scrollbar-none flex gap-1 overflow-x-auto px-1 py-1">
       {sections.map((section) => (
         <a
           key={section.id}
