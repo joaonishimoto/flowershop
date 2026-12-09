@@ -23,7 +23,7 @@ export function DropdownMenuContent({
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "z-overlay min-w-(--c-menu-min-width) animate-pop-in rounded-md border border-border bg-surface-raised p-1 shadow-md",
+          "z-overlay min-w-(--c-menu-min-width) animate-pop-in rounded-lg border border-(--c-menu-line) bg-surface-raised p-1 shadow-lg",
           className,
         )}
         {...props}
@@ -38,9 +38,9 @@ export function DropdownMenuItem({ className, tone = "default", ...props }: Item
   return (
     <MenuPrimitive.Item
       className={cn(
-        "flex cursor-default items-center gap-2 rounded-sm px-2.5 py-2 text-body-sm outline-none select-none",
-        "data-disabled:opacity-50 data-highlighted:bg-surface-sunken [&_svg]:size-4",
-        tone === "danger" ? "text-danger" : "text-text",
+        "flex cursor-default items-center gap-2.5 rounded-md px-2 py-1.5 text-body-sm outline-none select-none",
+        "data-disabled:opacity-50 data-highlighted:bg-surface-sunken [&_svg]:size-4 [&_svg]:shrink-0",
+        tone === "danger" ? "text-danger" : "text-text [&_svg]:text-text-muted",
         className,
       )}
       {...props}
@@ -49,5 +49,5 @@ export function DropdownMenuItem({ className, tone = "default", ...props }: Item
 }
 
 export function DropdownMenuSeparator() {
-  return <MenuPrimitive.Separator className="my-1 h-px bg-border" />;
+  return <MenuPrimitive.Separator className="-mx-1 my-1 h-px bg-(--c-menu-line)" />;
 }

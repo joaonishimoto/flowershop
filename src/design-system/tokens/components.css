@@ -114,7 +114,9 @@
   --c-hero-figure-size: clamp(var(--p-font-size-4xl), 6vw, var(--p-font-size-5xl));
   /* Round mark of a money line: arrow in, arrow out */
   --c-money-mark-size: calc(var(--p-space-unit) * 8);
-  --c-menu-min-width: calc(var(--p-space-unit) * 44);
+  --c-menu-min-width: calc(var(--p-space-unit) * 52);
+  /* The menu's edge and dividers: one step lighter than the menu itself in the dark theme, where the usual border disappears on it. */
+  --c-menu-line: light-dark(var(--s-color-border), var(--p-neutral-700));
   --c-textarea-min-height: calc(var(--p-space-unit) * 24);
   --c-day-chip-width: calc(var(--p-space-unit) * 16);
   --c-order-card-width: calc(var(--p-space-unit) * 76);
