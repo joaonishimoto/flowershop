@@ -119,7 +119,7 @@ export function SectionNav({ sections }: { sections: readonly { id: string; labe
         <a
           key={section.id}
           href={`#${section.id}`}
-          className="rounded-full border border-border px-3 py-1 text-body-sm whitespace-nowrap text-text-muted focus-ring transition-colors duration-fast hover:bg-surface-sunken hover:text-text"
+          className="rounded-pill border border-border px-3 py-1 text-body-sm whitespace-nowrap text-text-muted focus-ring transition-colors duration-fast hover:bg-surface-sunken hover:text-text"
         >
           {section.label}
         </a>

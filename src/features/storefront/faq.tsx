@@ -50,7 +50,7 @@ function FloristCard() {
           className="object-cover"
         />
         {status ? (
-          <p className="absolute bottom-3 left-3 flex items-center gap-2 rounded-full bg-surface px-3 py-1 text-caption font-semibold shadow-md">
+          <p className="absolute bottom-3 left-3 flex items-center gap-2 rounded-pill bg-surface px-3 py-1 text-caption font-semibold shadow-md">
             <span
               aria-hidden
               className={cn(
@@ -197,7 +197,7 @@ function FloristFaq() {
               <Tabs.Trigger
                 key={topic.id}
                 value={topic.id}
-                className="h-(--c-chip-height) rounded-full border border-border bg-surface px-4 text-body-sm font-medium whitespace-nowrap focus-ring transition-colors duration-base hover:border-border-strong data-[state=active]:border-brand data-[state=active]:bg-brand data-[state=active]:text-on-brand"
+                className="h-(--c-chip-height) rounded-pill border border-border bg-surface px-4 text-body-sm font-medium whitespace-nowrap focus-ring transition-colors duration-base hover:border-border-strong data-[state=active]:border-brand data-[state=active]:bg-brand data-[state=active]:text-on-brand"
               >
                 {topic.label}
               </Tabs.Trigger>

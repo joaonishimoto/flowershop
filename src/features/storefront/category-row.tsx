@@ -41,7 +41,7 @@ function CategoryButton({
       <span
         className={cn(
           "relative mb-2.5 block aspect-square w-full overflow-hidden border-2 border-transparent bg-surface-sunken ring-2 ring-transparent transition-[translate,box-shadow] duration-slow ease-soft group-hover:-translate-y-1 group-aria-pressed:ring-accent-text",
-          tiles ? "rounded-md" : "max-w-24 rounded-full",
+          tiles ? "rounded-md" : "max-w-24 rounded-pill",
         )}
       >
         <Image

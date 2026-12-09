@@ -109,7 +109,7 @@ export function DialogContent({
               <span
                 aria-hidden
                 className={cn(
-                  "flex size-(--c-dialog-icon-size) shrink-0 items-center justify-center rounded-full [&_svg]:size-5",
+                  "flex size-(--c-dialog-icon-size) shrink-0 items-center justify-center rounded-pill [&_svg]:size-5",
                   toneClassName[tone].icon,
                 )}
               >
@@ -224,7 +224,7 @@ export function PanelContent({ title, className, children, ...props }: PanelCont
           {children}
           <DialogPrimitive.Close
             aria-label="Fechar"
-            className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full bg-surface text-text shadow-md focus-ring transition-colors duration-fast hover:bg-surface-sunken"
+            className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-pill bg-surface text-text shadow-md focus-ring transition-colors duration-fast hover:bg-surface-sunken"
           >
             <X className="size-5" aria-hidden />
           </DialogPrimitive.Close>

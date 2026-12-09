@@ -105,7 +105,7 @@ function SectionChoice({ store, section }: { store: Store; section: SiteSection 
               <span className="flex flex-col gap-0.5 p-3">
                 <span className="flex items-center justify-between gap-2 font-semibold">
                   {option.name}
-                  <span className="hidden shrink-0 rounded-full bg-brand px-2 py-0.5 text-caption text-on-brand group-data-[state=checked]:block">
+                  <span className="hidden shrink-0 rounded-pill bg-brand px-2 py-0.5 text-caption text-on-brand group-data-[state=checked]:block">
                     Em uso
                   </span>
                 </span>

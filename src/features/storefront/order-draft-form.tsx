@@ -30,7 +30,7 @@ function Block({
   return (
     <fieldset className="flex min-w-0 flex-col gap-4 border-t border-border pt-6">
       <legend className="float-left flex w-full items-center gap-3 font-heading text-heading">
-        <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand font-sans text-body-sm font-semibold text-on-brand">
+        <span className="flex size-7 shrink-0 items-center justify-center rounded-pill bg-brand font-sans text-body-sm font-semibold text-on-brand">
           {number}
         </span>
         {title}
@@ -219,7 +219,7 @@ export function OrderDraftForm() {
                 key={suggestion.label}
                 type="button"
                 onClick={() => save({ cardText: suggestion.text })}
-                className="shrink-0 rounded-full border border-border bg-surface px-3 py-1 text-body-sm text-text-muted focus-ring transition-colors duration-base hover:border-border-strong hover:text-text"
+                className="shrink-0 rounded-pill border border-border bg-surface px-3 py-1 text-body-sm text-text-muted focus-ring transition-colors duration-base hover:border-border-strong hover:text-text"
               >
                 {suggestion.label}
               </button>

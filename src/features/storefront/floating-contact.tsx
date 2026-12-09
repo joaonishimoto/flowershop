@@ -57,7 +57,7 @@ export function FloatingContact() {
             type="button"
             onClick={dismiss}
             aria-label="Fechar recado"
-            className="absolute top-1.5 right-1.5 flex size-8 items-center justify-center rounded-full text-text-muted focus-ring hover:bg-surface-sunken"
+            className="absolute top-1.5 right-1.5 flex size-8 items-center justify-center rounded-pill text-text-muted focus-ring hover:bg-surface-sunken"
           >
             <X className="size-4" aria-hidden />
           </button>
@@ -68,7 +68,7 @@ export function FloatingContact() {
         target="_blank"
         rel="noopener"
         onClick={dismiss}
-        className="group pointer-events-auto flex items-center gap-3 rounded-full bg-surface-raised py-1.5 pr-1.5 pl-5 shadow-lg focus-ring transition-transform duration-base ease-soft hover:-translate-y-0.5"
+        className="group pointer-events-auto flex items-center gap-3 rounded-pill bg-surface-raised py-1.5 pr-1.5 pl-5 shadow-lg focus-ring transition-transform duration-base ease-soft hover:-translate-y-0.5"
       >
         <span className="flex flex-col text-body-sm">
           <strong className="font-semibold">Fale com a florista</strong>
@@ -82,7 +82,7 @@ export function FloatingContact() {
           <span className="relative block size-full overflow-hidden rounded-full">
             <Image src={florist.avatar.src} alt="" fill sizes="48px" className="object-cover" />
           </span>
-          <span className="absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-full bg-whatsapp text-on-whatsapp ring-2 ring-surface-raised">
+          <span className="absolute -right-0.5 -bottom-0.5 flex size-5 items-center justify-center rounded-pill bg-whatsapp text-on-whatsapp ring-2 ring-surface-raised">
             <WhatsAppIcon className="size-3" />
           </span>
         </span>
@@ -113,7 +113,7 @@ export function MobileBar() {
         target="_blank"
         rel="noopener"
         aria-label="Falar no WhatsApp"
-        className="flex size-12 shrink-0 items-center justify-center rounded-full bg-whatsapp text-on-whatsapp shadow-lg focus-ring"
+        className="flex size-12 shrink-0 items-center justify-center rounded-pill bg-whatsapp text-on-whatsapp shadow-lg focus-ring"
       >
         <WhatsAppIcon className="size-6" />
       </a>
@@ -121,12 +121,12 @@ export function MobileBar() {
         <button
           type="button"
           onClick={() => setCartOpen(true)}
-          className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-brand px-5 text-body-sm font-semibold text-on-brand shadow-lg focus-ring"
+          className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-pill bg-brand px-5 text-body-sm font-semibold text-on-brand shadow-lg focus-ring"
         >
           <span
             key={count}
             aria-hidden
-            className="flex h-6 min-w-6 animate-pop items-center justify-center rounded-full bg-accent-solid px-1.5 text-caption font-bold text-on-accent-solid"
+            className="flex h-6 min-w-6 animate-pop items-center justify-center rounded-pill bg-accent-solid px-1.5 text-caption font-bold text-on-accent-solid"
           >
             {count}
           </span>
@@ -138,7 +138,7 @@ export function MobileBar() {
         <button
           type="button"
           onClick={() => setQuizOpen(true)}
-          className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full bg-brand px-5 text-body-sm font-semibold text-on-brand shadow-lg focus-ring"
+          className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-pill bg-brand px-5 text-body-sm font-semibold text-on-brand shadow-lg focus-ring"
         >
           <PetalsIcon className="size-4" />
           Me ajude a escolher

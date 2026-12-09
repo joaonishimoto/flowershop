@@ -52,7 +52,7 @@ export function CardMessageField({
             key={suggestion}
             type="button"
             onClick={() => onChange({ ...value, text: suggestion })}
-            className="rounded-full border border-border-strong px-3 py-1 text-body-sm focus-ring transition-colors duration-fast hover:bg-surface-sunken"
+            className="rounded-pill border border-border-strong px-3 py-1 text-body-sm focus-ring transition-colors duration-fast hover:bg-surface-sunken"
           >
             {suggestion}
           </button>

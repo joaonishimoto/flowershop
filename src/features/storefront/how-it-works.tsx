@@ -83,7 +83,7 @@ function StepVisual({
       ) : null}
       <span
         aria-hidden
-        className="absolute top-3 left-3 flex size-8 items-center justify-center rounded-full bg-surface-raised font-heading text-subheading shadow-md"
+        className="absolute top-3 left-3 flex size-8 items-center justify-center rounded-pill bg-surface-raised font-heading text-subheading shadow-md"
       >
         {number}
       </span>
@@ -166,7 +166,7 @@ function TimelineSteps({ content }: Props) {
         <li key={step.title}>
           <Reveal className="flex flex-col gap-3">
             <div aria-hidden className="flex items-center gap-2">
-              <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-accent-solid font-heading text-subheading font-semibold text-on-accent-solid">
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-pill bg-accent-solid font-heading text-subheading font-semibold text-on-accent-solid">
                 {index + 1}
               </span>
               <span className="flex-1 border-t-2 border-dashed border-border-strong" />

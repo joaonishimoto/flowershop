@@ -67,7 +67,7 @@ export function QuizTeaser() {
       <button
         type="button"
         onClick={() => setQuizOpen(true)}
-        className="relative flex h-(--c-control-height-lg) shrink-0 items-center justify-center rounded-full bg-surface px-5 text-body-sm font-semibold whitespace-nowrap text-accent-text shadow-md focus-ring transition-colors duration-base after:pointer-events-none after:absolute after:-inset-1 after:animate-ring after:rounded-full after:border-2 after:border-surface/60 hover:bg-bg motion-reduce:after:hidden"
+        className="relative flex h-(--c-control-height-lg) shrink-0 items-center justify-center rounded-pill bg-surface px-5 text-body-sm font-semibold whitespace-nowrap text-accent-text shadow-md focus-ring transition-colors duration-base after:pointer-events-none after:absolute after:-inset-1 after:animate-ring after:rounded-pill after:border-2 after:border-surface/60 hover:bg-bg motion-reduce:after:hidden"
       >
         {action}
       </button>

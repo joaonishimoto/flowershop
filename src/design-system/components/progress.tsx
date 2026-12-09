@@ -18,11 +18,11 @@ export function Progress({ value, max, label, className }: ProgressProps) {
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={value}
-      className={cn("h-1.5 w-full overflow-hidden rounded-full bg-surface-sunken", className)}
+      className={cn("h-1.5 w-full overflow-hidden rounded-pill bg-surface-sunken", className)}
     >
       <div
         className={cn(
-          "h-full rounded-full transition-all duration-slow",
+          "h-full rounded-pill transition-all duration-slow",
           percent === 100 ? "bg-success" : "bg-brand",
         )}
         style={{ width: `${percent}%` }}

@@ -11,7 +11,7 @@
   --c-button-radius: var(--theme-button-radius);
   --c-button-font-weight: 600;
 
-  --c-badge-radius: var(--s-radius-full);
+  --c-badge-radius: var(--s-radius-pill);
 
   --c-card-radius: var(--s-radius-lg);
   --c-card-padding: calc(var(--p-space-unit) * 5);
@@ -103,7 +103,7 @@
   /* Charts: thin columns that never fill their slot, 4px rounded tips, 2px gaps */
   --c-chart-height: calc(var(--p-space-unit) * 48);
   --c-chart-bar-max: calc(var(--p-space-unit) * 6);
-  --c-chart-bar-radius: var(--p-radius-sm);
+  --c-chart-bar-radius: var(--s-radius-sm);
   --c-chart-gap: var(--p-border-2);
   /* Track of a horizontal bar in a ranked list */
   --c-bar-list-height: calc(var(--p-space-unit) * 2);

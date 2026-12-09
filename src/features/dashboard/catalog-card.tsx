@@ -15,7 +15,7 @@ export type CardStatus = { tone: "on" | "off"; label: string };
 
 /** Round button over the photo, for the card's quick actions. */
 export const cardActionClass =
-  "flex size-(--c-catalog-action-size) items-center justify-center rounded-full bg-surface text-text-muted shadow-sm focus-ring transition-[color,background-color,opacity,scale] duration-base ease-soft hover:scale-110 hover:text-text motion-reduce:transition-none";
+  "flex size-(--c-catalog-action-size) items-center justify-center rounded-pill bg-surface text-text-muted shadow-sm focus-ring transition-[color,background-color,opacity,scale] duration-base ease-soft hover:scale-110 hover:text-text motion-reduce:transition-none";
 
 /** With a mouse, a quick action shows only while the card is pointed at or focused. */
 export const hiddenUntilHover =
@@ -95,7 +95,7 @@ export function CatalogCard({
           className="pointer-events-none absolute inset-x-0 bottom-0 flex translate-y-2 justify-center bg-linear-to-t from-overlay to-transparent pt-10 pb-3 opacity-0 transition-[opacity,translate] duration-slow ease-soft group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
           aria-hidden
         >
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-surface px-3 py-1 text-caption font-semibold text-text shadow-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-pill bg-surface px-3 py-1 text-caption font-semibold text-text shadow-sm">
             <Pencil className="size-3.5" />
             Editar
           </span>
@@ -109,7 +109,7 @@ export function CatalogCard({
           {status ? (
             <span
               className={cn(
-                "pointer-events-none inline-flex items-center gap-1.5 rounded-full bg-surface px-2 py-0.5 text-caption font-semibold shadow-sm",
+                "pointer-events-none inline-flex items-center gap-1.5 rounded-pill bg-surface px-2 py-0.5 text-caption font-semibold shadow-sm",
                 off ? "text-accent-text" : "text-text",
               )}
             >
@@ -172,7 +172,7 @@ export function NewCard({ label, onClick }: { label: string; onClick: () => void
         onClick={onClick}
         className="flex size-full flex-col items-center justify-center gap-2 rounded-md border-2 border-dashed border-border-strong text-body-sm font-semibold text-text-muted focus-ring transition-colors duration-base hover:border-brand hover:bg-brand-subtle hover:text-brand-text [&>span]:transition-transform [&>span]:duration-slow [&>span]:ease-soft hover:[&>span]:scale-110 hover:[&>span]:rotate-90 motion-reduce:[&>span]:transition-none"
       >
-        <span className="flex size-10 items-center justify-center rounded-full bg-brand-subtle text-brand-text">
+        <span className="flex size-10 items-center justify-center rounded-pill bg-brand-subtle text-brand-text">
           <Plus className="size-5" aria-hidden />
         </span>
         {label}

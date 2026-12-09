@@ -210,7 +210,7 @@ function GroupHeading({
     <h3 className="sticky top-0 z-sticky flex items-center gap-2 border-y border-border bg-surface-sunken px-3 py-2">
       <Icon className="size-4 shrink-0 text-brand-text" aria-hidden />
       <span className="text-body font-semibold text-text tabular-nums">{title}</span>
-      <span className="ml-auto rounded-full bg-surface px-2 py-0.5 text-caption font-medium text-text-muted">
+      <span className="ml-auto rounded-pill bg-surface px-2 py-0.5 text-caption font-medium text-text-muted">
         {count}
       </span>
     </h3>
@@ -254,7 +254,7 @@ function StopRow({
       >
         <span
           className={cn(
-            "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full text-caption font-bold",
+            "mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-pill text-caption font-bold",
             pickup
               ? "bg-brand-subtle text-brand-text"
               : done

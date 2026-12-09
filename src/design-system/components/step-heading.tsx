@@ -20,7 +20,7 @@ export function StepHeading({ step, title, done = false, aside, id }: StepHeadin
       <span
         aria-hidden
         className={cn(
-          "flex size-(--c-step-marker-size) shrink-0 items-center justify-center rounded-full text-caption font-bold tabular-nums transition-colors duration-base",
+          "flex size-(--c-step-marker-size) shrink-0 items-center justify-center rounded-pill text-caption font-bold tabular-nums transition-colors duration-base",
           done ? "bg-brand text-on-brand" : "bg-brand-subtle text-brand-text",
         )}
       >

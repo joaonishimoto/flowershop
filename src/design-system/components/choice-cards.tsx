@@ -57,7 +57,7 @@ export function ChoiceCards<Value extends string>({
             "data-[state=checked]:border-brand data-[state=checked]:bg-brand-subtle data-[state=checked]:shadow-sm",
             layout === "cards"
               ? "min-h-(--c-choice-card-min-height) rounded-md px-3 py-2.5"
-              : "h-(--c-chip-height) rounded-full px-3.5",
+              : "h-(--c-chip-height) rounded-pill px-3.5",
             option.warn && "border-warning",
           )}
         >

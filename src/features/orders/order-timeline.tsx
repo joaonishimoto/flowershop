@@ -33,7 +33,7 @@ export function OrderTimeline({ status, times = {} }: OrderTimelineProps) {
             <div className="flex flex-col items-center">
               <span
                 className={cn(
-                  "flex size-6 shrink-0 items-center justify-center rounded-full border-2",
+                  "flex size-6 shrink-0 items-center justify-center rounded-pill border-2",
                   done && "border-brand bg-brand text-on-brand",
                   current && "border-brand bg-surface",
                   !done && !current && "border-border-strong bg-surface",

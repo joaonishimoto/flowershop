@@ -16,14 +16,14 @@ export function Switch({ label, className, ...props }: SwitchProps) {
     <SwitchPrimitive.Root
       aria-label={label}
       className={cn(
-        "inline-flex h-6 w-10 shrink-0 items-center rounded-full border border-border-strong bg-surface-sunken p-0.5 focus-ring transition-colors duration-fast",
+        "inline-flex h-6 w-10 shrink-0 items-center rounded-pill border border-border-strong bg-surface-sunken p-0.5 focus-ring transition-colors duration-fast",
         "data-[state=checked]:border-brand data-[state=checked]:bg-brand",
         "disabled:cursor-not-allowed disabled:opacity-50",
         className,
       )}
       {...props}
     >
-      <SwitchPrimitive.Thumb className="size-4 rounded-full bg-text-muted transition-transform duration-fast data-[state=checked]:translate-x-4 data-[state=checked]:bg-on-brand" />
+      <SwitchPrimitive.Thumb className="size-4 rounded-pill bg-text-muted transition-transform duration-fast data-[state=checked]:translate-x-4 data-[state=checked]:bg-on-brand" />
     </SwitchPrimitive.Root>
   );
 }

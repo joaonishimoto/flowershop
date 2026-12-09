@@ -34,7 +34,7 @@ function Progress({ step }: { step: number }) {
         <span
           key={question.key}
           className={cn(
-            "h-1 flex-1 rounded-full transition-colors duration-slow",
+            "h-1 flex-1 rounded-pill transition-colors duration-slow",
             index <= step ? "bg-accent-text" : "bg-border",
           )}
         />
@@ -64,7 +64,7 @@ function SuggestionCard({ suggestion, best }: { suggestion: Suggestion; best: bo
       )}
     >
       {best ? (
-        <span className="absolute -top-2.5 left-3 rounded-full bg-accent-solid px-2.5 py-0.5 text-caption font-semibold text-on-accent-solid">
+        <span className="absolute -top-2.5 left-3 rounded-pill bg-accent-solid px-2.5 py-0.5 text-caption font-semibold text-on-accent-solid">
           Melhor escolha
         </span>
       ) : null}
@@ -158,7 +158,7 @@ function Results({ answers, onRestart }: { answers: QuizAnswers; onRestart: () =
         {quizQuestions.map((question) => (
           <li
             key={question.key}
-            className="rounded-full bg-surface-sunken px-2.5 py-1 text-caption text-text-muted"
+            className="rounded-pill bg-surface-sunken px-2.5 py-1 text-caption text-text-muted"
           >
             {answerLabel(question.key, answers[question.key])}
           </li>

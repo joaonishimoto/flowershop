@@ -31,7 +31,7 @@ export function Chip({
       type={type}
       aria-pressed={pressed}
       className={cn(
-        "inline-flex h-(--c-chip-height) shrink-0 cursor-pointer items-center gap-(--c-chip-gap) rounded-full border px-(--c-chip-padding-x) text-body-sm font-medium whitespace-nowrap focus-ring transition-[background-color,border-color,color] duration-base select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-(--c-chip-icon) [&_svg]:shrink-0",
+        "inline-flex h-(--c-chip-height) shrink-0 cursor-pointer items-center gap-(--c-chip-gap) rounded-pill border px-(--c-chip-padding-x) text-body-sm font-medium whitespace-nowrap focus-ring transition-[background-color,border-color,color] duration-base select-none disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-(--c-chip-icon) [&_svg]:shrink-0",
         tone === "accent"
           ? "border-accent-solid bg-accent-solid font-semibold text-on-accent-solid hover:opacity-90"
           : "border-(--c-chip-border) bg-transparent text-text hover:border-border-strong hover:bg-(--c-chip-hover) aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-on-brand aria-pressed:hover:border-brand-hover aria-pressed:hover:bg-brand-hover",
