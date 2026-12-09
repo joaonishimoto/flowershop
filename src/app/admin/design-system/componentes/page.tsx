@@ -620,7 +620,7 @@ export default function ComponentsPage() {
           </Demo>
           <Demo
             title="Ranking"
-            note="BarList: nome em cima, valor na ponta e uma barra fina (--c-bar-list-height) proporcional ao maior. Verde para o que vendeu, vermelho para onde foi o dinheiro."
+            note="BarList: nome em cima, valor na ponta e uma barra fina (--c-bar-list-height) proporcional ao maior. Cada linha pode levar uma foto ou ícone na frente (leading), como a foto do produto nos Mais vendidos do Início. Verde para o que vendeu, vermelho para onde foi o dinheiro."
           >
             <BarListDemo />
           </Demo>
