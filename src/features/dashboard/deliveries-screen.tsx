@@ -3,6 +3,7 @@
 import {
   Check,
   Clock,
+  Link2,
   List,
   Map as MapIcon,
   MapPin,
@@ -19,8 +20,10 @@ import { EmptyState } from "@/design-system/components/empty-state";
 import { WhatsAppIcon } from "@/design-system/components/icons";
 import { Input } from "@/design-system/components/input";
 import { Segmented } from "@/design-system/components/segmented";
+import { copyCourierLink, courierLink } from "@/features/courier/courier-link";
 import { cn } from "@/lib/cn";
 import { formatCount, formatLongDate } from "@/lib/format";
+import { mapLink } from "@/lib/map-link";
 
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
@@ -29,7 +32,6 @@ import { DayToggle, type WhichDay } from "./day-toggle";
 import { advanceLabelFor, shiftDay } from "./metrics";
 import { useAdvanceOrder } from "./order-actions";
 import { useOrderWhatsApp } from "./order-card";
-import { mapLink } from "./order-detail";
 import { Screen, Section } from "./screen";
 import { StatusBadge } from "./status-badge";
 
@@ -38,7 +40,13 @@ const PICKUPS = "Retiradas na loja";
 const areaOf = (order: Order) => (isPickup(order) ? PICKUPS : order.neighborhood);
 
 /** The day's deliveries as plain text, for the driver's WhatsApp. */
-export function driverList(orders: Order[], day: string, windows: string[]): string {
+export function driverList(
+  orders: Order[],
+  day: string,
+  windows: string[],
+  /** The courier's page of each stop, where they mark it as delivered. */
+  linkFor?: (order: Order) => string,
+): string {
   const stops = orders.filter((order) => !isPickup(order) && order.status !== "delivered");
   const blocks = windows.flatMap((window) => {
     const inWindow = stops.filter((order) => order.deliveryWindow === window);
@@ -51,6 +59,7 @@ export function driverList(orders: Order[], day: string, windows: string[]): str
           `   ${[order.address, order.neighborhood].filter(Boolean).join(", ")}`,
           order.recipientPhone ? `   Tel.: ${order.recipientPhone}` : null,
           order.courier ? `   Entregador: ${order.courier}` : null,
+          linkFor ? `   Marcar entregue: ${linkFor(order)}` : null,
         ]
           .filter(Boolean)
           .join("\n"),
@@ -65,9 +74,9 @@ const iconLinkClassName = cn(
   "w-(--c-control-height-md) px-0",
 );
 
-type RowProps = { order: Order; city: string; couriersId: string };
+type RowProps = { order: Order; city: string; slug: string; couriersId: string };
 
-function DeliveryRow({ order, city, couriersId }: RowProps) {
+function DeliveryRow({ order, city, slug, couriersId }: RowProps) {
   const patchOrder = useDashboardStore((state) => state.patchOrder);
   const advance = useAdvanceOrder();
   const whatsapp = useOrderWhatsApp(order);
@@ -110,6 +119,17 @@ function DeliveryRow({ order, city, couriersId }: RowProps) {
               <Phone aria-hidden />
             </a>
           ) : null}
+          {pickup ? null : (
+            <button
+              type="button"
+              onClick={() => void copyCourierLink(slug, order)}
+              aria-label={`Copiar o link do entregador do pedido ${order.number}`}
+              title="Copiar o link do entregador"
+              className={iconLinkClassName}
+            >
+              <Link2 aria-hidden />
+            </button>
+          )}
           {whatsapp ? (
             <a
               href={whatsapp}
@@ -342,7 +362,7 @@ export function DeliveriesScreen() {
         <div className="flex flex-wrap items-center gap-2">
           {toDrive.length > 0 ? (
             <a
-              href={`https://wa.me/?text=${encodeURIComponent(driverList(ofDay, day, windows))}`}
+              href={`https://wa.me/?text=${encodeURIComponent(driverList(ofDay, day, windows, (order) => courierLink(store.slug, order.id)))}`}
               target="_blank"
               rel="noreferrer"
               className={buttonVariants({ variant: "secondary", size: "sm" })}
@@ -498,6 +518,7 @@ export function DeliveriesScreen() {
                                   key={order.id}
                                   order={order}
                                   city={store.city}
+                                  slug={store.slug}
                                   couriersId={couriersId}
                                 />
                               ))}

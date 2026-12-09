@@ -199,6 +199,18 @@ describe("driver list", () => {
   });
 });
 
+describe("driver list with the courier's link", () => {
+  it("adds the page where each stop is marked as delivered", () => {
+    const text = driverList(
+      [order({ id: "o1", number: 7, recipientName: "Bia", address: "Rua A, 1" })],
+      "2027-05-09",
+      ["8h às 12h"],
+      (item) => `https://loja.test/entrega/amaryllis/${item.id}`,
+    );
+    expect(text).toContain("   Marcar entregue: https://loja.test/entrega/amaryllis/o1");
+  });
+});
+
 describe("next step", () => {
   it("skips the road for an order collected at the shop", () => {
     expect(nextStepFor({ status: "ready", fulfillment: "pickup" })).toBe("delivered");

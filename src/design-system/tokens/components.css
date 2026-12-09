@@ -172,6 +172,10 @@
   --c-map-height: calc(var(--p-space-unit) * 72);
   --c-map-height-lg: calc(var(--p-space-unit) * 96);
   --c-map-pin-size: calc(var(--p-space-unit) * 9);
+  /* Courier's link (/entrega): a phone-width column, and the room kept under it for the
+     fixed bar with "Quem recebeu" and the two buttons, so the last block is never covered. */
+  --c-courier-width: calc(var(--p-space-unit) * 120);
+  --c-courier-bar-space: calc(var(--p-space-unit) * 60);
   /* Entregas, map view: the list of stops beside the map, and the map's height. */
   --c-deliveries-list-width: calc(var(--p-space-unit) * 96);
   --c-deliveries-map-height: max(

@@ -22,4 +22,6 @@ export const routes = {
   cart: (slug: string) => `/loja/${slug}/cesta`,
   checkout: (slug: string) => `/loja/${slug}/checkout`,
   order: (slug: string, orderId: string) => `/loja/${slug}/pedido/${orderId}`,
+  /** The courier's page for one delivery: opens without signing in. */
+  courier: (slug: string, orderId: string) => `/entrega/${slug}/${orderId}`,
 } as const;
