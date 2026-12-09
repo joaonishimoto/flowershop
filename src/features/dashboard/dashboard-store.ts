@@ -127,6 +127,9 @@ type DashboardState = {
   storeEdits: Record<string, StoreEdit>;
   /** Plays a short sound when an order comes in. */
   newOrderSound: boolean;
+  /** The last filters and view each shop used in Pedidos, as they appear in the address. */
+  ordersPrefs: Record<string, string>;
+  saveOrdersPrefs: (storeId: string, search: string) => void;
   /** First steps a new store has taken that leave no other trace, by store id. */
   firstSteps: Record<string, FirstSteps>;
   /** The store's own wording of the ready-made WhatsApp messages, by store id. */
@@ -194,6 +197,9 @@ export const useDashboardStore = create<DashboardState>()(
       showcaseEdits: {},
       storeEdits: {},
       newOrderSound: false,
+      ordersPrefs: {},
+      saveOrdersPrefs: (storeId, search) =>
+        set((state) => ({ ordersPrefs: { ...state.ordersPrefs, [storeId]: search } })),
       firstSteps: {},
       messageTemplates: {},
       saveMessageTemplate: (storeId, key, text) =>

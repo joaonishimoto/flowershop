@@ -2,7 +2,7 @@
 
 import { Inbox, Plus, Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import type { Order } from "@/data/schemas/order";
 import { Button } from "@/design-system/components/button";
@@ -14,6 +14,7 @@ import { formatPrice } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 
 import { useDashboard } from "./dashboard-provider";
+import { useDashboardStore } from "./dashboard-store";
 import { NewOrderForm, type OrderStart } from "./new-order-form";
 import { OrderDetail } from "./order-detail";
 import {
@@ -46,7 +47,9 @@ const isOrdersView = (value: string | null): value is OrdersView =>
   ordersViews.includes(value as OrdersView);
 
 export function OrdersScreen() {
-  const { orders, cancelledOrders, today } = useDashboard();
+  const { orders, cancelledOrders, today, store } = useDashboard();
+  const savedPrefs = useDashboardStore((state) => state.ordersPrefs[store.id]);
+  const savePrefs = useDashboardStore((state) => state.saveOrdersPrefs);
   const now = useNow();
   const router = useRouter();
   const pathname = usePathname();
@@ -62,11 +65,25 @@ export function OrdersScreen() {
   const ver = params.get("ver");
   const view = isOrdersView(ver) ? ver : "kanban";
 
+  // Coming back to Pedidos with a clean address brings back the shop's last filters and view.
+  const bare = params.size === 0;
+  useEffect(() => {
+    if (bare && savedPrefs) router.replace(`${pathname}?${savedPrefs}`, { scroll: false });
+  }, [bare, savedPrefs, pathname, router]);
+
   const setParam = (name: string, value: string | null) => {
     const next = new URLSearchParams(params);
     if (value === null || value === "") next.delete(name);
     else next.set(name, value);
     const search = next.toString();
+    if (name === "filtro" || name === "ver") {
+      const kept = new URLSearchParams();
+      for (const key of ["filtro", "ver"]) {
+        const value = next.get(key);
+        if (value) kept.set(key, value);
+      }
+      savePrefs(store.id, kept.toString());
+    }
     router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
   };
   const show = (order: Order) => setParam("pedido", order.id);
@@ -105,6 +122,7 @@ export function OrdersScreen() {
             variant="secondary"
             onClick={() => {
               setQuery("");
+              savePrefs(store.id, "");
               router.replace(pathname, { scroll: false });
             }}
           >

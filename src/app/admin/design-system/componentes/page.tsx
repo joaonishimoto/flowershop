@@ -41,6 +41,7 @@ import {
   SegmentBarDemo,
   BarListDemo,
 } from "@/design-system/docs/demos";
+import { CommandPaletteDemo } from "@/design-system/docs/command-demo";
 import { NavSectionsDemo } from "@/design-system/docs/nav-demo";
 import { Demo, Section, SectionNav } from "@/design-system/docs/parts";
 import {
@@ -293,13 +294,30 @@ export default function ComponentsPage() {
                 <Skeleton className="h-4 w-1/3" />
               </div>
             </Demo>
-            <Demo title="Estado vazio">
-              <EmptyState
-                icon={Inbox}
-                title="Nenhum pedido hoje"
-                description="Quando um pedido chegar, ele aparece aqui."
-                action={<Button variant="secondary">Criar pedido de balcão</Button>}
-              />
+            <Demo
+              title="Estado vazio"
+              note="md ocupa uma página sem nada ainda; sm fica dentro de uma seção, como uma lista vazia ou uma busca sem resultado. Medidas em --c-empty-*."
+            >
+              <div className="flex flex-col gap-3">
+                <EmptyState
+                  icon={Inbox}
+                  title="Nenhum pedido hoje"
+                  description="Quando um pedido chegar, ele aparece aqui."
+                  action={<Button variant="secondary">Criar pedido de balcão</Button>}
+                />
+                <EmptyState
+                  size="sm"
+                  icon={Inbox}
+                  title="Nenhum pedido com esses filtros"
+                  description="Tire um filtro ou confira o que foi digitado na busca."
+                />
+              </div>
+            </Demo>
+            <Demo
+              title="Busca rápida (⌘K)"
+              note="Abre com ⌘K (Ctrl K) ou pelo campo Buscar da barra lateral (ícone no celular). Acha páginas, pedidos (pelo número ou nome), clientes e produtos, sem ligar para acento; setas movem e Enter abre. Medidas em --c-command-*."
+            >
+              <CommandPaletteDemo />
             </Demo>
           </div>
         </Section>
@@ -459,7 +477,7 @@ export default function ComponentsPage() {
             </Demo>
             <Demo
               title="Barra lateral em seções"
-              note="Cada item pode dizer a que seção pertence (section). Itens vizinhos da mesma seção ficam juntos sob um título pequeno e apagado; item sem seção, como Início, fica solto no topo. No painel: Dia a dia (Pedidos, Entregas; a Bancada é uma visão dentro de Pedidos), Finanças (Caixa para a operação do dia, Financeiro para a análise) e Loja (Produtos, Clientes, Configurações). O espaço entre seções é --c-nav-section-gap. A barra de baixo do celular não muda."
+              note="Cada item pode dizer a que seção pertence (section). Itens vizinhos da mesma seção ficam juntos sob um título pequeno e apagado; item sem seção, como Início, fica solto no topo. No painel: Dia a dia (Pedidos, Entregas; a Bancada é uma visão dentro de Pedidos), Finanças (Caixa para a operação do dia, Financeiro para a análise) e Loja (Produtos, Clientes, Configurações). O espaço entre seções é --c-nav-section-gap. As etapas do quadro têm um ponto da sua cor (--c-kanban-dot-*) no título da coluna e nas abas do celular, e a lista do celular usa o mesmo fundo leve das colunas. O Pedidos lembra o último filtro e a visão de cada loja. A barra de baixo do celular não muda."
             >
               <NavSectionsDemo />
             </Demo>

@@ -44,6 +44,16 @@
   --c-step-marker-size: calc(var(--p-space-unit) * 6);
   /* Keyboard hint, such as ⌘ ↵ beside a button. */
   --c-kbd-height: calc(var(--p-space-unit) * 5);
+  /* Empty states: a whole page (md) or a list inside a section (sm). */
+  --c-empty-padding-md: calc(var(--p-space-unit) * 16);
+  --c-empty-padding-sm: calc(var(--p-space-unit) * 10);
+  --c-empty-icon-md: var(--p-size-12);
+  --c-empty-icon-sm: var(--p-size-10);
+  /* The search box (⌘K): width, distance from the top and how tall the results grow. */
+  --c-command-width: calc(var(--p-space-unit) * 140);
+  --c-command-top: 12vh;
+  --c-command-max-height: 70vh;
+  --c-command-input-height: calc(var(--p-space-unit) * 13);
   /* Option card with an icon, a name and a line under it. */
   --c-choice-card-min-height: calc(var(--p-space-unit) * 16);
   /* Product picked with one tap in a grid. */

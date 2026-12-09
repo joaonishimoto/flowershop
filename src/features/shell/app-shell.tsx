@@ -193,6 +193,8 @@ type AppShellProps = {
    * The other items go under "Mais". Without it, the phone gets a menu button.
    */
   mobileBar?: string[];
+  /** A search button, as a field in the menu or as an icon in the phone's top bar. */
+  search?: (compact: boolean) => ReactNode;
   children: ReactNode;
 };
 
@@ -203,6 +205,7 @@ export function AppShell({
   items,
   navFooter,
   mobileBar,
+  search,
   children,
 }: AppShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -220,6 +223,7 @@ export function AppShell({
       </a>
       <aside className="sticky top-0 hidden h-dvh w-(--c-sidebar-width) shrink-0 flex-col gap-3 border-r border-border bg-surface p-3 lg:flex">
         {identity}
+        {search?.(false)}
         <Nav label={navLabel} items={items} footer={navFooter} />
         <ModeToggle />
       </aside>
@@ -247,6 +251,7 @@ export function AppShell({
             </Dialog>
           )}
           <div className="min-w-0 flex-1">{identity}</div>
+          {search?.(true)}
           <ModeToggle compact />
         </header>
         <main
