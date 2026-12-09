@@ -33,7 +33,7 @@ function CheckMark({ className }: { className?: string }) {
   return (
     <span
       className={cn(
-        "flex size-5 items-center justify-center rounded-full bg-brand text-on-brand",
+        "flex size-5 items-center justify-center rounded-pill bg-brand text-on-brand",
         className,
       )}
     >
@@ -105,7 +105,7 @@ function BundleContentsList({ bundle, price }: { bundle: BundleContents; price: 
           <span className="text-text-muted">
             Separados sairiam por <s className="tabular-nums">{formatPriceShort(bundle.sum)}</s>
           </span>
-          <strong className="rounded-full bg-accent-subtle px-2.5 py-0.5 font-semibold text-accent-text">
+          <strong className="rounded-pill bg-accent-subtle px-2.5 py-0.5 font-semibold text-accent-text">
             No pacote sai por {formatPriceShort(price)}: você economiza{" "}
             {formatPriceShort(bundle.saving)}
           </strong>
@@ -210,7 +210,7 @@ export function ProductDetail({
             <span className="font-semibold text-accent-text">{product.kind}</span>
           ) : null}
           {product.tag ? (
-            <span className="rounded-full bg-brand-subtle px-2.5 py-0.5 font-medium text-brand-text">
+            <span className="rounded-pill bg-brand-subtle px-2.5 py-0.5 font-medium text-brand-text">
               {product.tag}
             </span>
           ) : null}

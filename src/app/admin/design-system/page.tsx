@@ -82,6 +82,7 @@ const radii = [
   { className: "rounded-sm", token: "--s-radius-sm" },
   { className: "rounded-md", token: "--s-radius-md" },
   { className: "rounded-lg", token: "--s-radius-lg" },
+  { className: "rounded-pill", token: "--s-radius-pill" },
   { className: "rounded-full", token: "--s-radius-full" },
 ] as const;
 
@@ -215,7 +216,7 @@ export default async function DesignSystemPage() {
         <Section
           id="forma"
           title="Forma"
-          lead="Cantos e sombras. Os cantos escalam todos juntos a partir do tema da loja."
+          lead="Cantos e sombras. Os cantos escalam todos juntos a partir do tema da loja. Chips, selos, barras de progresso e botões redondos usam rounded-pill: redondos em Suaves e Arredondados, retos em Retos. rounded-full fica só para o que é círculo de verdade: pontos, amostras de cor e fotos de pessoas."
         >
           <Group title="Cantos">
             <ul className="grid grid-cols-2 gap-3 md:grid-cols-4">

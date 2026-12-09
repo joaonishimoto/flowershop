@@ -201,12 +201,12 @@ function Advance({ face, className }: { face: CardFace; className?: string }) {
       aria-label={face.action}
       title={face.action}
       className={cn(
-        "group/advance flex shrink-0 items-center gap-2 rounded-full font-semibold text-brand-text focus-ring",
+        "group/advance flex shrink-0 items-center gap-2 rounded-pill font-semibold text-brand-text focus-ring",
         className,
       )}
     >
       {face.actionShort}
-      <span className="flex size-(--c-order-action-size) items-center justify-center rounded-full bg-brand text-on-brand transition-colors duration-fast group-hover/advance:bg-brand-hover">
+      <span className="flex size-(--c-order-action-size) items-center justify-center rounded-pill bg-brand text-on-brand transition-colors duration-fast group-hover/advance:bg-brand-hover">
         <ArrowRight className="size-4" aria-hidden />
       </span>
     </Press>

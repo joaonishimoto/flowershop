@@ -70,7 +70,7 @@ function Step({ number, title, children }: { number: number; title: string; chil
         id={`etapa-${number}`}
         className="flex items-center gap-3 font-heading text-heading font-semibold"
       >
-        <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-subtle font-sans text-body-sm text-brand-text">
+        <span className="flex size-8 shrink-0 items-center justify-center rounded-pill bg-brand-subtle font-sans text-body-sm text-brand-text">
           {number}
         </span>
         {title}

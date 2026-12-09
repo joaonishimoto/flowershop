@@ -45,7 +45,7 @@ function Flags({ product }: { product: Product }) {
     ? Math.round((1 - product.price / product.compareAtPrice) * 100)
     : 0;
   if (!product.tag && discount <= 0) return null;
-  const pill = "rounded-full px-2.5 py-1 text-caption font-bold";
+  const pill = "rounded-pill px-2.5 py-1 text-caption font-bold";
   return (
     <span className="absolute top-2.5 left-2.5 flex flex-col items-start gap-1.5">
       {product.tag ? (
@@ -127,7 +127,7 @@ export function ProductCard({
         ) : null}
         {product.available ? null : (
           <span className="absolute inset-0 flex items-center justify-center bg-overlay">
-            <span className="rounded-full bg-surface px-3 py-1 text-body-sm font-semibold text-text">
+            <span className="rounded-pill bg-surface px-3 py-1 text-body-sm font-semibold text-text">
               Esgotado
             </span>
           </span>

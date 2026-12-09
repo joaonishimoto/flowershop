@@ -71,14 +71,14 @@ export function TagInput({
           {value.map((item) => (
             <li
               key={keyOf(item)}
-              className="inline-flex max-w-full items-center gap-0.5 rounded-full bg-surface-sunken py-0.5 pr-0.5 pl-2.5 text-body-sm"
+              className="inline-flex max-w-full items-center gap-0.5 rounded-pill bg-surface-sunken py-0.5 pr-0.5 pl-2.5 text-body-sm"
             >
               <span className="truncate">{item}</span>
               <button
                 type="button"
                 aria-label={`Tirar ${item}`}
                 onClick={() => onChange(value.filter((entry) => entry !== item))}
-                className="flex size-6 shrink-0 items-center justify-center rounded-full text-text-muted focus-ring transition-colors duration-fast hover:bg-border hover:text-text"
+                className="flex size-6 shrink-0 items-center justify-center rounded-pill text-text-muted focus-ring transition-colors duration-fast hover:bg-border hover:text-text"
               >
                 <X aria-hidden className="size-3.5" />
               </button>

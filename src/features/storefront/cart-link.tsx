@@ -22,7 +22,7 @@ export function CartLink({ storeId, href }: { storeId: string; href: string }) {
       {count > 0 ? (
         <span
           aria-hidden
-          className="absolute top-0.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1 text-caption font-semibold text-on-brand"
+          className="absolute top-0.5 right-0.5 flex h-5 min-w-5 items-center justify-center rounded-pill bg-brand px-1 text-caption font-semibold text-on-brand"
         >
           {count}
         </span>

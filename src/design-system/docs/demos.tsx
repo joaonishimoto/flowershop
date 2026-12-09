@@ -545,7 +545,7 @@ export function CartFlightDemo() {
       </div>
       <span
         ref={cart}
-        className="relative inline-flex size-11 items-center justify-center self-start rounded-full bg-brand text-on-brand"
+        className="relative inline-flex size-11 items-center justify-center self-start rounded-pill bg-brand text-on-brand"
       >
         <ShoppingBag className="size-5" aria-hidden />
         <span className="sr-only">Cesta, {count} itens</span>
@@ -553,7 +553,7 @@ export function CartFlightDemo() {
           <span
             key={shown}
             aria-hidden
-            className="absolute -top-1 -right-1 flex h-5 min-w-5 animate-pop items-center justify-center rounded-full bg-accent-solid px-1 text-caption font-bold text-on-accent-solid ring-2 ring-bg"
+            className="absolute -top-1 -right-1 flex h-5 min-w-5 animate-pop items-center justify-center rounded-pill bg-accent-solid px-1 text-caption font-bold text-on-accent-solid ring-2 ring-bg"
           >
             {shown}
           </span>
@@ -663,8 +663,8 @@ export function MoneyRowsDemo() {
             <span
               className={
                 row.incoming
-                  ? "flex size-(--c-money-mark-size) items-center justify-center rounded-full bg-money-in-subtle text-money-in"
-                  : "flex size-(--c-money-mark-size) items-center justify-center rounded-full bg-money-out-subtle text-money-out"
+                  ? "flex size-(--c-money-mark-size) items-center justify-center rounded-pill bg-money-in-subtle text-money-in"
+                  : "flex size-(--c-money-mark-size) items-center justify-center rounded-pill bg-money-out-subtle text-money-out"
               }
             >
               <Icon className="size-4" aria-hidden />

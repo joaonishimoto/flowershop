@@ -266,7 +266,7 @@ export function SegmentBar({
       aria-label={`${label}: ${slices.map((s) => `${s.label} ${format(s.value)} (${share(s.value)}%)`).join(", ")}`}
       className={cn(
         "flex w-full gap-(--c-chart-gap) overflow-hidden",
-        thin ? "h-(--c-segment-bar-height-thin) rounded-full" : "h-(--c-segment-bar-height)",
+        thin ? "h-(--c-segment-bar-height-thin) rounded-pill" : "h-(--c-segment-bar-height)",
         total === 0 && "rounded-sm bg-surface-sunken",
       )}
     >
@@ -339,9 +339,9 @@ export function BarList({
                 {format(row.value)}
               </span>
             </div>
-            <span className="flex h-(--c-bar-list-height) overflow-hidden rounded-full bg-surface-sunken">
+            <span className="flex h-(--c-bar-list-height) overflow-hidden rounded-pill bg-surface-sunken">
               <span
-                className={cn("rounded-full", fill[color])}
+                className={cn("rounded-pill", fill[color])}
                 style={{ width: `${top === 0 ? 0 : (row.value / top) * 100}%` }}
               />
             </span>
@@ -398,7 +398,7 @@ export function StatTile({
         <dd className="flex items-center gap-1.5 text-caption text-text-muted">
           <span
             className={cn(
-              "rounded-full px-1.5 font-semibold",
+              "rounded-pill px-1.5 font-semibold",
               change.trend === "flat"
                 ? "bg-surface-sunken"
                 : good

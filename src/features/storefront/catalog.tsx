@@ -97,7 +97,7 @@ function QuizPromo() {
       <button
         type="button"
         onClick={() => setQuizOpen(true)}
-        className="flex h-(--c-control-height-lg) shrink-0 items-center justify-center rounded-full bg-accent-solid px-6 text-body-sm font-semibold whitespace-nowrap text-on-accent-solid focus-ring transition-opacity duration-base hover:opacity-90"
+        className="flex h-(--c-control-height-lg) shrink-0 items-center justify-center rounded-pill bg-accent-solid px-6 text-body-sm font-semibold whitespace-nowrap text-on-accent-solid focus-ring transition-opacity duration-base hover:opacity-90"
       >
         {content.quizTeaser.action}
       </button>
@@ -267,7 +267,7 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
             <div className="lg:w-44">
               <Select
                 aria-label="Faixa de preço"
-                className="rounded-full text-body-sm"
+                className="rounded-pill text-body-sm"
                 value={budget ? (knownRange?.id ?? "quiz") : ANY_PRICE}
                 onChange={(event) =>
                   ui.setBudget(
@@ -287,7 +287,7 @@ export function Catalog({ productHeading }: { productHeading?: "h2" | "h3" }) {
             <div className="lg:w-44">
               <Select
                 aria-label="Ordenar"
-                className="rounded-full text-body-sm"
+                className="rounded-pill text-body-sm"
                 value={sort}
                 onChange={(event) => setSort(event.target.value as Sort)}
               >

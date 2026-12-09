@@ -264,7 +264,7 @@ function Form({ storeId, product, products, addOns, categories, onDone }: FormPr
                 onClick={() => fileInput.current?.click()}
                 className="flex aspect-(--c-product-photo-ratio) w-(--c-product-form-photo-width-sm) shrink-0 flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed border-border-strong bg-brand-subtle p-3 text-center focus-ring transition-colors duration-fast hover:border-brand md:w-full"
               >
-                <span className="flex size-12 items-center justify-center rounded-full bg-brand text-on-brand">
+                <span className="flex size-12 items-center justify-center rounded-pill bg-brand text-on-brand">
                   <ImagePlus className="size-5" aria-hidden />
                 </span>
                 <span className="text-body-sm font-semibold text-brand-text md:text-body">

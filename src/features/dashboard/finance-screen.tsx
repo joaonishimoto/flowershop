@@ -114,7 +114,7 @@ export function FinanceScreen() {
           {change ? (
             <span
               className={cn(
-                "mb-1 flex items-center gap-1 rounded-full px-2 py-0.5 text-body-sm font-semibold",
+                "mb-1 flex items-center gap-1 rounded-pill px-2 py-0.5 text-body-sm font-semibold",
                 change.trend === "flat"
                   ? "bg-surface-sunken text-text-muted"
                   : change.trend === "up"
