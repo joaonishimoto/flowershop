@@ -22,7 +22,7 @@ export function TabsList({
   return (
     <TabsPrimitive.List
       className={cn(
-        "flex gap-1 overflow-x-auto border-b border-border",
+        "scrollbar-none flex gap-1 overflow-x-auto border-b border-border",
         variant === "side" &&
           "lg:sticky lg:top-6 lg:w-(--c-settings-nav-width) lg:shrink-0 lg:flex-col lg:gap-0.5 lg:border-b-0",
         className,

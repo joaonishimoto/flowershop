@@ -240,7 +240,10 @@ export default function ComponentsPage() {
               </TableBody>
             </Table>
           </Demo>
-          <Demo title="Abas">
+          <Demo
+            title="Abas"
+            note="Quando não cabem, as abas rolam de lado sem mostrar barra de rolagem (utilitário scrollbar-none), como as listas de chips."
+          >
             <TabsDemo />
           </Demo>
           <Demo

@@ -295,7 +295,7 @@ function CatalogTab({ onNew, onEdit }: { onNew: () => void; onEdit: (product: Pr
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div
-          className="-mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+          className="-mx-4 scrollbar-none flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0"
           role="group"
           aria-label="Mostrar"
         >

@@ -32,7 +32,7 @@ export function DeliverySlotPicker({ days, slots, value, onChange }: DeliverySlo
           orientation="horizontal"
           value={value.date ?? ""}
           onValueChange={(date) => onChange({ ...value, date })}
-          className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1"
+          className="-mx-1 scrollbar-none flex gap-2 overflow-x-auto px-1 py-1"
         >
           {days.map((day) => (
             <RadioGroup.Item
