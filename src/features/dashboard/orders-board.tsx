@@ -29,6 +29,7 @@ import { formatCount } from "@/lib/format";
 
 import { useDashboard } from "./dashboard-provider";
 import { OrderCardBody, orderCardClassName } from "./order-card";
+import { stepDot, stepTint } from "./step-colors";
 
 const isStatus = (value: unknown): value is OrderStatus =>
   orderStatuses.some((status) => status === value);
@@ -136,15 +137,6 @@ const dropAnimation: DropAnimation = {
   easing: "cubic-bezier(0.2, 0, 0, 1)",
 };
 
-/** A faint tint per step, so each column reads at a glance (tokens --c-kanban-tint-*). */
-const columnTint: Record<OrderStatus, string> = {
-  new: "bg-(--c-kanban-tint-new)",
-  in_production: "bg-(--c-kanban-tint-in_production)",
-  ready: "bg-(--c-kanban-tint-ready)",
-  out_for_delivery: "bg-(--c-kanban-tint-out_for_delivery)",
-  delivered: "bg-(--c-kanban-tint-delivered)",
-};
-
 type ColumnProps = {
   status: OrderStatus;
   orders: Order[];
@@ -163,6 +155,10 @@ function Column({ status, orders, now, onOpen }: ColumnProps) {
       className="flex w-(--c-kanban-column-width) shrink-0 snap-start flex-col gap-2"
     >
       <h2 className="flex items-center gap-2 px-1 text-body-sm font-semibold">
+        <span
+          className={cn("size-(--c-kanban-dot-size) shrink-0 rounded-full", stepDot[status])}
+          aria-hidden
+        />
         {orderStatusLabel[status]}
         <span className="font-normal text-text-muted tabular-nums">{orders.length}</span>
       </h2>
@@ -173,7 +169,7 @@ function Column({ status, orders, now, onOpen }: ColumnProps) {
         }}
         className={cn(
           "flex min-h-24 flex-1 flex-col gap-2 rounded-lg p-2 transition-colors duration-fast",
-          isOver ? "bg-brand-subtle" : columnTint[status],
+          isOver ? "bg-brand-subtle" : stepTint[status],
         )}
       >
         {orders.map((order) => (

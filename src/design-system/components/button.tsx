@@ -23,7 +23,7 @@ export const buttonVariants = cva(
         /** The store's second colour, for the action that mirrors the primary one (money out beside money in). */
         accent: "bg-accent-solid text-on-accent-solid hover:opacity-90",
         /** Confirms something that removes or cancels, such as cancelling an order. */
-        danger: "bg-danger text-text-inverse hover:opacity-90",
+        danger: "bg-danger-solid text-on-danger-solid hover:opacity-90",
         /** Opens a conversation with the shop. */
         whatsapp: "bg-whatsapp text-on-whatsapp hover:bg-whatsapp-hover",
       },

@@ -10,7 +10,10 @@ import {
 } from "@/data/schemas/order";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system/components/tabs";
 
+import { cn } from "@/lib/cn";
+
 import { OrderCard } from "./order-card";
+import { stepDot, stepTint } from "./step-colors";
 
 type StagesProps = { orders: Order[]; now: Date; onOpen: (order: Order) => void };
 
@@ -32,6 +35,13 @@ export function OrdersStages({ orders, now, onOpen }: StagesProps) {
       <TabsList aria-label="Etapa" className="-mx-4 scrollbar-none px-4">
         {orderStatuses.map((status) => (
           <TabsTrigger key={status} value={status}>
+            <span
+              className={cn(
+                "mr-1.5 inline-block size-(--c-kanban-dot-size) shrink-0 rounded-full",
+                stepDot[status],
+              )}
+              aria-hidden
+            />
             {orderStatusLabel[status]}
             <span className="ml-1.5 font-normal tabular-nums">{inStep(status).length}</span>
           </TabsTrigger>
@@ -40,11 +50,16 @@ export function OrdersStages({ orders, now, onOpen }: StagesProps) {
       {orderStatuses.map((status) => (
         <TabsContent key={status} value={status}>
           {inStep(status).length === 0 ? (
-            <p className="rounded-lg border border-dashed border-border-strong px-4 py-8 text-center text-body-sm text-text-muted">
+            <p
+              className={cn(
+                "rounded-lg px-4 py-8 text-center text-body-sm text-text-muted",
+                stepTint[status],
+              )}
+            >
               Nenhum pedido nesta etapa.
             </p>
           ) : (
-            <ul className="flex flex-col gap-2">
+            <ul className={cn("flex flex-col gap-2 rounded-lg p-2", stepTint[status])}>
               {inStep(status).map((order) => (
                 <OrderCard key={order.id} order={order} now={now} onOpen={onOpen} />
               ))}

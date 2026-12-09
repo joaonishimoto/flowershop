@@ -46,6 +46,8 @@
   --color-warning-subtle: var(--s-color-warning-subtle);
   --color-danger: var(--s-color-danger);
   --color-danger-subtle: var(--s-color-danger-subtle);
+  --color-danger-solid: var(--s-color-danger-solid);
+  --color-on-danger-solid: var(--s-color-on-danger-solid);
   --color-info: var(--s-color-info);
   --color-info-subtle: var(--s-color-info-subtle);
   --color-whatsapp: var(--s-color-whatsapp);

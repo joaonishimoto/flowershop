@@ -61,6 +61,9 @@
   --s-color-warning-subtle: light-dark(var(--p-amber-100), var(--p-amber-900));
   --s-color-danger: light-dark(var(--p-red-700), var(--p-red-400));
   --s-color-danger-subtle: light-dark(var(--p-red-100), var(--p-red-900));
+  /* A true red fill in both themes, for counts and destructive buttons, with white on it. */
+  --s-color-danger-solid: var(--p-red-600);
+  --s-color-on-danger-solid: var(--p-neutral-0);
   --s-color-info: light-dark(var(--p-blue-700), var(--p-blue-400));
   --s-color-info-subtle: light-dark(var(--p-blue-100), var(--p-blue-900));
 
