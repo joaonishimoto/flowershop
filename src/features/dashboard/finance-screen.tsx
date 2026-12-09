@@ -19,6 +19,7 @@ import {
   formatCount,
   formatDayMonth,
   formatDayNumber,
+  formatPriceTick,
   formatPrice,
   formatWeekday,
 } from "@/lib/format";
@@ -35,13 +36,6 @@ type PeriodKey = keyof typeof periods;
 const methodColor = { pix: "chart-1", card: "chart-2", cash: "chart-3" } as const;
 
 /** Axis value in whole reais, shortened past a thousand: 800, 1,5 mil. */
-function formatTick(cents: number): string {
-  const reais = cents / 100;
-  if (reais >= 1000) {
-    return `${(reais / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`;
-  }
-  return reais.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
-}
 
 export function FinanceScreen() {
   const { orders, today, store } = useDashboard();
@@ -184,7 +178,7 @@ export function FinanceScreen() {
               values: { received: day.received, spent: day.spent },
             }))}
             format={formatPrice}
-            formatTick={formatTick}
+            formatTick={formatPriceTick}
             labelEvery={length > 14 ? 5 : length > 7 ? 2 : 1}
           />
         </div>

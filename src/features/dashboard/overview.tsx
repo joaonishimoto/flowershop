@@ -5,17 +5,31 @@ import Link from "next/link";
 
 import type { Order } from "@/data/schemas/order";
 import { Button, buttonVariants } from "@/design-system/components/button";
+import { BarList, ColumnChart } from "@/design-system/components/chart";
 import { Progress } from "@/design-system/components/progress";
 import { CountCard } from "@/design-system/components/count-card";
 import { toast } from "@/design-system/components/toast";
 import { cn } from "@/lib/cn";
-import { formatCount, formatLongDate, formatPrice } from "@/lib/format";
+import {
+  formatCount,
+  formatDayMonth,
+  formatLongDate,
+  formatPrice,
+  formatPriceTick,
+  formatWeekday,
+} from "@/lib/format";
 import { routes } from "@/lib/routes";
 import { useNow } from "@/lib/use-now";
 
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
-import { changePercent, compareSales, type SalesComparison } from "./metrics";
+import {
+  changePercent,
+  compareSales,
+  salesByDay,
+  topProductsOf,
+  type SalesComparison,
+} from "./metrics";
 import { chime } from "./new-order-alert";
 import { countQueues, queueLabel, queues } from "./order-queue";
 import { Screen, Section } from "./screen";
@@ -82,6 +96,44 @@ function Figure({ label, value, current, previous, than }: NumberProps) {
           )}
         </span>
       </dd>
+    </div>
+  );
+}
+
+/** The last seven days at a glance: sales per day and what sold most. */
+function Week({ orders, today }: { orders: Order[]; today: string }) {
+  const days = salesByDay(orders, today, 7);
+  const top = topProductsOf(orders, today, 7);
+  return (
+    <div className="grid gap-3 lg:grid-cols-5">
+      <div className="rounded-lg border border-border bg-surface p-4 lg:col-span-3">
+        <ColumnChart
+          label="Vendas por dia nos últimos 7 dias, em reais"
+          series={[{ key: "total", label: "Vendas", color: "chart-1" }]}
+          rows={days.map((day) => ({
+            key: day.day,
+            label: day.day === today ? "Hoje" : formatWeekday(day.day),
+            detail: `${formatWeekday(day.day)}, ${formatDayMonth(day.day)} · ${formatCount(day.count, "pedido", "pedidos")}`,
+            values: { total: day.total },
+          }))}
+          format={formatPrice}
+          formatTick={formatPriceTick}
+        />
+      </div>
+      <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 lg:col-span-2">
+        <h3 className="text-body-sm font-semibold text-text-muted">Mais vendidos</h3>
+        <BarList
+          label="Produtos mais vendidos nos últimos 7 dias"
+          color="chart-1"
+          format={(count) => formatCount(count, "vendido", "vendidos")}
+          rows={top.map((row) => ({
+            label: row.name,
+            value: row.count,
+            detail: formatPrice(row.total),
+          }))}
+          empty="Nenhuma venda nos últimos 7 dias."
+        />
+      </div>
     </div>
   );
 }
@@ -299,6 +351,12 @@ export function Overview() {
       {orders.length > 0 ? (
         <Section title="Números">
           <Numbers sales={compareSales(orders, today)} />
+        </Section>
+      ) : null}
+
+      {orders.length > 0 ? (
+        <Section title="Últimos 7 dias">
+          <Week orders={orders} today={today} />
         </Section>
       ) : null}
     </Screen>

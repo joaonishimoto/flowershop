@@ -43,6 +43,7 @@ import {
 } from "@/design-system/docs/demos";
 import { CommandPaletteDemo } from "@/design-system/docs/command-demo";
 import { NavSectionsDemo } from "@/design-system/docs/nav-demo";
+import { SidePanelDemo } from "@/design-system/docs/side-panel-demo";
 import { Demo, Section, SectionNav } from "@/design-system/docs/parts";
 import {
   sampleDays,
@@ -312,6 +313,12 @@ export default function ComponentsPage() {
                   description="Tire um filtro ou confira o que foi digitado na busca."
                 />
               </div>
+            </Demo>
+            <Demo
+              title="Painel lateral"
+              note="Mostra um item ao lado da lista, que continua visível e clicável (pedido ao lado do Kanban). Setas e J/K passam para o anterior e o próximo, Esc fecha. No celular vira gaveta. Largura em --c-side-panel-width."
+            >
+              <SidePanelDemo />
             </Demo>
             <Demo
               title="Busca rápida (⌘K)"

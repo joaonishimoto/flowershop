@@ -10,6 +10,7 @@ import {
   ordersCsv,
   previousMonth,
   salesByDay,
+  topProductsOf,
   shiftDay,
   summarize,
   summarizeMonth,
@@ -143,5 +144,39 @@ describe("month summary", () => {
     expect(first).toContain('"Ana ""Flor"""');
     expect(first).toContain('"03/05/2027"');
     expect(first?.endsWith('"123,50"')).toBe(true);
+  });
+});
+
+describe("topProductsOf", () => {
+  const sale = (id: string, day: string, items: [string, number, number][], cancelled = false) =>
+    ({
+      id,
+      createdAt: `${day}T12:00:00.000Z`,
+      deliveryDate: day,
+      items: items.map(([productId, quantity, unitPrice]) => ({
+        productId,
+        name: productId,
+        quantity,
+        unitPrice,
+      })),
+      cancelled: cancelled ? { at: `${day}T13:00:00.000Z`, reason: "x" } : undefined,
+    }) as never;
+
+  it("ranks by units in the window and leaves out cancelled and older orders", () => {
+    const orders = [
+      sale("a", "2026-12-09", [["rosa", 2, 100]]),
+      sale("b", "2026-12-08", [
+        ["lirio", 3, 50],
+        ["rosa", 1, 100],
+      ]),
+      sale("c", "2026-12-08", [["orquidea", 9, 10]], true),
+      sale("d", "2026-11-01", [["orquidea", 9, 10]]),
+    ];
+    expect(topProductsOf(orders, "2026-12-09", 7)).toEqual(
+      [
+        { name: "lirio", productId: "lirio", count: 3, total: 150 },
+        { name: "rosa", productId: "rosa", count: 3, total: 300 },
+      ].reverse(),
+    );
   });
 });
