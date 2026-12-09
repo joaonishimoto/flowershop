@@ -89,7 +89,7 @@ function StepVisual({
       ) : null}
       <span
         aria-hidden
-        className="absolute top-3 left-3 flex size-8 items-center justify-center rounded-full bg-surface-raised font-heading text-subheading shadow-md"
+        className="absolute top-3 left-3 flex size-8 items-center justify-center rounded-pill bg-surface-raised font-heading text-subheading shadow-md"
       >
         {number}
       </span>
@@ -178,7 +178,7 @@ function TimelineSteps({ content }: Props) {
             <div aria-hidden className="flex items-center gap-2">
               <span
                 style={order(index * 3)}
-                className="flex size-9 shrink-0 reveal-pop items-center justify-center rounded-full bg-accent-solid font-heading text-subheading font-semibold text-on-accent-solid"
+                className="flex size-9 shrink-0 reveal-pop items-center justify-center rounded-pill bg-accent-solid font-heading text-subheading font-semibold text-on-accent-solid"
               >
                 {index + 1}
               </span>
@@ -265,7 +265,7 @@ function FlowerSteps({ content }: Props) {
               <span
                 aria-hidden
                 style={order(index * 3 + 2)}
-                className="relative flex size-8 reveal-pop items-center justify-center rounded-full bg-surface font-heading text-subheading font-semibold shadow-sm"
+                className="relative flex size-8 reveal-pop items-center justify-center rounded-pill bg-surface font-heading text-subheading font-semibold shadow-sm"
               >
                 {index + 1}
               </span>

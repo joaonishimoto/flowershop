@@ -69,7 +69,7 @@ function DrawnMap() {
         href={maps("search", "query", place)}
         target="_blank"
         rel="noopener"
-        className="absolute right-3 bottom-3 flex h-(--c-control-height-md) items-center gap-2 rounded-full bg-surface px-4 text-body-sm font-semibold shadow-md focus-ring transition-colors duration-base hover:bg-bg"
+        className="absolute right-3 bottom-3 flex h-(--c-control-height-md) items-center gap-2 rounded-pill bg-surface px-4 text-body-sm font-semibold shadow-md focus-ring transition-colors duration-base hover:bg-bg"
       >
         <MapPin className="size-4" aria-hidden />
         Abrir no Google Maps

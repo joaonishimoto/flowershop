@@ -15,8 +15,8 @@ export function Deadline({ order, now, className }: DeadlineProps) {
     <span
       className={cn(
         "inline-flex items-center gap-1 text-body-sm font-semibold whitespace-nowrap",
-        urgency === "late" && "rounded-full bg-danger-subtle px-2 py-0.5 text-danger",
-        urgency === "soon" && "rounded-full bg-warning-subtle px-2 py-0.5 text-warning",
+        urgency === "late" && "rounded-pill bg-danger-subtle px-2 py-0.5 text-danger",
+        urgency === "soon" && "rounded-pill bg-warning-subtle px-2 py-0.5 text-warning",
         urgency === "done" && "font-normal text-text-muted",
         className,
       )}

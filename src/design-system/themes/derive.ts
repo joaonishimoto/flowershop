@@ -119,6 +119,8 @@ export function deriveThemeVariables(theme: StoreTheme): ThemeVariables {
     "--theme-font-heading": theme.headingFont,
     "--theme-font-body": theme.bodyFont ?? DEFAULT_BODY_FONT,
     "--theme-radius": RADIUS_TOKEN[theme.radius],
+    // Pills and round buttons: fully round, unless the store chose straight corners.
+    "--theme-pill-radius": theme.radius === "sharp" ? RADIUS_TOKEN.sharp : "var(--p-radius-full)",
     "--theme-button-radius":
       theme.buttonShape === "pill" ? "var(--p-radius-full)" : RADIUS_TOKEN[theme.radius],
   };

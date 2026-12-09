@@ -14,7 +14,10 @@ type SegmentedProps<Value extends string> = {
   className?: string;
 };
 
-/** A choice among a few options that all fit on one line, such as delivery or pickup. */
+/**
+ * A choice among a few options that all fit on one line, such as delivery or
+ * pickup. As wide as its options in a toolbar, the full width in a form.
+ */
 export function Segmented<Value extends string>({
   label,
   value,
@@ -28,7 +31,7 @@ export function Segmented<Value extends string>({
       value={value}
       onValueChange={(next) => onChange(next as Value)}
       className={cn(
-        "grid auto-cols-fr grid-flow-col gap-0.5 rounded-md border border-border-strong bg-surface p-0.5",
+        "inline-grid auto-cols-fr grid-flow-col gap-0.5 rounded-md border border-border bg-surface-sunken p-0.5",
         className,
       )}
     >
@@ -36,7 +39,7 @@ export function Segmented<Value extends string>({
         <RadioGroup.Item
           key={option.value}
           value={option.value}
-          className="flex h-(--c-control-height-sm) items-center justify-center gap-1.5 rounded-sm px-3 text-body-sm font-semibold whitespace-nowrap text-text-muted focus-ring transition-colors duration-fast hover:text-text data-[state=checked]:bg-brand data-[state=checked]:text-on-brand [&_svg]:size-4"
+          className="flex h-(--c-segmented-item-height) items-center justify-center gap-1.5 rounded-sm px-(--c-segmented-item-padding-x) text-body-sm font-medium whitespace-nowrap text-text-muted focus-ring transition-colors duration-fast hover:text-text data-[state=checked]:bg-surface data-[state=checked]:text-text data-[state=checked]:shadow-sm [&_svg]:size-4"
         >
           {option.label}
         </RadioGroup.Item>

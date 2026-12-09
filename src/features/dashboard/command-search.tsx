@@ -19,7 +19,8 @@ import { navItems } from "./dashboard-nav";
 const openEvent = "flowershop:open-search";
 
 /** Opens the search from any button. */
-const openSearch = () => window.dispatchEvent(new Event(openEvent));
+/** Opens the search from anywhere: the top bar, a shortcut. */
+export const openSearch = () => window.dispatchEvent(new Event(openEvent));
 
 /** The search box of the panel, opened with ⌘K (Ctrl K) or the button in the menu. */
 export function CommandSearch() {

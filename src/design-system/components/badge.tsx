@@ -26,7 +26,7 @@ const badgeVariants = cva(
 /** A small number beside a label, such as new orders in the menu. */
 export function CountBadge({ value, label }: { value: number; label: string }) {
   return (
-    <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent-solid px-1.5 text-caption font-semibold text-on-accent-solid tabular-nums">
+    <span className="inline-flex min-w-5 items-center justify-center rounded-pill bg-accent-solid px-1.5 text-caption font-semibold text-on-accent-solid tabular-nums">
       {value}
       <span className="sr-only"> {label}</span>
     </span>

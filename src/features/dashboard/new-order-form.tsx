@@ -355,7 +355,7 @@ function Form({ start, onDone }: FormProps) {
                 aria-checked={on}
                 onClick={() => setSource(option.value)}
                 className={cn(
-                  "inline-flex h-(--c-control-height-sm) items-center gap-1.5 rounded-full border px-3 text-body-sm font-semibold focus-ring transition-colors duration-fast [&_svg]:size-4",
+                  "inline-flex h-(--c-control-height-sm) items-center gap-1.5 rounded-pill border px-3 text-body-sm font-semibold focus-ring transition-colors duration-fast [&_svg]:size-4",
                   on
                     ? "border-accent-solid bg-accent-subtle text-accent-text"
                     : "border-border text-text-muted hover:border-border-strong hover:text-text",
@@ -560,7 +560,7 @@ function Form({ start, onDone }: FormProps) {
                       <span
                         aria-hidden
                         className={cn(
-                          "absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-full text-caption font-bold tabular-nums shadow-sm",
+                          "absolute top-1.5 right-1.5 flex size-6 items-center justify-center rounded-pill text-caption font-bold tabular-nums shadow-sm",
                           count > 0
                             ? "animate-pop bg-accent-solid text-on-accent-solid"
                             : "bg-surface text-text opacity-0 transition-opacity duration-fast group-hover:opacity-100",

@@ -89,7 +89,7 @@ function CountTab({ value, label, count }: { value: Tab; label: string; count: n
   return (
     <TabsTrigger value={value} className="group flex items-center gap-2 px-1 py-2.5">
       {label}
-      <span className="rounded-full bg-surface-sunken px-2 text-caption font-semibold text-text-muted tabular-nums group-data-[state=active]:bg-brand-subtle group-data-[state=active]:text-brand-text">
+      <span className="rounded-pill bg-surface-sunken px-2 text-caption font-semibold text-text-muted tabular-nums group-data-[state=active]:bg-brand-subtle group-data-[state=active]:text-brand-text">
         {count}
       </span>
     </TabsTrigger>

@@ -78,7 +78,7 @@ export function Intro({ name }: { name: string }) {
             </span>
           ))}
         </p>
-        <span className="mt-1 block h-0.5 w-36 overflow-hidden rounded-full bg-accent-text/20">
+        <span className="mt-1 block h-0.5 w-36 overflow-hidden rounded-pill bg-accent-text/20">
           <span className="block h-full origin-left animate-intro-fill bg-accent-text" />
         </span>
       </div>

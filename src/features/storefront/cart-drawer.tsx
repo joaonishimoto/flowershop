@@ -81,11 +81,11 @@ function FreeDelivery({ cart }: { cart: Cart }) {
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="mt-2 h-1.5 overflow-hidden rounded-full bg-surface-sunken"
+        className="mt-2 h-1.5 overflow-hidden rounded-pill bg-surface-sunken"
       >
         <div
           className={cn(
-            "h-full rounded-full transition-[width] duration-slow ease-soft",
+            "h-full rounded-pill transition-[width] duration-slow ease-soft",
             missing === 0 ? "bg-whatsapp" : "bg-brand",
           )}
           style={{ width: `${percent}%` }}
@@ -130,7 +130,7 @@ function Line({ line }: { line: PricedLine }) {
         {extras.map((addOn) => (
           <span
             key={addOn.id}
-            className="rounded-full bg-accent-subtle px-2.5 py-0.5 text-caption font-medium text-accent-text"
+            className="rounded-pill bg-accent-subtle px-2.5 py-0.5 text-caption font-medium text-accent-text"
           >
             + {addOn.name}
           </span>
@@ -145,7 +145,7 @@ function Line({ line }: { line: PricedLine }) {
             type="button"
             onClick={() => remove(storeId, line.key)}
             aria-label={`Remover ${line.product.name}`}
-            className="flex size-10 items-center justify-center rounded-full text-text-muted focus-ring transition-colors duration-base hover:bg-surface-sunken hover:text-danger"
+            className="flex size-10 items-center justify-center rounded-pill text-text-muted focus-ring transition-colors duration-base hover:bg-surface-sunken hover:text-danger"
           >
             <Trash2 className="size-4" aria-hidden />
           </button>
@@ -189,7 +189,7 @@ function Suggestions({ line }: { line: PricedLine }) {
                   + {formatPriceShort(addOn.price)}
                 </span>
               </span>
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand transition-transform duration-base group-hover:scale-110">
+              <span className="flex size-7 shrink-0 items-center justify-center rounded-pill bg-brand text-on-brand transition-transform duration-base group-hover:scale-110">
                 <Plus className="size-4" aria-hidden />
               </span>
               <span className="sr-only">Juntar ao pedido</span>

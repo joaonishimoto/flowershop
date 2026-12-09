@@ -75,7 +75,7 @@ export function OrderTracking({ storeId, slug }: { storeId: string; slug: string
   return (
     <div className="flex flex-col gap-8">
       <header className="flex flex-col items-start gap-3">
-        <span className="flex size-12 items-center justify-center rounded-full bg-brand-subtle text-brand-text">
+        <span className="flex size-12 items-center justify-center rounded-pill bg-brand-subtle text-brand-text">
           {awaitingPayment ? (
             <Clock className="size-6" aria-hidden />
           ) : (

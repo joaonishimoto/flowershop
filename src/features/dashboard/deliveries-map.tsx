@@ -308,7 +308,7 @@ export function DeliveriesMap({
   if (!address) {
     return (
       <div className="flex flex-col items-start gap-3 rounded-lg border border-dashed border-border-strong bg-surface p-5 sm:flex-row sm:items-center">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-brand-text">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-brand-subtle text-brand-text">
           <MapPinOff className="size-5" aria-hidden />
         </span>
         <div className="flex flex-1 flex-col text-body-sm">

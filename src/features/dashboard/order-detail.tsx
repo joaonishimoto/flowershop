@@ -108,7 +108,13 @@ function Body({ order }: { order: Order }) {
       ) : null}
       <section className="flex flex-col gap-2 rounded-lg border border-border bg-surface p-4 text-body-sm">
         <p className="flex flex-wrap items-center gap-2">
-          {now && !order.cancelled ? <Deadline order={order} now={now} /> : null}
+          {order.cancelled ? (
+            <span className="font-semibold">
+              {formatLongDate(order.deliveryDate)} · {order.deliveryWindow}
+            </span>
+          ) : now ? (
+            <Deadline order={order} now={now} />
+          ) : null}
           {order.cancelled ? (
             <Badge tone="danger">Cancelado</Badge>
           ) : (
@@ -116,10 +122,7 @@ function Body({ order }: { order: Order }) {
           )}
           {order.paid === false ? <Badge tone="warning">A pagar</Badge> : null}
         </p>
-        <p className="font-semibold">
-          {formatLongDate(order.deliveryDate)} · {order.deliveryWindow}
-        </p>
-        <p className="flex gap-2">
+        <div className="flex items-start gap-2">
           <Way className="mt-0.5 size-4 shrink-0 text-text-muted" aria-hidden />
           <span className="flex min-w-0 flex-col">
             <span>
@@ -132,56 +135,55 @@ function Body({ order }: { order: Order }) {
                 {[order.address, order.neighborhood].filter(Boolean).join(" · ")}
               </span>
             )}
+            {order.courier || order.receivedBy ? (
+              <span className="text-text-muted">
+                {[
+                  order.courier ? `Entregador: ${order.courier}` : null,
+                  order.receivedBy ? `Recebido por ${order.receivedBy}` : null,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </span>
+            ) : null}
           </span>
-        </p>
-        {order.courier || order.receivedBy ? (
-          <p className="text-text-muted">
-            {[
-              order.courier ? `Entregador: ${order.courier}` : null,
-              order.receivedBy ? `Recebido por ${order.receivedBy}` : null,
-            ]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        ) : null}
-        {pickup ? null : (
-          <div className="flex flex-wrap gap-2">
-            <a
-              href={mapLink(order, store.city)}
-              target="_blank"
-              rel="noreferrer"
-              className={buttonVariants({ variant: "secondary", size: "sm" })}
-            >
-              <MapPin aria-hidden />
-              Abrir no mapa
-            </a>
-            {order.cancelled ? null : (
-              <>
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => void copyCourierLink(store.slug, order)}
-                >
-                  <Link2 aria-hidden />
-                  Copiar link do entregador
-                </Button>
-                <a
-                  href={`https://wa.me/?text=${encodeURIComponent(courierMessage(order, courierLink(store.slug, order.id)))}`}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Enviar o link ao entregador pelo WhatsApp"
-                  title="Enviar ao entregador pelo WhatsApp"
-                  className={cn(
-                    buttonVariants({ variant: "secondary", size: "sm" }),
-                    "w-(--c-control-height-sm) px-0",
-                  )}
-                >
-                  <WhatsAppIcon aria-hidden />
-                </a>
-              </>
-            )}
-          </div>
-        )}
+          {pickup ? null : (
+            <div className="-my-1 ml-auto flex shrink-0 gap-0.5">
+              <a
+                href={mapLink(order, store.city)}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="Abrir no mapa"
+                title="Abrir no mapa"
+                className={iconButton}
+              >
+                <MapPin aria-hidden />
+              </a>
+              {order.cancelled ? null : (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => void copyCourierLink(store.slug, order)}
+                    aria-label="Copiar o link do entregador"
+                    title="Copiar o link do entregador"
+                    className={iconButton}
+                  >
+                    <Link2 aria-hidden />
+                  </button>
+                  <a
+                    href={`https://wa.me/?text=${encodeURIComponent(courierMessage(order, courierLink(store.slug, order.id)))}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="Enviar o link ao entregador pelo WhatsApp"
+                    title="Enviar ao entregador pelo WhatsApp"
+                    className={iconButton}
+                  >
+                    <WhatsAppIcon aria-hidden />
+                  </a>
+                </>
+              )}
+            </div>
+          )}
+        </div>
       </section>
 
       <Block title="Itens">
@@ -360,6 +362,12 @@ type OrderDetailProps = {
  * Everything about one order. On a wide screen it docks beside the board, which
  * stays usable; on a phone it slides over as a drawer.
  */
+/** Small square buttons for the delivery's tools: map, courier link, WhatsApp. */
+const iconButton = cn(
+  buttonVariants({ variant: "ghost", size: "sm" }),
+  "w-(--c-control-height-sm) px-0",
+);
+
 export function OrderDetail({ order, onClose, onPrevious, onNext }: OrderDetailProps) {
   const advance = useAdvanceOrder();
   const wide = useMediaQuery(wideScreen);

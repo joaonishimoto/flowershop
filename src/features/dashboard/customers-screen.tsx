@@ -198,7 +198,7 @@ function Profile({ row, whatsapp, onRepeat }: ProfileProps) {
 
         {soon ? (
           <div className="flex items-center gap-3 rounded-lg bg-accent-subtle p-3">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent-solid text-on-accent-solid">
+            <span className="flex size-10 shrink-0 items-center justify-center rounded-pill bg-accent-solid text-on-accent-solid">
               <CalendarHeart className="size-5" aria-hidden />
             </span>
             <div className="flex min-w-0 flex-1 flex-col">

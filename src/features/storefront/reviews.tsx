@@ -42,7 +42,7 @@ function ReviewCard({ review, index }: { review: StorefrontReview; index: number
         <span
           aria-hidden
           className={cn(
-            "flex size-10 shrink-0 items-center justify-center rounded-full text-body font-medium text-text-inverse",
+            "flex size-10 shrink-0 items-center justify-center rounded-pill text-body font-medium text-text-inverse",
             avatarColors[index % avatarColors.length],
           )}
         >
@@ -443,10 +443,10 @@ function GoogleReviews({ content, storeName }: { content: StorefrontContent; sto
                 <span className="sr-only">estrelas: {share}%</span>
                 <span
                   aria-hidden
-                  className="h-1.5 flex-1 overflow-hidden rounded-full bg-surface-sunken"
+                  className="h-1.5 flex-1 overflow-hidden rounded-pill bg-surface-sunken"
                 >
                   <span
-                    className="block h-full rounded-full bg-review-yellow"
+                    className="block h-full rounded-pill bg-review-yellow"
                     style={{ width: `${share}%` }}
                   />
                 </span>
@@ -457,7 +457,7 @@ function GoogleReviews({ content, storeName }: { content: StorefrontContent; sto
             href={link}
             target="_blank"
             rel="noopener"
-            className="flex h-(--c-control-height-md) items-center rounded-full border border-border bg-surface px-4 text-body-sm font-medium text-review-link focus-ring transition-colors duration-base hover:border-border-strong lg:ml-auto"
+            className="flex h-(--c-control-height-md) items-center rounded-pill border border-border bg-surface px-4 text-body-sm font-medium text-review-link focus-ring transition-colors duration-base hover:border-border-strong lg:ml-auto"
           >
             Ver todas no Google
           </a>

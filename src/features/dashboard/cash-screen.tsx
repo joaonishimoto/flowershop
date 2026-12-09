@@ -339,7 +339,7 @@ function OpenRegister({ storeId, lastCount }: { storeId: string; lastCount: numb
       <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-money-in" />
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div className="flex items-center gap-3">
-          <span className="flex size-(--c-money-mark-size) shrink-0 items-center justify-center rounded-full bg-money-in-subtle text-money-in">
+          <span className="flex size-(--c-money-mark-size) shrink-0 items-center justify-center rounded-pill bg-money-in-subtle text-money-in">
             <LockOpen className="size-4" aria-hidden />
           </span>
           <div className="flex flex-col">
@@ -446,7 +446,7 @@ function EntryRow({ entry, onRemove }: { entry: CashEntry; onRemove?: () => void
     <li className="group flex items-center gap-3 py-2 pr-2 pl-3 transition-colors duration-fast hover:bg-surface-sunken">
       <span
         className={cn(
-          "flex size-(--c-money-mark-size) shrink-0 items-center justify-center rounded-full",
+          "flex size-(--c-money-mark-size) shrink-0 items-center justify-center rounded-pill",
           incoming ? "bg-money-in-subtle text-money-in" : "bg-money-out-subtle text-money-out",
         )}
       >
@@ -643,7 +643,7 @@ export function CashScreen() {
                   key={item.label}
                   type="button"
                   onClick={() => setPreset(item)}
-                  className="flex h-(--c-control-height-sm) items-center gap-1.5 rounded-full border border-border bg-surface px-3 text-body-sm focus-ring transition-colors duration-fast hover:border-border-strong hover:bg-surface-sunken"
+                  className="flex h-(--c-control-height-sm) items-center gap-1.5 rounded-pill border border-border bg-surface px-3 text-body-sm focus-ring transition-colors duration-fast hover:border-border-strong hover:bg-surface-sunken"
                 >
                   <Icon
                     className={cn(

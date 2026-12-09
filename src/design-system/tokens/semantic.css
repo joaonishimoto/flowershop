@@ -146,6 +146,8 @@
   /* Large photo frames, such as the storefront banner */
   --s-radius-xl: min(calc(var(--theme-radius) * 2), var(--p-radius-2xl));
   --s-radius-full: var(--p-radius-full);
+  /* Chips, badges, pill buttons and round icon buttons: round, or straight when the store picks "Retos". */
+  --s-radius-pill: var(--theme-pill-radius, var(--p-radius-full));
 
   --s-border-width: var(--p-border-1);
 

@@ -21,7 +21,7 @@ type Look = SiteVariant<"categories">;
 const looks: Record<Look, { button: string; frame: string; label?: string; sizes: string }> = {
   circles: {
     button: "w-(--c-category-width) items-center text-center",
-    frame: "max-w-24 rounded-full bg-transparent p-(--c-story-ring-width)",
+    frame: "max-w-24 rounded-pill bg-transparent p-(--c-story-ring-width)",
     sizes: "96px",
   },
   tiles: {
@@ -80,7 +80,7 @@ function CategoryButton({
         aria-pressed={pressed}
         onClick={onClick}
         style={delay}
-        className="group flex shrink-0 reveal-rise snap-start items-center gap-2.5 rounded-full border border-border bg-surface py-1.5 pr-4 pl-1.5 text-body-sm font-semibold focus-ring transition-colors duration-base hover:animate-swing hover:border-border-strong aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-on-brand"
+        className="group flex shrink-0 reveal-rise snap-start items-center gap-2.5 rounded-pill border border-border bg-surface py-1.5 pr-4 pl-1.5 text-body-sm font-semibold focus-ring transition-colors duration-base hover:animate-swing hover:border-border-strong aria-pressed:border-brand aria-pressed:bg-brand aria-pressed:text-on-brand"
       >
         <span className="relative size-10 shrink-0 overflow-hidden rounded-full bg-surface-sunken">
           <Image src={image.src} alt="" fill sizes={style.sizes} className="object-cover" />
@@ -119,7 +119,7 @@ function CategoryButton({
         {look === "circles" ? (
           <span
             aria-hidden
-            className="absolute inset-0 rounded-full bg-conic from-brand via-accent-solid to-brand opacity-40 transition-opacity duration-slow group-hover:opacity-100 group-aria-pressed:animate-spin-slow group-aria-pressed:opacity-100"
+            className="absolute inset-0 rounded-pill bg-conic from-brand via-accent-solid to-brand opacity-40 transition-opacity duration-slow group-hover:opacity-100 group-aria-pressed:animate-spin-slow group-aria-pressed:opacity-100"
           />
         ) : null}
         <span
@@ -131,7 +131,7 @@ function CategoryButton({
           <span
             className={cn(
               "relative block size-full overflow-hidden",
-              look === "circles" && "rounded-full border-2 border-bg",
+              look === "circles" && "rounded-pill border-2 border-bg",
             )}
           >
             <Image

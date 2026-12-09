@@ -40,7 +40,7 @@ function useScrolled(): boolean {
 }
 
 const menuLink =
-  "rounded-full px-3 py-2 text-body-sm font-medium whitespace-nowrap text-text-muted focus-ring transition-colors duration-base hover:bg-surface-sunken hover:text-text";
+  "rounded-pill px-3 py-2 text-body-sm font-medium whitespace-nowrap text-text-muted focus-ring transition-colors duration-base hover:bg-surface-sunken hover:text-text";
 
 function CartButton() {
   const data = useStorefront();
@@ -58,7 +58,7 @@ function CartButton() {
       id={CART_BUTTON_ID}
       onClick={() => setCartOpen(true)}
       aria-label={count > 0 ? `Cesta, ${count} ${count === 1 ? "item" : "itens"}` : "Cesta vazia"}
-      className="relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-full bg-brand px-3 text-body-sm font-semibold text-on-brand focus-ring transition-colors duration-base hover:bg-brand-hover sm:px-4"
+      className="relative inline-flex h-11 min-w-11 items-center justify-center gap-2 rounded-pill bg-brand px-3 text-body-sm font-semibold text-on-brand focus-ring transition-colors duration-base hover:bg-brand-hover sm:px-4"
     >
       <ShoppingBag className="size-5" aria-hidden />
       <span className="hidden sm:inline">Cesta</span>
@@ -70,7 +70,7 @@ function CartButton() {
           <span
             key={shown}
             aria-hidden
-            className="absolute -top-1 -right-1 flex h-5 min-w-5 animate-pop items-center justify-center rounded-full bg-accent-solid px-1 text-caption font-bold text-on-accent-solid ring-2 ring-bg"
+            className="absolute -top-1 -right-1 flex h-5 min-w-5 animate-pop items-center justify-center rounded-pill bg-accent-solid px-1 text-caption font-bold text-on-accent-solid ring-2 ring-bg"
           >
             {shown}
           </span>
@@ -118,7 +118,7 @@ function SearchBox({ className, id }: { className?: string; id: string }) {
         }}
         placeholder="Buscar flores, cestas…"
         autoComplete="off"
-        className="h-11 w-full rounded-full border border-transparent bg-surface-sunken pr-4 pl-11 text-body-sm text-text focus-ring transition-colors duration-base placeholder:text-text-muted focus:border-border-strong focus:bg-surface"
+        className="h-11 w-full rounded-pill border border-transparent bg-surface-sunken pr-4 pl-11 text-body-sm text-text focus-ring transition-colors duration-base placeholder:text-text-muted focus:border-border-strong focus:bg-surface"
       />
     </form>
   );
@@ -205,7 +205,7 @@ export function SiteHeader() {
             rel="noopener"
             aria-label="Falar no WhatsApp"
             title="Falar no WhatsApp"
-            className="flex size-11 items-center justify-center rounded-full bg-whatsapp-subtle text-whatsapp-text focus-ring transition-colors duration-base hover:bg-whatsapp hover:text-on-whatsapp"
+            className="flex size-11 items-center justify-center rounded-pill bg-whatsapp-subtle text-whatsapp-text focus-ring transition-colors duration-base hover:bg-whatsapp hover:text-on-whatsapp"
           >
             <WhatsAppIcon className="size-5" />
           </a>

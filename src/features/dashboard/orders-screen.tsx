@@ -1,6 +1,6 @@
 "use client";
 
-import { Inbox, Keyboard, Plus, Search, X } from "lucide-react";
+import { Inbox, Keyboard, Plus, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
@@ -8,12 +8,12 @@ import { orderStatuses, type Order } from "@/data/schemas/order";
 import { Button } from "@/design-system/components/button";
 import { Chip } from "@/design-system/components/chip";
 import { EmptyState } from "@/design-system/components/empty-state";
-import { Input } from "@/design-system/components/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system/components/tabs";
 import { formatPrice } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
 import { useShortcuts } from "@/lib/use-shortcuts";
 
+import { openSearch } from "./command-search";
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { NewOrderForm, type OrderStart } from "./new-order-form";
@@ -36,12 +36,6 @@ import { Bench } from "./production-screen";
 import { Screen } from "./screen";
 import { ShortcutsDialog } from "./shortcuts-dialog";
 
-const matches = (order: Order, query: string) =>
-  [String(order.number), order.buyerName, order.recipientName, order.neighborhood]
-    .join(" ")
-    .toLowerCase()
-    .includes(query.trim().toLowerCase());
-
 /** Ways of looking at the same orders. The bench is the florist's: what to assemble, in order. */
 const ordersViews = ["kanban", "bancada", "lista", "cancelados"] as const;
 type OrdersView = (typeof ordersViews)[number];
@@ -56,7 +50,6 @@ export function OrdersScreen() {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
-  const [query, setQuery] = useState("");
   const [start, setStart] = useState<OrderStart | null>(null);
   // Filters live in the address, so the home screen can link to a list already narrowed.
   const filters = parseFilters(params.get("filtro"));
@@ -92,7 +85,6 @@ export function OrdersScreen() {
 
   const found = now
     ? orders
-        .filter((order) => matches(order, query))
         .filter((order) => !queue || inQueue(order, queue, now, today))
         .filter((order) => filters.every((filter) => matchesFilter(order, filter, now)))
         .sort(byWorkOrder)
@@ -101,7 +93,7 @@ export function OrdersScreen() {
   const atWork = found.filter(
     (order) => order.status !== "delivered" || order.deliveryDate >= today,
   );
-  const called = cancelledOrders.filter((order) => matches(order, query));
+  const called = cancelledOrders;
   const open = [...orders, ...cancelledOrders].find((order) => order.id === openId) ?? null;
   // Work already started and due: what the bench is waiting on.
   const onBench = orders.filter(
@@ -125,7 +117,7 @@ export function OrdersScreen() {
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
   useShortcuts({
     n: () => setStart({}),
-    "/": () => document.getElementById("orders-search")?.focus(),
+    "/": openSearch,
     j: () => step(1),
     k: () => step(-1),
     "?": () => setShortcutsOpen(true),
@@ -133,7 +125,7 @@ export function OrdersScreen() {
 
   if (!now) return <Screen title="Pedidos">{null}</Screen>;
 
-  const narrowed = query !== "" || queue !== null || filters.length > 0;
+  const narrowed = queue !== null || filters.length > 0;
 
   const nothingFound = (
     <EmptyState
@@ -141,7 +133,7 @@ export function OrdersScreen() {
       title={narrowed ? "Nenhum pedido com esses filtros" : "Nenhum pedido ainda"}
       description={
         narrowed
-          ? "Tire um filtro ou confira o que foi digitado na busca."
+          ? "Tire um filtro para ver mais pedidos."
           : "Os pedidos da vitrine aparecem aqui na hora. Os de balcão, telefone e WhatsApp entram por Novo pedido."
       }
       action={
@@ -149,7 +141,6 @@ export function OrdersScreen() {
           <Button
             variant="secondary"
             onClick={() => {
-              setQuery("");
               savePrefs(store.id, "");
               router.replace(pathname, { scroll: false });
             }}
@@ -174,21 +165,6 @@ export function OrdersScreen() {
           wide
           actions={
             <div className="flex w-full gap-2 sm:w-auto">
-              <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
-                  aria-hidden
-                />
-                <Input
-                  type="search"
-                  value={query}
-                  onChange={(event) => setQuery(event.target.value)}
-                  id="orders-search"
-                  placeholder="Buscar pedido"
-                  aria-label="Buscar pedidos por número, nome ou região"
-                  className="pl-9"
-                />
-              </div>
               <Button
                 variant="ghost"
                 className="hidden w-(--c-control-height-md) shrink-0 px-0 lg:flex"

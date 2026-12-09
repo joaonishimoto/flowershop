@@ -13,7 +13,7 @@ import { CATALOG_ID, FAQ_ID, VISIT_ID } from "./storefront-ui-store";
 
 const navLink = "rounded-sm text-body-sm font-medium focus-ring hover:underline";
 const roundLink =
-  "flex size-10 items-center justify-center rounded-full border border-border bg-surface focus-ring transition-colors duration-base hover:border-border-strong [&_svg]:size-4";
+  "flex size-10 items-center justify-center rounded-pill border border-border bg-surface focus-ring transition-colors duration-base hover:border-border-strong [&_svg]:size-4";
 
 function Fact({ icon, children }: { icon: ReactNode; children: ReactNode }) {
   return (

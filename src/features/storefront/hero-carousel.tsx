@@ -269,12 +269,12 @@ function Controls({ slides, autoplay }: { slides: HeroSlide[]; autoplay: Autopla
   if (slides.length < 2) return null;
 
   return (
-    <div className="absolute right-3 bottom-3 flex items-center gap-1 rounded-full bg-bg/90 px-2 py-1 text-text shadow-md backdrop-blur-sm lg:right-5 lg:bottom-5 lg:p-1">
+    <div className="absolute right-3 bottom-3 flex items-center gap-1 rounded-pill bg-bg/90 px-2 py-1 text-text shadow-md backdrop-blur-sm lg:right-5 lg:bottom-5 lg:p-1">
       <button
         type="button"
         onClick={() => go(index - 1)}
         aria-label="Destaque anterior"
-        className="hidden size-9 items-center justify-center rounded-full text-text focus-ring transition-colors duration-base hover:bg-surface-sunken lg:flex"
+        className="hidden size-9 items-center justify-center rounded-pill text-text focus-ring transition-colors duration-base hover:bg-surface-sunken lg:flex"
       >
         <ChevronLeft className="size-5" aria-hidden />
       </button>
@@ -288,7 +288,7 @@ function Controls({ slides, autoplay }: { slides: HeroSlide[]; autoplay: Autopla
             aria-current={position === index ? "true" : undefined}
             className="group flex h-6 w-5 items-center rounded-sm focus-ring lg:w-6"
           >
-            <span className="relative block h-1 w-full overflow-hidden rounded-full bg-brand-text/20">
+            <span className="relative block h-1 w-full overflow-hidden rounded-pill bg-brand-text/20">
               {position === index ? (
                 <span
                   key={`${index}-${playing}`}
@@ -306,7 +306,7 @@ function Controls({ slides, autoplay }: { slides: HeroSlide[]; autoplay: Autopla
         type="button"
         onClick={() => go(index + 1)}
         aria-label="Próximo destaque"
-        className="hidden size-9 items-center justify-center rounded-full text-text focus-ring transition-colors duration-base hover:bg-surface-sunken lg:flex"
+        className="hidden size-9 items-center justify-center rounded-pill text-text focus-ring transition-colors duration-base hover:bg-surface-sunken lg:flex"
       >
         <ChevronRight className="size-5" aria-hidden />
       </button>
