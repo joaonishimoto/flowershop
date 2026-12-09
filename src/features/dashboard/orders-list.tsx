@@ -69,7 +69,7 @@ export function OrdersList({ orders, now, onOpen }: ListProps) {
         <div
           role="region"
           aria-label="Pedidos selecionados"
-          className="sticky top-2 z-sticky flex flex-wrap items-center gap-2 rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-body-sm shadow-md"
+          className="sticky top-(--c-sticky-top) z-sticky flex flex-wrap items-center gap-2 rounded-lg border border-border-strong bg-surface-raised px-3 py-2 text-body-sm shadow-md"
         >
           <strong className="mr-auto">
             {formatCount(chosen.length, "selecionado", "selecionados")}

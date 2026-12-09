@@ -193,8 +193,12 @@ type AppShellProps = {
    * The other items go under "Mais". Without it, the phone gets a menu button.
    */
   mobileBar?: string[];
-  /** A search button, as a field in the menu or as an icon in the phone's top bar. */
-  search?: (compact: boolean) => ReactNode;
+  /**
+   * A bar fixed at the top of the page, such as search on the left and the
+   * account's buttons on the right. `compact` is the phone's version, beside
+   * the identity. Without it, the theme switch stays in the side menu.
+   */
+  topBar?: (compact: boolean) => ReactNode;
   children: ReactNode;
 };
 
@@ -205,7 +209,7 @@ export function AppShell({
   items,
   navFooter,
   mobileBar,
-  search,
+  topBar,
   children,
 }: AppShellProps) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -223,12 +227,11 @@ export function AppShell({
       </a>
       <aside className="sticky top-0 hidden h-dvh w-(--c-sidebar-width) shrink-0 flex-col gap-3 border-r border-border bg-surface p-3 lg:flex">
         {identity}
-        {search?.(false)}
         <Nav label={navLabel} items={items} footer={navFooter} />
-        <ModeToggle />
+        {topBar ? null : <ModeToggle />}
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-sticky flex items-center gap-1 border-b border-border bg-surface px-2 py-1.5 lg:hidden">
+        <header className="sticky top-0 z-sticky flex h-(--c-topbar-height) items-center gap-1 border-b border-border bg-surface px-2 lg:hidden">
           {mobileBar ? null : (
             <Dialog open={menuOpen} onOpenChange={setMenuOpen}>
               <DialogTrigger asChild>
@@ -251,9 +254,13 @@ export function AppShell({
             </Dialog>
           )}
           <div className="min-w-0 flex-1">{identity}</div>
-          {search?.(true)}
-          <ModeToggle compact />
+          {topBar ? topBar(true) : <ModeToggle compact />}
         </header>
+        {topBar ? (
+          <header className="sticky top-0 z-sticky hidden h-(--c-topbar-height) items-center gap-3 border-b border-border bg-surface px-4 lg:flex lg:px-8">
+            {topBar(false)}
+          </header>
+        ) : null}
         <main
           id="conteudo"
           className={cn("flex-1", mobileBar && "pb-(--c-mobile-bar-height) lg:pb-0")}

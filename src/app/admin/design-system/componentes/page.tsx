@@ -44,6 +44,7 @@ import {
 import { CommandPaletteDemo } from "@/design-system/docs/command-demo";
 import { NavSectionsDemo } from "@/design-system/docs/nav-demo";
 import { SidePanelDemo } from "@/design-system/docs/side-panel-demo";
+import { TopBarDemo } from "@/design-system/docs/top-bar-demo";
 import { Demo, Section, SectionNav } from "@/design-system/docs/parts";
 import {
   sampleDays,
@@ -321,8 +322,14 @@ export default function ComponentsPage() {
               <SidePanelDemo />
             </Demo>
             <Demo
+              title="Barra do topo"
+              note="Fica fixa no topo do painel: busca à esquerda; notificações, tema e configurações à direita. O sino ganha um ponto quando há pedido novo ou atrasado e abre a lista, com o som de pedido novo. No celular fica só com ícones. Altura em --c-topbar-height, busca em --c-topbar-search-width, menu em --c-notify-width; o que gruda ao rolar usa --c-sticky-top."
+            >
+              <TopBarDemo />
+            </Demo>
+            <Demo
               title="Busca rápida (⌘K)"
-              note="Abre com ⌘K (Ctrl K) ou pelo campo Buscar da barra lateral (ícone no celular). Acha páginas, pedidos (pelo número ou nome), clientes e produtos, sem ligar para acento; setas movem e Enter abre. Medidas em --c-command-*."
+              note="Abre com ⌘K (Ctrl K) ou pelo campo de busca da barra do topo (ícone no celular). Acha páginas, pedidos (pelo número ou nome), clientes e produtos, sem ligar para acento; setas movem e Enter abre. Medidas em --c-command-*."
             >
               <CommandPaletteDemo />
             </Demo>
