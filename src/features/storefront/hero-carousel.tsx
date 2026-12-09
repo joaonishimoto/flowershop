@@ -12,6 +12,7 @@ import { openStatus, sameDayWindow } from "@/lib/store-hours";
 import { useNow } from "@/lib/use-now";
 import { whatsappLink } from "@/lib/whatsapp";
 
+import { DrawnFlower } from "./drawn-flower";
 import type { SiteVariant } from "./site-options";
 import { useHeroImages, useSiteVariant } from "./site-store";
 import { useStorefront } from "./storefront-provider";
@@ -65,10 +66,21 @@ function useAutoplay(count: number) {
 
 type Look = Exclude<SiteVariant<"hero">, "carousel">;
 
-/** What changes from one side-by-side banner to another: frame, photo and type. */
+/** What changes from one banner to another: frame, photo and type. */
 const looks: Record<
   Look,
-  { frame: string; photo: string; copy: string; heading: string; lead: string; action: string }
+  {
+    frame: string;
+    photo: string;
+    copy: string;
+    heading: string;
+    lead: string;
+    action: string;
+    /** The photo's shape on small screens and beside the text. */
+    ratio?: string;
+    /** Text centred, as on a film poster. */
+    center?: boolean;
+  }
 > = {
   stall: {
     frame: "rounded-xl bg-brand p-2 text-on-brand lg:p-3",
@@ -102,7 +114,44 @@ const looks: Record<
     lead: "text-text-muted",
     action: buttonVariants({ size: "lg" }),
   },
+  postcard: {
+    frame: "rounded-xl bg-surface-sunken",
+    photo:
+      "m-5 rotate-(--c-postcard-tilt) border-(length:--c-postcard-border) border-surface bg-surface shadow-lg transition-[rotate,scale] duration-slower ease-soft hover:rotate-0 lg:col-span-2 lg:m-12",
+    copy: "lg:col-span-3 lg:my-10 lg:border-r-2 lg:border-dashed lg:border-border-strong",
+    heading: "text-brand-text",
+    lead: "text-text-muted",
+    action: buttonVariants({ size: "lg" }),
+  },
+  garden: {
+    frame: "rounded-xl bg-brand-subtle",
+    photo:
+      "mx-auto my-8 w-3/4 overflow-hidden rounded-full shadow-lg ring-8 ring-surface lg:col-span-2 lg:m-12 lg:w-auto lg:self-center",
+    ratio: "aspect-square",
+    copy: "lg:col-span-3",
+    heading: "text-brand-text",
+    lead: "text-text-muted",
+    action: buttonVariants({ size: "lg" }),
+  },
+  cinema: {
+    frame: "rounded-xl bg-bg text-text scheme-dark",
+    photo: "",
+    copy: "",
+    heading: "text-text lg:text-display",
+    lead: "text-text-muted",
+    action: buttonVariants({ size: "lg" }),
+    center: true,
+  },
 };
+
+/** Flowers drawn around the Jardim desenhado banner, each swaying on its own beat. */
+const gardenFlowers = [
+  "top-4 right-6 size-14 lg:right-2/5",
+  "bottom-6 left-4 size-10 hidden lg:block",
+  "top-1/3 right-2 size-9",
+  "bottom-4 right-1/3 size-16 hidden lg:block",
+  "top-6 left-1/2 size-8 hidden lg:block",
+];
 
 function SlideCopy({
   slide,
@@ -126,6 +175,7 @@ function SlideCopy({
       className={cn(
         "col-start-1 row-start-1 transition-[opacity,translate] duration-slower ease-soft",
         active ? "opacity-100" : "translate-y-3 opacity-0",
+        style?.center && "text-center",
       )}
     >
       <Heading
@@ -138,11 +188,12 @@ function SlideCopy({
         className={cn(
           "mt-4 max-w-(--c-hero-lead-width) text-body lg:text-subheading",
           style?.lead ?? "text-text-muted",
+          style?.center && "mx-auto",
         )}
       >
         {slide.text}
       </p>
-      <div className="mt-6 flex flex-wrap gap-3">
+      <div className={cn("mt-6 flex flex-wrap gap-3", style?.center && "justify-center")}>
         <a
           href={`#${CATALOG_ID}`}
           onClick={(event) => {
@@ -171,7 +222,16 @@ function SlideCopy({
 type Autoplay = ReturnType<typeof useAutoplay>;
 
 /** The slides' photos, one over the other, with the shop's own where it changed them. */
-function Photos({ slides, index }: { slides: HeroSlide[]; index: number }) {
+function Photos({
+  slides,
+  index,
+  drift,
+}: {
+  slides: HeroSlide[];
+  index: number;
+  /** The showing photo slowly comes closer while it stays. */
+  drift?: boolean;
+}) {
   const { storeId } = useStorefront();
   const own = useHeroImages(storeId);
 
@@ -197,6 +257,7 @@ function Photos({ slides, index }: { slides: HeroSlide[]; index: number }) {
           "object-cover object-(--focus-narrow) transition-[opacity,scale] ease-soft lg:object-(--focus-wide)",
           "duration-slower motion-reduce:transition-none",
           position === index ? "opacity-100" : "scale-105 opacity-0",
+          drift && position === index && "animate-ken-burns",
         )}
       />
     );
@@ -284,6 +345,26 @@ function Slides({
   );
 }
 
+/** The postmark lands once the copy has settled. */
+const postmarkDelay = { "--c-stagger-index": 6 } as CSSProperties;
+
+/** The stamp and the postmark of the Cartão-postal banner. */
+function PostcardMarks({ name, today }: { name: string; today: boolean }) {
+  return (
+    <span aria-hidden>
+      <span className="absolute top-3 right-3 flex size-(--c-stamp-size) rotate-3 items-center justify-center rounded-sm border-2 border-dashed border-brand bg-surface font-heading text-title text-brand-text shadow-sm">
+        {name.charAt(0)}
+      </span>
+      <span
+        className="absolute top-4 left-4 flex size-(--c-stamp-size) reveal-stamp flex-col items-center justify-center rounded-full border-2 border-brand-text/70 bg-surface/60 text-center text-caption font-bold text-brand-text/80 uppercase"
+        style={postmarkDelay}
+      >
+        {today ? "Chega hoje" : "Entrega cedo"}
+      </span>
+    </span>
+  );
+}
+
 /** Banner with the store's highlights, in the look the shop chose. */
 export function HeroCarousel() {
   const { storeId, content, delivery, storeName } = useStorefront();
@@ -317,7 +398,13 @@ export function HeroCarousel() {
   };
 
   const place = (
-    <p className={cn("mb-4 flex items-center gap-2 text-body-sm", quiet)}>
+    <p
+      className={cn(
+        "mb-4 flex items-center gap-2 text-body-sm",
+        quiet,
+        style?.center && "justify-center",
+      )}
+    >
       <span
         aria-hidden
         className={cn(
@@ -336,6 +423,7 @@ export function HeroCarousel() {
         "mt-6 flex flex-wrap gap-x-6 gap-y-2 text-body-sm",
         quiet,
         look === "magazine" && "border-t border-text pt-4",
+        style?.center && "justify-center",
       )}
     >
       <li className="flex items-center gap-2">
@@ -364,9 +452,38 @@ export function HeroCarousel() {
     onBlur: () => setHeld(false),
   };
 
-  if (look && style) {
+  if (look === "cinema" && style) {
     return (
       <section aria-labelledby="destaque-titulo">
+        <div
+          {...group}
+          data-theme-scope=""
+          className={cn(
+            "relative grid min-h-(--c-hero-min-height) place-items-center overflow-hidden",
+            style.frame,
+          )}
+        >
+          <div {...swipe} className="absolute inset-0 touch-pan-y">
+            <Photos slides={slides} index={index} drift />
+            <div
+              aria-hidden
+              className="absolute inset-0 bg-linear-to-t from-bg via-bg/75 to-bg/35"
+            />
+            <Controls slides={slides} autoplay={autoplay} />
+          </div>
+          <div className="relative mx-auto flex max-w-prose flex-col px-5 pt-16 pb-20 motion-safe:animate-rise-in lg:py-20">
+            {place}
+            <Slides slides={slides} autoplay={autoplay} look={look} />
+            {facts}
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  if (look && style) {
+    return (
+      <section aria-labelledby="destaque-titulo" data-reveal="shown">
         <div
           {...group}
           // The dark look recomputes the colour tokens for itself, whatever the page's mode.
@@ -376,16 +493,30 @@ export function HeroCarousel() {
             style.frame,
           )}
         >
+          {look === "garden"
+            ? gardenFlowers.map((place, position) => (
+                <DrawnFlower
+                  key={place}
+                  index={position}
+                  tone={position % 2 ? "accent" : "brand"}
+                  className={cn("absolute animate-sway", place)}
+                />
+              ))
+            : null}
           <div
             {...swipe}
             className={cn(
-              "relative aspect-4/3 touch-pan-y sm:aspect-2/1 lg:order-2 lg:aspect-auto",
+              "relative touch-pan-y lg:order-2",
+              style.ratio ?? "aspect-4/3 sm:aspect-2/1 lg:aspect-auto",
               style.photo,
             )}
           >
             <Photos slides={slides} index={index} />
-            <Controls slides={slides} autoplay={autoplay} />
+            {look === "postcard" ? <PostcardMarks name={storeName} today={today} /> : null}
+            {look === "garden" ? null : <Controls slides={slides} autoplay={autoplay} />}
           </div>
+          {/* The round photo would cut the controls, so they sit on the frame. */}
+          {look === "garden" ? <Controls slides={slides} autoplay={autoplay} /> : null}
           <div className={cn("flex flex-col justify-center p-5 pb-7 sm:p-7 lg:p-12", style.copy)}>
             {place}
             <Slides slides={slides} autoplay={autoplay} look={look} />

@@ -11,6 +11,7 @@ import { EmptyState } from "@/design-system/components/empty-state";
 import { ItemPhoto } from "@/design-system/components/item-photo";
 import { PageHeader as PanelPageHeader } from "@/design-system/components/page-header";
 import { Skeleton } from "@/design-system/components/skeleton";
+import { DrawnFlower } from "@/features/storefront/drawn-flower";
 import { ShowcaseCover } from "@/features/storefront/showcase-cover";
 import {
   Table,
@@ -387,6 +388,19 @@ export default function ComponentsPage() {
             <p className="text-body-sm text-text-muted">
               Veja em Configurações › Vitrine e Configurações › Marca.
             </p>
+          </Demo>
+          <Demo
+            title="Estilos de cada dobra"
+            note="Configurações › Vitrine › Estilo de cada dobra. Banner (8): Carrossel, Vitrine de banca, Foto em arco, Capa de revista, Escuro de impacto, Cartão-postal (foto inclinada com selo e carimbo, --c-postcard-*, --c-stamp-*), Jardim desenhado (foto redonda com flores que balançam, animate-sway, --c-sway-*) e Tela de cinema (foto na tela toda com aproximação lenta, animate-ken-burns, --c-ken-burns-*). Categorias (5): Stories com anel (anel em gradiente que gira na escolhida, animate-spin-slow, --c-story-ring-width), Blocos com foto (nome sobre a foto), Janelas em arco (--c-arch-width), Polaroides (tortas, endireitam no hover, --c-polaroid-*) e Etiquetas de feira (balançam no hover, animate-swing, --c-label-hole). Como funciona (5): Passos com foto e conversa, Blocos numerados (número sobe), Linha do tempo (linha que se desenha, reveal-draw), Comanda da loja (papel picotado com carimbo de entregue, reveal-stamp, --c-receipt-width) e Flores que desabrocham (reveal-bloom, --c-flower-*). Avaliações (5): Google, Bilhetes (entram em sequência e endireitam no hover), Depoimento em destaque (aspas que surgem), Prints de conversa (balões e digitando, animate-typing, --c-typing-dot) e Cartas na mesa (pilha em que a carta passa voando, animate-deal-out, --c-deck-*). Dúvidas (4): Respondidas pela florista, Perguntas de balcão (numeradas, + vira ×), Cartões que viram (giro 3D, --c-flip-*) e Caderno da florista (papel pautado, paper-ruled, resposta escrita da esquerda para a direita, reveal-write, --c-notebook-*). Movimento: Reveal marca data-reveal (waiting, shown) e os filhos entram com reveal-rise, reveal-pop, reveal-draw, reveal-bloom e reveal-stamp, um depois do outro pelo --c-stagger-index e --c-reveal-step. Tudo fica parado para quem pede menos movimento. Miniaturas das opções em public/vitrine-opcoes."
+          >
+            <div className="flex flex-wrap items-end gap-6">
+              <DrawnFlower className="size-12 animate-sway" />
+              <DrawnFlower tone="accent" index={3} className="size-12 animate-sway" />
+              <DrawnFlower stem index={5} className="h-20 w-10 animate-sway" />
+              <p className="text-body-sm text-text-muted">
+                DrawnFlower: a flor desenhada do Jardim, das Flores que desabrocham e do Caderno.
+              </p>
+            </div>
           </Demo>
           <Demo
             title="Marca"

@@ -340,3 +340,220 @@
     outline-color: var(--s-color-focus-ring);
   }
 }
+
+/*
+ * Vitrine motion. A Reveal marks itself data-reveal="waiting" until it scrolls
+ * into view, then "shown"; the utilities below play once on the way in, each
+ * child delayed by its --c-stagger-index. Only "backwards" fill, so hover
+ * movement keeps working once the entrance is over. Without motion, nothing moves.
+ */
+@keyframes reveal-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--c-reveal-distance);
+  }
+}
+@keyframes reveal-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+  60% {
+    scale: 1.06;
+  }
+}
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    scale: 2.4;
+    rotate: calc(var(--c-stamp-tilt) * 3);
+  }
+  60% {
+    opacity: 1;
+    scale: 0.92;
+  }
+}
+@keyframes write-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes sway {
+  from {
+    rotate: calc(var(--c-sway-angle) * -1);
+  }
+  to {
+    rotate: var(--c-sway-angle);
+  }
+}
+@keyframes ken-burns {
+  to {
+    scale: var(--c-ken-burns-scale);
+  }
+}
+@keyframes spin {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes swing {
+  25% {
+    rotate: calc(var(--c-sway-angle) * 2);
+  }
+  75% {
+    rotate: calc(var(--c-sway-angle) * -2);
+  }
+}
+@keyframes typing {
+  0%,
+  60%,
+  to {
+    translate: 0 0;
+    opacity: 0.4;
+  }
+  30% {
+    translate: 0 calc(var(--c-typing-dot) * -1);
+    opacity: 1;
+  }
+}
+@keyframes deal-out {
+  to {
+    opacity: 0;
+    translate: var(--c-deck-throw) calc(var(--c-deck-offset) * -4);
+    rotate: var(--c-deck-spin);
+  }
+}
+@utility reveal-rise {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal="waiting"] & {
+      opacity: 0;
+    }
+    [data-reveal="shown"] & {
+      animation: reveal-rise var(--s-duration-slower) var(--s-ease-soft)
+        calc(var(--c-reveal-step) * var(--c-stagger-index)) backwards;
+    }
+  }
+}
+@utility reveal-pop {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal="waiting"] & {
+      opacity: 0;
+    }
+    [data-reveal="shown"] & {
+      animation: reveal-pop var(--s-duration-slower) var(--s-ease-soft)
+        calc(var(--c-reveal-step) * var(--c-stagger-index)) backwards;
+    }
+  }
+}
+/* A line that draws itself from the left, or from the top with origin-top. */
+@utility reveal-draw {
+  transform-origin: left;
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal="waiting"] & {
+      scale: 0 1;
+    }
+    [data-reveal="shown"] & {
+      animation: progress var(--c-intro-bar-duration) var(--s-ease-standard)
+        calc(var(--c-reveal-step) * var(--c-stagger-index)) backwards;
+    }
+  }
+}
+@utility reveal-draw-down {
+  transform-origin: top;
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal="waiting"] & {
+      scale: 1 0;
+    }
+    [data-reveal="shown"] & {
+      animation: grow-down var(--c-intro-bar-duration) var(--s-ease-standard)
+        calc(var(--c-reveal-step) * var(--c-stagger-index)) backwards;
+    }
+  }
+}
+@keyframes grow-down {
+  from {
+    scale: 1 0;
+  }
+}
+@utility reveal-bloom {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal="waiting"] & {
+      scale: 0;
+    }
+    [data-reveal="shown"] & {
+      animation: bloom var(--s-duration-slower) var(--s-ease-soft)
+        calc(var(--c-reveal-step) * var(--c-stagger-index)) backwards;
+    }
+  }
+}
+/* A rubber stamp landing, after everything else in the block. */
+@utility reveal-stamp {
+  rotate: var(--c-stamp-tilt);
+  @media (prefers-reduced-motion: no-preference) {
+    [data-reveal="waiting"] & {
+      opacity: 0;
+    }
+    [data-reveal="shown"] & {
+      animation: stamp-in var(--c-stamp-duration) var(--s-ease-soft)
+        calc(var(--c-reveal-step) * var(--c-stagger-index)) backwards;
+    }
+  }
+}
+/* Text that appears as if written, left to right. */
+@utility reveal-write {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: write-in var(--s-duration-slower) var(--s-ease-standard) both;
+  }
+}
+@utility animate-sway {
+  transform-origin: bottom;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: sway var(--c-sway-duration) var(--s-ease-standard)
+      calc(var(--c-reveal-step) * var(--c-stagger-index) * -7) infinite alternate;
+  }
+}
+@utility animate-ken-burns {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: ken-burns var(--c-ken-burns-duration) linear both;
+  }
+}
+@utility animate-spin-slow {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: spin var(--c-ring-spin-duration) linear infinite;
+  }
+}
+@utility animate-swing {
+  transform-origin: top;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: swing var(--s-duration-slower) var(--s-ease-standard);
+  }
+}
+@utility animate-typing {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: typing var(--c-pulse-duration) var(--s-ease-standard) infinite;
+    animation-delay: calc(var(--c-reveal-step) * var(--c-stagger-index) * 2);
+  }
+}
+@utility animate-deal-out {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: deal-out var(--s-duration-slower) var(--s-ease-standard) forwards;
+  }
+}
+/* Ruled paper, with the line height of the text that sits on it. */
+@utility paper-ruled {
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--c-notebook-line) - 1px),
+    var(--s-color-border) calc(var(--c-notebook-line) - 1px)
+  );
+  background-size: 100% var(--c-notebook-line);
+}
+@utility backface-hidden {
+  backface-visibility: hidden;
+}
+@utility preserve-3d {
+  transform-style: preserve-3d;
+}

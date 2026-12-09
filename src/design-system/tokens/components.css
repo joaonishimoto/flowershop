@@ -279,6 +279,44 @@
   --c-marquee-duration: var(--p-duration-60000);
   --c-review-width: calc(var(--p-space-unit) * 88);
   --c-step-photo-height: calc(var(--p-space-unit) * 86);
+  /*
+   * Vitrine looks (Configurações › Vitrine). Children of a Reveal arrive one
+   * after another, --c-reveal-step apart, from --c-reveal-distance below.
+   */
+  --c-reveal-step: var(--p-duration-100);
+  --c-reveal-distance: calc(var(--p-space-unit) * 6);
+  --c-stamp-duration: var(--p-duration-700);
+  --c-stamp-tilt: -12deg;
+  --c-sway-angle: 3deg;
+  --c-sway-duration: var(--p-duration-4000);
+  --c-ken-burns-scale: 1.08;
+  --c-ken-burns-duration: var(--p-duration-6000);
+  --c-ring-spin-duration: var(--p-duration-4000);
+  --c-story-ring-width: calc(var(--p-space-unit) * 0.75);
+  --c-postcard-tilt: 2deg;
+  --c-postcard-border: calc(var(--p-space-unit) * 3);
+  --c-stamp-size: calc(var(--p-space-unit) * 16);
+  --c-polaroid-tilt: 3deg;
+  --c-polaroid-width: calc(var(--p-space-unit) * 36);
+  --c-polaroid-chin: calc(var(--p-space-unit) * 10);
+  --c-arch-width: calc(var(--p-space-unit) * 32);
+  --c-label-hole: calc(var(--p-space-unit) * 2);
+  --c-flower-size: calc(var(--p-space-unit) * 18);
+  --c-flower-center: calc(var(--c-flower-size) / 2);
+  --c-receipt-width: calc(var(--p-space-unit) * 140);
+  --c-flip-height: calc(var(--p-space-unit) * 56);
+  --c-flip-duration: var(--p-duration-700);
+  --c-notebook-line: calc(var(--p-space-unit) * 8);
+  --c-notebook-margin: calc(var(--p-space-unit) * 14);
+  --c-notebook-indent: calc(var(--c-notebook-margin) + var(--p-space-unit) * 5);
+  --c-deck-height: calc(var(--p-space-unit) * 80);
+  --c-deck-offset: calc(var(--p-space-unit) * 3);
+  --c-deck-offset-far: calc(var(--c-deck-offset) * 2);
+  --c-deck-width: calc(var(--p-space-unit) * 112);
+  --c-deck-throw: 120%;
+  --c-deck-spin: 14deg;
+  --c-chat-review-width: calc(var(--p-space-unit) * 100);
+  --c-typing-dot: calc(var(--p-space-unit) * 1.5);
   --c-nudge-width: calc(var(--p-space-unit) * 64);
   --c-mobile-bar-height: calc(var(--p-space-unit) * 18);
   /*
