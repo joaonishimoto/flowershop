@@ -27,7 +27,7 @@ export function CountCard({ count, label, href, tone = "neutral", className }: C
         count === 0 && "bg-surface text-text-muted hover:bg-surface-sunken",
         count > 0 &&
           (tone === "danger"
-            ? "bg-danger text-text-inverse hover:opacity-90"
+            ? "bg-danger-solid text-on-danger-solid hover:opacity-90"
             : tone === "accent"
               ? "bg-accent-solid text-on-accent-solid hover:opacity-90"
               : "bg-surface text-text hover:bg-surface-sunken"),

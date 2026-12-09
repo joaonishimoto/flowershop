@@ -137,6 +137,13 @@
     var(--s-color-surface-sunken)
   );
   --c-kanban-tint-delivered: var(--s-color-surface-sunken);
+  /* The step's own colour, as a dot beside its name on the board and the phone's tabs. */
+  --c-kanban-dot-size: calc(var(--p-space-unit) * 2);
+  --c-kanban-dot-new: var(--s-color-accent);
+  --c-kanban-dot-in_production: var(--s-color-warning);
+  --c-kanban-dot-ready: var(--s-color-brand);
+  --c-kanban-dot-out_for_delivery: var(--s-color-info);
+  --c-kanban-dot-delivered: var(--s-color-border-strong);
   /* Order card of the board, in the styles a shop can pick (Etiqueta, Pétala). */
   --c-order-card-radius: var(--s-radius-xl);
   --c-order-card-padding: calc(var(--p-space-unit) * 3.5);

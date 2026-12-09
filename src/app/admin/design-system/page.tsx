@@ -162,6 +162,7 @@ export default async function DesignSystemPage() {
                 ...color("success"),
                 ...color("warning"),
                 ...color("danger"),
+                ...color("on-danger-solid"),
                 ...color("info"),
               ]}
             />

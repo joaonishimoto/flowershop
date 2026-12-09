@@ -465,7 +465,7 @@ export default function ComponentsPage() {
             </Demo>
             <Demo
               title="Card de contagem"
-              note="Sem borda. Novos usa a cor do badge da barra lateral e Atrasados a de alerta, só com número acima de zero; zerado fica apagado."
+              note="Sem borda. Novos usa a cor do badge da barra lateral e Atrasados um vermelho sólido (danger-solid, igual no claro e no escuro, texto branco), só com número acima de zero; zerado fica apagado."
             >
               <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                 <CountCard count={6} label="Novos para confirmar" tone="accent" href="#pedidos" />
