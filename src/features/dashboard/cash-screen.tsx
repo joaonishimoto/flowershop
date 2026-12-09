@@ -24,6 +24,7 @@ import { SegmentBar, SliceLegend, StatTile } from "@/design-system/components/ch
 import { Chip } from "@/design-system/components/chip";
 import { ChoiceCards } from "@/design-system/components/choice-cards";
 import { Dialog, DialogContent } from "@/design-system/components/dialog";
+import { EmptyState } from "@/design-system/components/empty-state";
 import { Field } from "@/design-system/components/field";
 import { Input } from "@/design-system/components/input";
 import { Kbd } from "@/design-system/components/kbd";
@@ -670,16 +671,18 @@ export function CashScreen() {
               }
             >
               {shown.length === 0 ? (
-                <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-border-strong px-6 py-10 text-center">
-                  <Wallet className="size-6 text-text-muted" aria-hidden />
-                  <p className="font-semibold">
-                    {filter === "out" ? "Nenhuma saída ainda" : "Nenhum lançamento ainda"}
-                  </p>
-                  <p className="max-w-prose text-body-sm text-text-muted">
-                    Os pedidos pagos entram sozinhos. Use Entrada e Saída, ou as teclas E e S, para
-                    o resto.
-                  </p>
-                </div>
+                <EmptyState
+                  size="sm"
+                  icon={Wallet}
+                  title={
+                    filter === "out"
+                      ? "Nenhuma saída ainda"
+                      : filter === "in"
+                        ? "Nenhuma entrada ainda"
+                        : "Nenhum lançamento ainda"
+                  }
+                  description="Os pedidos pagos entram sozinhos. Para o resto, use Entrada e Saída ou as teclas E e S."
+                />
               ) : (
                 <ul className="divide-y divide-border overflow-hidden rounded-lg border border-border bg-surface text-body-sm">
                   {shown.map((entry) => (

@@ -15,6 +15,7 @@ import {
 import { AppShell, NavFooterLink } from "@/features/shell/app-shell";
 import { routes } from "@/lib/routes";
 
+import { CommandSearch, SearchButton } from "./command-search";
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
 import { navItems } from "./dashboard-nav";
@@ -78,6 +79,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       identity={<StoreSwitcher />}
       items={navItems.map((item) => ({ ...item, count: counts[item.href] }))}
       mobileBar={mobileBar}
+      search={(compact) => <SearchButton compact={compact} />}
       navFooter={
         <span onClick={() => markFirstStep(store.id, "storefrontOpened")}>
           <NavFooterLink href={routes.storefront(store.slug)} icon={ExternalLink} external>
@@ -87,6 +89,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       }
     >
       {children}
+      <CommandSearch />
     </AppShell>
   );
 }

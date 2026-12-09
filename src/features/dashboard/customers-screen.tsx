@@ -390,11 +390,19 @@ export function CustomersScreen() {
   const params = useSearchParams();
   const whatsappFor = useCustomerWhatsApp();
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
   const [start, setStart] = useState<OrderStart | null>(null);
   // The group lives in the address, so other screens can link to it.
   const filtro = params.get("filtro");
   const segment = isSegment(filtro) ? filtro : null;
+  // The open customer also lives in the address, so the search can open one from anywhere.
+  const openId = params.get("cliente");
+  const setOpenId = (id: string | null) => {
+    const next = new URLSearchParams(params);
+    if (id) next.set("cliente", id);
+    else next.delete("cliente");
+    const search = next.toString();
+    router.replace(search ? `${pathname}?${search}` : pathname, { scroll: false });
+  };
 
   if (!today) return <Screen title="Clientes">{null}</Screen>;
 
@@ -473,6 +481,7 @@ export function CustomersScreen() {
 
           {rows.length === 0 ? (
             <EmptyState
+              size="sm"
               icon={Users}
               title={text ? "Nenhum cliente encontrado" : "Ninguém neste grupo agora"}
               description={

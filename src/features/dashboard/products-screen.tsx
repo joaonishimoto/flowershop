@@ -13,6 +13,7 @@ import {
   Trash2,
   TriangleAlert,
 } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useRef, useState } from "react";
 
 import { isOnSale, type Product } from "@/data/schemas/product";
@@ -347,6 +348,7 @@ function CatalogTab({ onNew, onEdit }: { onNew: () => void; onEdit: (product: Pr
 
       {found.length === 0 ? (
         <EmptyState
+          size="sm"
           icon={Search}
           title="Nenhum produto encontrado"
           description="Mude a busca ou os filtros para ver os outros produtos."
@@ -453,6 +455,20 @@ export function ProductsScreen() {
   const saveAddOns = useDashboardStore((state) => state.saveAddOns);
   const [tab, setTab] = useState<Tab>(initialTab);
   const [product, setProduct] = useState<Editing<Product>>(null);
+  // The search opens a product with ?produto=id; it opens once and leaves the address clean.
+  const router = useRouter();
+  const pathname = usePathname();
+  const wanted = useSearchParams().get("produto");
+  const [handled, setHandled] = useState<string | null>(null);
+  // Waits for the catalogue to load before giving up on the id.
+  if (wanted !== handled && (wanted === null || products.length > 0)) {
+    setHandled(wanted);
+    const found = wanted ? products.find((item) => item.id === wanted) : undefined;
+    if (found) {
+      setTab("products");
+      setProduct({ item: found });
+    }
+  }
   const [addOn, setAddOn] = useState<Editing<AddOn>>(null);
 
   const tabHandle = useRef<TabHandle>(null);
@@ -504,7 +520,10 @@ export function ProductsScreen() {
         products={products}
         addOns={addOns}
         categories={categories}
-        onDone={() => setProduct(null)}
+        onDone={() => {
+          setProduct(null);
+          if (wanted) router.replace(pathname, { scroll: false });
+        }}
       />
       <AddOnForm
         open={addOn !== null}
