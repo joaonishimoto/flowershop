@@ -273,3 +273,35 @@ export function ordersCsv(orders: readonly Order[]): string {
   );
   return [header.map(csvCell).join(";"), ...lines].join("\r\n");
 }
+
+export type TopProduct = { name: string; productId: string; count: number; total: number };
+
+/**
+ * What sold most in the last `days` days, ending today, by units, among orders
+ * that were not cancelled. Ties go to the one that brought in more.
+ */
+export function topProductsOf(
+  orders: readonly Order[],
+  today: string,
+  days: number,
+  limit = 5,
+): TopProduct[] {
+  const from = shiftDay(today, -(days - 1));
+  const sums = new Map<string, TopProduct>();
+  for (const order of orders) {
+    const day = placedOn(order);
+    if (day < from || day > today || order.cancelled) continue;
+    for (const item of order.items) {
+      const row = sums.get(item.productId) ?? {
+        name: item.name,
+        productId: item.productId,
+        count: 0,
+        total: 0,
+      };
+      row.count += item.quantity;
+      row.total += item.unitPrice * item.quantity;
+      sums.set(item.productId, row);
+    }
+  }
+  return [...sums.values()].sort((a, b) => b.count - a.count || b.total - a.total).slice(0, limit);
+}

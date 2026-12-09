@@ -68,3 +68,12 @@ export function formatPriceInput(cents: number): string {
 export function formatCount(count: number, singular: string, plural: string): string {
   return `${count} ${count === 1 ? singular : plural}`;
 }
+
+/** Short price for a chart axis: "2,5 mil", "800". */
+export function formatPriceTick(cents: number): string {
+  const reais = cents / 100;
+  if (reais >= 1000) {
+    return `${(reais / 1000).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} mil`;
+  }
+  return reais.toLocaleString("pt-BR", { maximumFractionDigits: 0 });
+}

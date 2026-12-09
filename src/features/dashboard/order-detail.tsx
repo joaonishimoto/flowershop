@@ -19,12 +19,15 @@ import { Field } from "@/design-system/components/field";
 import { ItemPhoto } from "@/design-system/components/item-photo";
 import { WhatsAppIcon } from "@/design-system/components/icons";
 import { Select } from "@/design-system/components/select";
+import { SidePanel } from "@/design-system/components/side-panel";
 import { toast } from "@/design-system/components/toast";
 import { OrderTimeline } from "@/features/orders/order-timeline";
 import { printSheet } from "@/features/print/print-host";
 import { cn } from "@/lib/cn";
 import { formatLongDate, formatPrice, formatTime } from "@/lib/format";
+import { useMediaQuery, wideScreen } from "@/lib/use-media-query";
 import { useNow } from "@/lib/use-now";
+import { useShortcuts } from "@/lib/use-shortcuts";
 import { whatsappLink, whatsappNumber } from "@/lib/whatsapp";
 
 import { useDashboard } from "./dashboard-provider";
@@ -313,31 +316,66 @@ function Body({ order }: { order: Order }) {
   );
 }
 
-type OrderDetailProps = { order: Order | null; onClose: () => void };
+type OrderDetailProps = {
+  order: Order | null;
+  onClose: () => void;
+  /** Step to the order before or after in the list beside it. */
+  onPrevious?: () => void;
+  onNext?: () => void;
+};
 
-/** Everything about one order, in a side panel so the list stays in view. */
-export function OrderDetail({ order, onClose }: OrderDetailProps) {
+/**
+ * Everything about one order. On a wide screen it docks beside the board, which
+ * stays usable; on a phone it slides over as a drawer.
+ */
+export function OrderDetail({ order, onClose, onPrevious, onNext }: OrderDetailProps) {
   const advance = useAdvanceOrder();
+  const wide = useMediaQuery(wideScreen);
   const label = order && !order.cancelled ? advanceLabelFor(order) : null;
+  const description = order
+    ? order.createdAt
+      ? `Feito às ${formatTime(order.createdAt)} por ${order.buyerName}`
+      : `Feito por ${order.buyerName}`
+    : undefined;
+  const advanceButton =
+    order && label ? (
+      <Button className="w-full sm:w-auto" onClick={() => advance(order)}>
+        {label}
+        <ArrowRight aria-hidden />
+      </Button>
+    ) : undefined;
+
+  useShortcuts(
+    {
+      Escape: onClose,
+      a: () => (order && label ? advance(order) : undefined),
+    },
+    wide && order !== null,
+  );
+
+  if (wide) {
+    return order ? (
+      <SidePanel
+        key={order.id}
+        title={`Pedido Nº ${order.number}`}
+        description={description}
+        onPrevious={onPrevious}
+        onNext={onNext}
+        onClose={onClose}
+        footer={advanceButton}
+      >
+        <Body order={order} />
+      </SidePanel>
+    ) : null;
+  }
 
   return (
     <Dialog open={order !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
       {order ? (
         <SheetContent
           title={`Pedido Nº ${order.number}`}
-          description={
-            order.createdAt
-              ? `Feito às ${formatTime(order.createdAt)} por ${order.buyerName}`
-              : `Feito por ${order.buyerName}`
-          }
-          footer={
-            label ? (
-              <Button className="w-full sm:w-auto" onClick={() => advance(order)}>
-                {label}
-                <ArrowRight aria-hidden />
-              </Button>
-            ) : undefined
-          }
+          description={description}
+          footer={advanceButton}
         >
           <Body order={order} />
         </SheetContent>

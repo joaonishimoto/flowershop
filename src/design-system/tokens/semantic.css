@@ -59,7 +59,8 @@
   --s-color-success-subtle: light-dark(var(--p-green-100), var(--p-green-900));
   --s-color-warning: light-dark(var(--p-amber-700), var(--p-amber-400));
   --s-color-warning-subtle: light-dark(var(--p-amber-100), var(--p-amber-900));
-  --s-color-danger: light-dark(var(--p-red-700), var(--p-red-400));
+  /* A true red in both themes; the dark one is lighter only enough to read on dark. */
+  --s-color-danger: light-dark(var(--p-red-700), var(--p-red-500));
   --s-color-danger-subtle: light-dark(var(--p-red-100), var(--p-red-900));
   /* A true red fill in both themes, for counts and destructive buttons, with white on it. */
   --s-color-danger-solid: var(--p-red-600);
@@ -80,7 +81,7 @@
 
   /* Money: what came in is green, what went out is red, in every store */
   --s-color-money-in: light-dark(var(--p-chart-green-600), var(--p-chart-green-400));
-  --s-color-money-out: light-dark(var(--p-red-700), var(--p-red-400));
+  --s-color-money-out: light-dark(var(--p-red-700), var(--p-red-500));
   --s-color-money-in-subtle: color-mix(
     in oklab,
     var(--s-color-money-in) 12%,

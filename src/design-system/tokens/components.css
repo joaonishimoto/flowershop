@@ -40,6 +40,8 @@
   --c-sheet-width: calc(var(--p-space-unit) * 105);
   /* Roomier drawer for work that is filled in, such as a new order. */
   --c-sheet-width-lg: calc(var(--p-space-unit) * 135);
+  /* The column docked beside a list, such as an order next to the board. */
+  --c-side-panel-width: calc(var(--p-space-unit) * 110);
   /* Round marker of a numbered step: 1, 2, 3, then a check when done. */
   --c-step-marker-size: calc(var(--p-space-unit) * 6);
   /* Keyboard hint, such as ⌘ ↵ beside a button. */

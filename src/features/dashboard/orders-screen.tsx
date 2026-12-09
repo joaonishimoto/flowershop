@@ -1,10 +1,10 @@
 "use client";
 
-import { Inbox, Plus, Search, X } from "lucide-react";
+import { Inbox, Keyboard, Plus, Search, X } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import type { Order } from "@/data/schemas/order";
+import { orderStatuses, type Order } from "@/data/schemas/order";
 import { Button } from "@/design-system/components/button";
 import { Chip } from "@/design-system/components/chip";
 import { EmptyState } from "@/design-system/components/empty-state";
@@ -12,6 +12,7 @@ import { Input } from "@/design-system/components/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/design-system/components/tabs";
 import { formatPrice } from "@/lib/format";
 import { useNow } from "@/lib/use-now";
+import { useShortcuts } from "@/lib/use-shortcuts";
 
 import { useDashboard } from "./dashboard-provider";
 import { useDashboardStore } from "./dashboard-store";
@@ -33,6 +34,7 @@ import { OrdersList } from "./orders-list";
 import { OrdersStages } from "./orders-stages";
 import { Bench } from "./production-screen";
 import { Screen } from "./screen";
+import { ShortcutsDialog } from "./shortcuts-dialog";
 
 const matches = (order: Order, query: string) =>
   [String(order.number), order.buyerName, order.recipientName, order.neighborhood]
@@ -88,13 +90,13 @@ export function OrdersScreen() {
   };
   const show = (order: Order) => setParam("pedido", order.id);
 
-  if (!now) return <Screen title="Pedidos">{null}</Screen>;
-
-  const found = orders
-    .filter((order) => matches(order, query))
-    .filter((order) => !queue || inQueue(order, queue, now, today))
-    .filter((order) => filters.every((filter) => matchesFilter(order, filter, now)))
-    .sort(byWorkOrder);
+  const found = now
+    ? orders
+        .filter((order) => matches(order, query))
+        .filter((order) => !queue || inQueue(order, queue, now, today))
+        .filter((order) => filters.every((filter) => matchesFilter(order, filter, now)))
+        .sort(byWorkOrder)
+    : [];
   // The steps are about the work at hand, so past deliveries stay in the list only.
   const atWork = found.filter(
     (order) => order.status !== "delivered" || order.deliveryDate >= today,
@@ -105,6 +107,32 @@ export function OrdersScreen() {
   const onBench = orders.filter(
     (order) => order.status === "in_production" && order.deliveryDate <= today,
   ).length;
+
+  // J and K walk the orders in the order they are on screen: column by column on the board.
+  const walk =
+    view === "lista"
+      ? found
+      : view === "cancelados"
+        ? called
+        : [...atWork].sort(
+            (a, b) => orderStatuses.indexOf(a.status) - orderStatuses.indexOf(b.status),
+          );
+  const at = open ? walk.findIndex((order) => order.id === open.id) : -1;
+  const step = (by: 1 | -1) => {
+    const next = at === -1 ? walk[by === 1 ? 0 : walk.length - 1] : walk[at + by];
+    if (next) show(next);
+  };
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
+  useShortcuts({
+    n: () => setStart({}),
+    "/": () => document.getElementById("orders-search")?.focus(),
+    j: () => step(1),
+    k: () => step(-1),
+    "?": () => setShortcutsOpen(true),
+  });
+
+  if (!now) return <Screen title="Pedidos">{null}</Screen>;
+
   const narrowed = query !== "" || queue !== null || filters.length > 0;
 
   const nothingFound = (
@@ -139,123 +167,143 @@ export function OrdersScreen() {
   );
 
   return (
-    <Screen
-      title="Pedidos"
-      wide
-      actions={
-        <div className="flex w-full gap-2 sm:w-auto">
-          <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
-              aria-hidden
-            />
-            <Input
-              type="search"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Buscar pedido"
-              aria-label="Buscar pedidos por número, nome ou região"
-              className="pl-9"
-            />
-          </div>
-          <Button className="shrink-0" onClick={() => setStart({})}>
-            <Plus aria-hidden />
-            Novo pedido
-          </Button>
-        </div>
-      }
-    >
-      <div
-        role="group"
-        aria-label="Filtros"
-        // The bench shows the whole day in deadline order, so filters do not apply there.
-        hidden={view === "bancada"}
-        className="-mx-4 scrollbar-none flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
-      >
-        {queue ? (
-          <Chip pressed onClick={() => setParam("fila", null)}>
-            {queueLabel[queue]}
-            <X className="size-3.5" aria-hidden />
-            <span className="sr-only">(tirar o filtro)</span>
-          </Chip>
-        ) : null}
-        {orderFilters.map((filter) => (
-          <Chip
-            key={filter}
-            pressed={filters.includes(filter)}
-            onClick={() => setParam("filtro", toggleFilter(filters, filter).join(","))}
+    <div className="flex min-w-0">
+      <div className="min-w-0 flex-1">
+        <Screen
+          title="Pedidos"
+          wide
+          actions={
+            <div className="flex w-full gap-2 sm:w-auto">
+              <div className="relative min-w-0 flex-1 sm:w-64 sm:flex-none">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
+                  aria-hidden
+                />
+                <Input
+                  type="search"
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  id="orders-search"
+                  placeholder="Buscar pedido"
+                  aria-label="Buscar pedidos por número, nome ou região"
+                  className="pl-9"
+                />
+              </div>
+              <Button
+                variant="ghost"
+                className="hidden w-(--c-control-height-md) shrink-0 px-0 lg:flex"
+                aria-label="Atalhos de teclado (?)"
+                title="Atalhos de teclado (?)"
+                onClick={() => setShortcutsOpen(true)}
+              >
+                <Keyboard aria-hidden />
+              </Button>
+              <Button className="shrink-0" onClick={() => setStart({})}>
+                <Plus aria-hidden />
+                Novo pedido
+              </Button>
+            </div>
+          }
+        >
+          <div
+            role="group"
+            aria-label="Filtros"
+            // The bench shows the whole day in deadline order, so filters do not apply there.
+            hidden={view === "bancada"}
+            className="-mx-4 scrollbar-none flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0"
           >
-            {orderFilterLabel[filter]}
-          </Chip>
-        ))}
+            {queue ? (
+              <Chip pressed onClick={() => setParam("fila", null)}>
+                {queueLabel[queue]}
+                <X className="size-3.5" aria-hidden />
+                <span className="sr-only">(tirar o filtro)</span>
+              </Chip>
+            ) : null}
+            {orderFilters.map((filter) => (
+              <Chip
+                key={filter}
+                pressed={filters.includes(filter)}
+                onClick={() => setParam("filtro", toggleFilter(filters, filter).join(","))}
+              >
+                {orderFilterLabel[filter]}
+              </Chip>
+            ))}
+          </div>
+          <Tabs
+            value={view === "cancelados" && cancelledOrders.length === 0 ? "kanban" : view}
+            onValueChange={(value) => setParam("ver", value === "kanban" ? null : value)}
+          >
+            <TabsList aria-label="Modo de ver">
+              <TabsTrigger value="kanban">Kanban</TabsTrigger>
+              <TabsTrigger value="bancada">Bancada{onBench > 0 ? ` · ${onBench}` : ""}</TabsTrigger>
+              <TabsTrigger value="lista">Lista</TabsTrigger>
+              {cancelledOrders.length > 0 ? (
+                <TabsTrigger value="cancelados">Cancelados · {cancelledOrders.length}</TabsTrigger>
+              ) : null}
+            </TabsList>
+            <TabsContent value="bancada">
+              <Bench />
+            </TabsContent>
+            <TabsContent value="kanban">
+              {atWork.length === 0 ? (
+                nothingFound
+              ) : (
+                <>
+                  <div className="lg:hidden">
+                    <OrdersStages orders={atWork} now={now} onOpen={show} />
+                  </div>
+                  <div className="hidden lg:block">
+                    <OrdersBoard orders={atWork} now={now} onOpen={show} />
+                  </div>
+                </>
+              )}
+            </TabsContent>
+            <TabsContent value="lista">
+              {found.length === 0 ? (
+                nothingFound
+              ) : (
+                <OrdersList orders={found} now={now} onOpen={show} />
+              )}
+            </TabsContent>
+            <TabsContent value="cancelados">
+              {called.length === 0 ? (
+                nothingFound
+              ) : (
+                <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
+                  {called.map((order) => (
+                    <li key={order.id}>
+                      <button
+                        type="button"
+                        onClick={() => show(order)}
+                        className="flex w-full flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-3 text-left text-body-sm focus-ring transition-colors duration-fast hover:bg-surface-sunken"
+                      >
+                        <span className="font-semibold">Nº {order.number}</span>
+                        <span className="min-w-0 flex-1 truncate">{order.buyerName}</span>
+                        <span className="tabular-nums">{formatPrice(order.total)}</span>
+                        <span className="w-full text-text-muted">{order.cancelled?.reason}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </TabsContent>
+          </Tabs>
+          <NewOrderForm
+            start={start}
+            onDone={(order) => {
+              setStart(null);
+              if (order) setParam("pedido", order.id);
+            }}
+          />
+        </Screen>
       </div>
-      <Tabs
-        value={view === "cancelados" && cancelledOrders.length === 0 ? "kanban" : view}
-        onValueChange={(value) => setParam("ver", value === "kanban" ? null : value)}
-      >
-        <TabsList aria-label="Modo de ver">
-          <TabsTrigger value="kanban">Kanban</TabsTrigger>
-          <TabsTrigger value="bancada">Bancada{onBench > 0 ? ` · ${onBench}` : ""}</TabsTrigger>
-          <TabsTrigger value="lista">Lista</TabsTrigger>
-          {cancelledOrders.length > 0 ? (
-            <TabsTrigger value="cancelados">Cancelados · {cancelledOrders.length}</TabsTrigger>
-          ) : null}
-        </TabsList>
-        <TabsContent value="bancada">
-          <Bench />
-        </TabsContent>
-        <TabsContent value="kanban">
-          {atWork.length === 0 ? (
-            nothingFound
-          ) : (
-            <>
-              <div className="lg:hidden">
-                <OrdersStages orders={atWork} now={now} onOpen={show} />
-              </div>
-              <div className="hidden lg:block">
-                <OrdersBoard orders={atWork} now={now} onOpen={show} />
-              </div>
-            </>
-          )}
-        </TabsContent>
-        <TabsContent value="lista">
-          {found.length === 0 ? (
-            nothingFound
-          ) : (
-            <OrdersList orders={found} now={now} onOpen={show} />
-          )}
-        </TabsContent>
-        <TabsContent value="cancelados">
-          {called.length === 0 ? (
-            nothingFound
-          ) : (
-            <ul className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
-              {called.map((order) => (
-                <li key={order.id}>
-                  <button
-                    type="button"
-                    onClick={() => show(order)}
-                    className="flex w-full flex-wrap items-baseline gap-x-3 gap-y-0.5 px-4 py-3 text-left text-body-sm focus-ring transition-colors duration-fast hover:bg-surface-sunken"
-                  >
-                    <span className="font-semibold">Nº {order.number}</span>
-                    <span className="min-w-0 flex-1 truncate">{order.buyerName}</span>
-                    <span className="tabular-nums">{formatPrice(order.total)}</span>
-                    <span className="w-full text-text-muted">{order.cancelled?.reason}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </TabsContent>
-      </Tabs>
-      <OrderDetail order={open} onClose={() => setParam("pedido", null)} />
-      <NewOrderForm
-        start={start}
-        onDone={(order) => {
-          setStart(null);
-          if (order) setParam("pedido", order.id);
-        }}
+      <OrderDetail
+        order={open}
+        onClose={() => setParam("pedido", null)}
+        onPrevious={at > 0 ? () => step(-1) : undefined}
+        onNext={at !== -1 && at < walk.length - 1 ? () => step(1) : undefined}
       />
-    </Screen>
+      <ShortcutsDialog open={shortcutsOpen} onOpenChange={setShortcutsOpen} />
+    </div>
   );
 }
