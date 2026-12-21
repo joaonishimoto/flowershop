@@ -20,6 +20,8 @@
   --c-focus-ring-offset: var(--p-border-2);
   /* Tabs sit in a strip that clips: their ring is drawn inside them. */
   --c-tab-focus-offset: calc(var(--c-focus-ring-width) * -1);
+  /* The strip's base line, drawn inside it so the active underline covers it without spilling out and making the strip scroll. */
+  --c-tabs-rule: inset 0 calc(var(--p-border-1) * -1) 0 var(--s-color-border);
 
   /* Page header: the same height on every page, eyebrow and context line included. */
   --c-page-header-min-height: calc(var(--p-space-unit) * 17);

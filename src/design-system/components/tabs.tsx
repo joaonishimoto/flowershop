@@ -22,9 +22,9 @@ export function TabsList({
   return (
     <TabsPrimitive.List
       className={cn(
-        "scrollbar-none flex gap-1 overflow-x-auto border-b border-border",
+        "scrollbar-none flex gap-1 overflow-x-auto overflow-y-hidden shadow-(--c-tabs-rule)",
         variant === "side" &&
-          "lg:sticky lg:top-6 lg:w-(--c-settings-nav-width) lg:shrink-0 lg:flex-col lg:gap-0.5 lg:border-b-0",
+          "lg:sticky lg:top-6 lg:w-(--c-settings-nav-width) lg:shrink-0 lg:flex-col lg:gap-0.5 lg:shadow-none",
         className,
       )}
       {...props}
@@ -40,12 +40,12 @@ export function TabsTrigger({
   return (
     <TabsPrimitive.Trigger
       className={cn(
-        "-mb-px border-b-2 border-transparent px-3 py-2 text-body-sm font-semibold whitespace-nowrap text-text-muted",
+        "border-b-2 border-transparent px-3 py-2 text-body-sm font-semibold whitespace-nowrap text-text-muted",
         "rounded-t-sm focus-ring outline-offset-(--c-tab-focus-offset) transition-colors duration-fast hover:text-text",
         "data-[state=active]:border-brand data-[state=active]:text-text",
         variant === "side" && [
           "flex items-center gap-2 [&_svg]:size-4 [&_svg]:shrink-0",
-          "lg:mb-0 lg:rounded-md lg:border-b-0 lg:text-left lg:hover:bg-surface-sunken",
+          "lg:rounded-md lg:border-b-0 lg:text-left lg:hover:bg-surface-sunken",
           "lg:data-[state=active]:bg-brand-subtle lg:data-[state=active]:text-brand-text",
         ],
         className,
