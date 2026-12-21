@@ -243,7 +243,7 @@ export default function ComponentsPage() {
           </Demo>
           <Demo
             title="Abas"
-            note="Quando não cabem, as abas rolam de lado sem mostrar barra de rolagem (utilitário scrollbar-none), como as listas de chips."
+            note="Quando não cabem, as abas rolam de lado sem mostrar barra de rolagem (utilitário scrollbar-none), como as listas de chips. Para cima e para baixo nunca rolam: a linha de base é uma sombra por dentro da faixa (--c-tabs-rule), e o sublinhado da aba ativa fica em cima dela sem vazar."
           >
             <TabsDemo />
           </Demo>
